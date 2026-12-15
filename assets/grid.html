@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conway's Game of Life On Nokia Screen With "God's hand"</title>
+    <style>
+        body {
+            height: 100%;
+            width: 99%;
+            background-color: rgba(96,178,54,255);
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        // CREATE A CONTAINER FOR THE GRID
+        const gridContainer = document.createElement("div");
+        gridContainer.style.height = "min-content";
+        gridContainer.style.width = "min-content";
+        gridContainer.style.margin = "auto";
+        gridContainer.style.marginTop = "16px";
+        gridContainer.style.cursor = "crosshair";
+        document.querySelector("body").appendChild(gridContainer);
+
+        // CREATE 2D ARRAY THAT REPRESENTS THE GRID OF 0s AND 1s 
+        let array2DRepresentationOfGrid = (heightOfParent, widthOfParent, squareSideLength, spaceBetweenSquaresSize) => {
+            const numberOfCellsInWidthPossible =
+                Math.ceil(widthOfParent / (squareSideLength + spaceBetweenSquaresSize) + spaceBetweenSquaresSize);
+            console.log(numberOfCellsInWidthPossible);
+            const manualAdjust = 8;
+            const numberOfColumns = numberOfCellsInWidthPossible + manualAdjust;
+            const numberOfCellsInHeightPossible =
+                Math.floor(heightOfParent / (squareSideLength + spaceBetweenSquaresSize) + spaceBetweenSquaresSize);
+            console.log(numberOfCellsInHeightPossible);
+            const numberOfRows = numberOfCellsInHeightPossible;
+
+            const grid = [];
+
+            for (let i = 0; i < numberOfRows; i++) {
+                const row = grid.push([]);
+                for (let j = 0; j < numberOfColumns; j++) {
+                    grid[i].push(0);
+                }
+            }
+
+            return grid;
+            
+        }
+        ///////////////////////////////////////////////////////////////////////
+        
+        // SEED 2D ARRAY THAT REPRESENTS THE GRID
+        const lengthOfSideOfCube = 20;
+        let twoDArray =
+            array2DRepresentationOfGrid(    window.innerHeight,
+                                            window.innerWidth,
+                                            lengthOfSideOfCube,
+                                            1                   );
+        console.log(twoDArray.length);
+        console.log(twoDArray[0].length);
+        for (let i = 0; i < twoDArray.length; i++) {
+            for (let j = 0; j < twoDArray[0].length; j++) {
+                twoDArray[i][j] =
+                    Math.floor(Math.random() * (10 - 1) ) + 1 > 5 ? 1 : 0;
+            }
+        }
+        ///////////////////////////////////////////////////////////////////////
+
+        // REFRESH GRID
+        const createFreshGrid = (numberOfRows, numberOfColumns) => {
+            // console.log("Number of Rows: ", numberOfRows);
+            // console.log("Number of Collumns: ", numberOfColumns);
+
+            const newGrid = [];
+            for (let i = 0; i < numberOfRows; i++) {
+                newGrid.push([]);
+                for (let j = 0; j < numberOfColumns; j++) {
+                    newGrid[i].push(0);
+                }
+            }
+            return newGrid;
+        }
+        ///////////////////////////////////////////////////////////////////////
+
+        // DECIDE IF THE CELL WILL LIVE
+        const cellWillLive = (presentGrid, rowIndex, columnIndex) => {
+
+            const isLiveCell = presentGrid[rowIndex][columnIndex] === 1; 
+            let numberOfLiveNeighbors = 0;
+
+            if ( rowIndex > 0 && rowIndex < presentGrid.length - 1 && columnIndex > 0 && columnIndex < presentGrid[0].length-1) {
+                presentGrid[rowIndex-1][columnIndex-1] === 1 ? numberOfLiveNeighbors++ : numberOfLiveNeighbors += 0;
+                presentGrid[rowIndex-1][columnIndex] === 1 ? numberOfLiveNeighbors++ : numberOfLiveNeighbors += 0;
+                presentGrid[rowIndex-1][columnIndex+1] === 1 ? numberOfLiveNeighbors++ : numberOfLiveNeighbors += 0;
+
+                presentGrid[rowIndex][columnIndex-1] === 1 ? numberOfLiveNeighbors++ : numberOfLiveNeighbors += 0;
+                presentGrid[rowIndex][columnIndex+1] === 1 ? numberOfLiveNeighbors++ : numberOfLiveNeighbors += 0;
+
+                presentGrid[rowIndex+1][columnIndex-1] === 1 ? numberOfLiveNeighbors++ : numberOfLiveNeighbors += 0;
+                presentGrid[rowIndex+1][columnIndex] === 1 ? numberOfLiveNeighbors++ : numberOfLiveNeighbors += 0;
+                presentGrid[rowIndex+1][columnIndex+1] === 1 ? numberOfLiveNeighbors++ : numberOfLiveNeighbors += 0;
+            } else {
+                return Math.floor(Math.random() * (10 - 1) ) + 1 > 8 ? 1 : 0;
+            }
+
+            return isLiveCell && (numberOfLiveNeighbors === 2 || numberOfLiveNeighbors === 3) ||
+            !isLiveCell && numberOfLiveNeighbors === 3 ? 1 : 0;
+        }
+        ///////////////////////////////////////////////////////////////////////
+
+        // DRAW GRID
+        const drawGrid = (array2DRepOfGrid) => {
+
+            gridContainer.innerHTML = "";
+
+            for (let i = 0; i < array2DRepOfGrid.length; i++) {
+                const row = document.createElement("div");
+                row.style.width = "100%";
+                row.style.height = `${lengthOfSideOfCube}px`;
+                gridContainer.appendChild(row);
+
+                for (let j = 0; j < array2DRepOfGrid[0].length; j++) {
+                    const node = document.createElement("div");
+                    node.id = i + '_'+ j;
+                    node.innerText = `__`;
+                    node.style.width = `${lengthOfSideOfCube}px`;
+                    node.style.height = `${lengthOfSideOfCube}px`;
+                    node.style.backgroundColor = "rgba(80,169,53,255)";
+                    node.style.color = "rgba(80,169,53,255)";
+                    node.style.display = "inline";
+                    node.style.margin = "1px";
+                    if (twoDArray[i][j] === 1) {
+                        node.style.backgroundColor = "rgba(4,44,0,255)";
+                        node.style.color = "rgba(4,44,0,255)"; 
+                    }
+                    node.onmouseenter = (event) => {
+
+                        node.style.backgroundColor = "rgba(4,44,0,255)";
+                        node.style.color = "rgba(4,44,0,255)"; 
+
+                        twoDArray[i][j] = 1;                   
+                    };
+
+                    row.appendChild(node);
+                } 
+            }
+        }
+
+        // UPDATE GRID
+        const updateGrid = (presentGrid) => {
+            const newGrid = createFreshGrid(presentGrid.length, presentGrid[0].length)
+            for (let i = 0; i < newGrid.length; i++) {
+                for (let j = 0; j < newGrid[0].length; j++) {
+                    newGrid[i][j] = cellWillLive(presentGrid, i , j);
+                }
+            }
+
+            return newGrid;
+        }
+        ///////////////////////////////////////////////////////////////////////
+
+
+        drawGrid(twoDArray);
+        setInterval(() => {
+            
+            twoDArray = updateGrid(twoDArray);
+            drawGrid(twoDArray);
+        }, 1000);
+    </script>
+
+</body>
+</html>

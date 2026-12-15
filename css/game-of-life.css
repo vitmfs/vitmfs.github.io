@@ -1,0 +1,84 @@
+/*
+ * Game of Life section of index.html  (#game-of-life)
+ * Conway's Game of Life on a retro "Nokia screen" LCD, harmonised with the site palette.
+ * Adapted from assets/grid.html (original green LCD -> warm LCD built from the theme's primary colour).
+ *
+ * All colours live in the custom properties below (.gol-device). js/game-of-life.js reads the --gol-lcd-*
+ * and --gol-hand values from here when it paints the canvas, so changing a colour here is all it takes.
+ */
+
+/* ---------- 1. Palette (original hex -> site colour) ---------- */
+.gol-device {
+    /* case / frame: theme primary #bd5d38, darker edge = the theme's link-hover brown #824027 */
+    --gol-case: #bd5d38;
+    --gol-case-edge: #824027;
+    --gol-case-text: #fff;
+
+    /* LCD screen: warm tint of the primary colour instead of the original green */
+    --gol-lcd-background: #e8d5c7;   /* was rgba(96,178,54)  page / screen background          */
+    --gol-lcd-off: #dfc6b4;          /* was rgba(80,169,53)  dead cell, faint "ghost pixel"    */
+    --gol-lcd-on: #3a1c10;           /* was rgba(4,44,0)     live cell, dark LCD ink            */
+    --gol-hand: #bd5d38;             /* new: cells drawn by "God's hand" glow in the accent colour for one generation */
+    --gol-lcd-shade: #c9a791;        /* inner shadow around the screen */
+
+    --gol-radius: 1.25rem;
+}
+
+/* ---------- 2. Section ---------- */
+section.life-section { align-items: flex-start; }
+.gol-hint { margin: 0 0 1rem; color: #6c757d; }
+
+/* ---------- 3. Device (frame + screen) ---------- */
+.gol-device {
+    width: 100%;
+    max-width: 62rem;
+    padding: 0.9rem 0.9rem 0.6rem;
+    background: var(--gol-case);
+    border: 2px solid var(--gol-case-edge);
+    border-radius: var(--gol-radius);
+    box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.gol-screen {
+    position: relative;
+    overflow: hidden;
+    background: var(--gol-lcd-background);
+    border: 3px solid var(--gol-case-edge);
+    border-radius: 0.6rem;
+    box-shadow: inset 0 0 1.2rem var(--gol-lcd-shade);
+}
+
+.gol-canvas {
+    display: block;
+    width: 100%;
+    cursor: crosshair;
+    /* a vertical swipe still scrolls the page on phones; a horizontal drag draws cells */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ---------- 4. Readout under the screen ---------- */
+.gol-readout {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.25rem 0;
+    font-family: "Saira Extra Condensed", sans-serif;
+    font-weight: 500;
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gol-case-text);
+    font-variant-numeric: tabular-nums;
+}
+.gol-readout b { font-weight: 700; }
+
+.gol-credit { margin-top: 0.75rem; font-size: 0.8rem; color: #868e96; }
+
+/* ---------- 5. Small screens ---------- */
+@media (max-width: 576px) {
+    .gol-device { padding: 0.6rem 0.6rem 0.4rem; border-radius: 0.9rem; }
+    .gol-screen { border-width: 2px; }
+    .gol-readout { font-size: 1rem; }
+}
