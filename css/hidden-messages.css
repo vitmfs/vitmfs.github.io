@@ -1,0 +1,136 @@
+/*
+ * Hidden Messages section of index.html  (#hidden-messages)
+ * An input box and a grid of read-only boxes, each showing the message in a different disguise (see js/hidden-messages.js).
+ * Adapted from the black / green "hidden messages" block of assets/demo.html to the site theme.
+ *
+ * Colours and sizes are the custom properties in part 1. Theme tokens come from css/styles.css (:root --primary,
+ * --dark, --gray, --white, --font-family-monospace); the warm LCD tints are the same ones the Game of Life uses.
+ */
+
+/* ---------- 1. Palette and sizes ---------- */
+#hidden-messages {
+    /* theme tokens (with the same values as fallback) */
+    --hm-accent: var(--primary, #bd5d38);        /* theme primary: borders, labels, focus ring, buttons */
+    --hm-accent-edge: #824027;                   /* darker brown (theme link-hover colour): hover state, input frame */
+    --hm-ink: var(--dark, #343a40);              /* text on light backgrounds */
+    --hm-muted: var(--gray, #6c757d);            /* hints */
+    --hm-white: var(--white, #fff);
+    --hm-mono: var(--font-family-monospace, Consolas, "Courier New", monospace);
+
+    /* LCD-style tints shared with the Game of Life screen (css/game-of-life.css) */
+    --hm-lcd-background: #e8d5c7;                /* output boxes */
+    --hm-lcd-off: #dfc6b4;                       /* output box border */
+    --hm-lcd-ink: #3a1c10;                       /* output text */
+    --hm-focus-ring: rgba(189, 93, 56, 0.25);
+
+    /* sizes */
+    --hm-max-width: 62rem;                       /* same width as the interview card and the Game of Life screen */
+    --hm-box-min: 15rem;                         /* narrowest output box; the grid fits as many columns as it can */
+    --hm-gap: 0.9rem;
+    --hm-radius: 0.5rem;
+    --hm-font-size: 0.95rem;
+}
+
+/* ---------- 2. Section ---------- */
+section.hidden-section { align-items: flex-start; }
+.hm-hint { margin: 0 0 1rem; color: var(--hm-muted, #6c757d); }
+.hm-wrap { width: 100%; max-width: var(--hm-max-width, 62rem); }
+
+/* ---------- 3. Input ---------- */
+.hm-input-card {
+    margin-bottom: 1.2rem;
+    padding: 0.9rem;
+    background: var(--hm-accent);
+    border: 2px solid var(--hm-accent-edge);
+    border-radius: var(--hm-radius);
+    box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.12);
+}
+.hm-input-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+.hm-input-label {
+    margin: 0;
+    font-family: "Saira Extra Condensed", sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--hm-white);
+}
+.hm-input {
+    display: block;
+    width: 100%;
+    min-height: 5.5rem;
+    padding: 0.6rem 0.75rem;
+    font-family: var(--hm-mono);
+    font-size: 1.05rem;
+    color: var(--hm-ink);
+    background: var(--hm-white);
+    border: 2px solid var(--hm-accent-edge);
+    border-radius: var(--hm-radius);
+    resize: vertical;
+}
+.hm-input:focus { outline: none; box-shadow: 0 0 0 0.2rem var(--hm-focus-ring), 0 0 0 0.35rem var(--hm-white); }
+
+/* ---------- 4. Buttons ---------- */
+.hm-reroll, .hm-copy {
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 0.4rem;
+}
+.hm-reroll {
+    padding: 0.25rem 0.8rem;
+    font-size: 0.9rem;
+    color: var(--hm-accent);
+    background: var(--hm-white);
+    border: 2px solid var(--hm-white);
+}
+.hm-reroll:hover, .hm-reroll:focus { color: var(--hm-white); background: var(--hm-accent-edge); border-color: var(--hm-white); outline: none; }
+.hm-copy {
+    flex: 0 0 auto;
+    padding: 0.05rem 0.55rem;
+    font-size: 0.75rem;
+    color: var(--hm-accent);
+    background: transparent;
+    border: 1px solid var(--hm-accent);
+}
+.hm-copy:hover, .hm-copy:focus { color: var(--hm-white); background: var(--hm-accent); outline: none; }
+
+/* ---------- 5. Output grid ---------- */
+.hm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--hm-box-min)), 1fr));
+    gap: var(--hm-gap);
+}
+.hm-box { min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.hm-box-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.hm-label {
+    margin: 0;
+    min-width: 0;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--hm-muted);
+}
+.hm-output {
+    display: block;
+    width: 100%;
+    flex: 1 1 auto;
+    padding: 0.5rem 0.65rem;
+    font-family: var(--hm-mono);
+    font-size: var(--hm-font-size);
+    line-height: 1.4;
+    color: var(--hm-lcd-ink);
+    background: var(--hm-lcd-background);
+    border: 2px solid var(--hm-lcd-off);
+    border-top: 3px solid var(--hm-accent);
+    border-radius: var(--hm-radius);
+    resize: vertical;
+}
+.hm-output:focus { outline: none; border-color: var(--hm-accent); box-shadow: 0 0 0 0.2rem var(--hm-focus-ring); }
+
+/* ---------- 6. Small screens ---------- */
+@media (max-width: 576px) {
+    .hm-input-card { padding: 0.6rem; }
+    .hm-input-label { font-size: 1.1rem; }
+}

@@ -20,6 +20,8 @@
         <link href="css/mock-interview.css" rel="stylesheet" />
         <!-- Game of Life section (Nokia-style LCD canvas)-->
         <link href="css/game-of-life.css" rel="stylesheet" />
+        <!-- Hidden Messages section (text disguises)-->
+        <link href="css/hidden-messages.css" rel="stylesheet" />
     </head>
     <body id="page-top">
         <!-- Navigation-->
@@ -39,6 +41,7 @@
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#awards"><!--Awards-->Certifications</a></li>
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#mock-interview">Dream Interview</a></li>
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#game-of-life">Game of Life</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#hidden-messages">Hidden Messages</a></li>
                 </ul>
             </div>
         </nav>
@@ -302,6 +305,27 @@
                     </div>
                 </div>
             </section>
+            <hr class="m-0" />
+            <!-- Hidden Messages-->
+            <section class="resume-section hidden-section" id="hidden-messages">
+                <div class="resume-section-content">
+                    <h2 class="mb-2">Hidden Messages</h2>
+                    <div class="subheading mb-4">Type a message and see it disguised twenty-odd ways</div>
+                    <p class="hm-hint">Reversed, scrambled, leetspeak, NATO alphabet, old phone-keypad code and more. Every box updates as you type; the random ones change on every keystroke.</p>
+
+                    <!-- Boxes are built by js/hidden-messages.js (list of outputs in its part 3); colours come from css/hidden-messages.css. Source: assets/demo.html -->
+                    <div class="hm-wrap">
+                        <div class="hm-input-card">
+                            <div class="hm-input-head">
+                                <label class="hm-input-label" for="hm-input">Original message</label>
+                                <button type="button" class="hm-reroll" id="hm-reroll">Re-roll random</button>
+                            </div>
+                            <textarea class="hm-input" id="hm-input" rows="3" spellcheck="false" placeholder="Type something..."></textarea>
+                        </div>
+                        <div class="hm-grid" id="hm-grid"></div>
+                    </div>
+                </div>
+            </section>
         </div>
         <!-- Pop-up viewer for the full-size certificate image-->
         <div class="cert-lightbox" id="cert-lightbox" role="dialog" aria-modal="true" aria-label="Certificate viewer" hidden>
@@ -326,5 +350,7 @@
         <script src="js/mock-interview.js"></script>
         <!-- Game of Life (canvas simulation)-->
         <script src="js/game-of-life.js"></script>
+        <!-- Hidden Messages (text disguises)-->
+        <script src="js/hidden-messages.js"></script>
     </body>
 </html>
