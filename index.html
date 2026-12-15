@@ -14,6 +14,8 @@
         <link href="https://fonts.googleapis.com/css?family=Muli:400,400i,800,800i" rel="stylesheet" type="text/css" />
         <!-- Core theme CSS (includes Bootstrap)-->
         <link href="css/styles.css" rel="stylesheet" />
+        <!-- Certifications section (search + image grid)-->
+        <link href="css/certificates.css" rel="stylesheet" />
     </head>
     <body id="page-top">
         <!-- Navigation-->
@@ -47,7 +49,9 @@
                         Porto, Portugal · (00351) 968665894 ·
                         <a href="mailto:vitmfs@gmail.com">vitmfs@gmail.com</a>
                     </div>
-                    <p class="lead mb-5">My main professional activity is Software Development in several programming languages, and I have a special interest in Object Oriented Programming. I enjoy solving problems and building models with computer related tools. I have a strong passion for Technology in it's many forms.</p>
+                    <p class="lead mb-3">My professional focus is software development (around 70% backend and 30% frontend). I'm well rounded in many internet technologies and programming languages, with a focus on C#, python and databases on the backend, and component development in both Angular and React on the frontend. I'm also trained in AI &mdash; and I try to keep updated on this new way of doing software development.</p>
+                    <p class="lead mb-3">My path into software didn't begin in a classroom. I was writing BASIC at the age of ten, and technology has been a constant thread in my life ever since. Before computer science, I earned a degrees in Biotechnology, and I spent years providing tutoring support to students in math and science. In 2012 I began studying computer science in earnest &mdash; Linux and networks &mdash; and started my informatics degree in 2014, completing it in 2019 while I worked in the field of Computer assisted Quantum Chemistry. Since then I have worked at several companies across backend and frontend roles, and I have kept learning continuously, as demonstrated by my certifications totaling more than 2000 hours.</p>
+                    <p class="lead mb-5">What I offer is not only current, practical skills, but a long-standing and genuine commitment to technology &mdash; from my first lines of BASIC to AI-assisted development today.</p>
                     <div class="social-icons">
                         <a class="social-icon" href="https://www.linkedin.com/in/vmfs-soft-dev/" target="_blank"><i class="fab fa-linkedin-in"></i></a>
                         <a class="social-icon" href="https://github.com/vitmfs" target="_blank"><i class="fab fa-github"></i></a>
@@ -165,83 +169,45 @@
                 </div>
             </section>
             <hr class="m-0" />
-            <!-- Awards-->
-            <section class="resume-section" id="awards">
+            <!-- Awards / Certifications-->
+            <section class="resume-section cert-section" id="awards">
                 <div class="resume-section-content">
-                    <h2 class="mb-5"><!--Awards & -->Certifications</h2>
-                    <ul class="fa-ul mb-0">
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Microsoft IT Support: Networking Essentials
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Microsoft: Introduction to C#
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Bootstrap & jQuery - Certification Course
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            JavaScript & jQuery - Certification Course
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            CSS & JavaScript - Certification Course
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            HTML, JavaScript & Bootstap - Certification Course
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Pratical Web Design and Development
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Scrum Foundation Professional Certificate
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Critical Thinking
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Certified Network Security Specialist
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Applying SQL to Real World Problems
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Intermediate SQL Server
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Intermediate SQL
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Computer Programming
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Exploring Emerging Technologies for Lifelong Learning and Success
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Computer Science 101
-                        </li>
-                        <li>
-                            <span class="fa-li"><i class="fas fa-trophy text-warning"></i></span>
-                            Code for the Web
-                        </li>
-                        
-                    </ul>
+                    <h2 class="mb-2">Certifications</h2>
+                    <div class="subheading mb-4">Search by course, issuer or topic</div>
+
+                    <div class="cert-search-row">
+                        <div class="cert-search-box">
+                            <i class="fas fa-search cert-search-icon"></i>
+                            <input id="cert-search" type="search" placeholder="Search, e.g. AI, SQL, Udemy, Linux&hellip;" autocomplete="off" aria-label="Search certificates" />
+                            <button id="cert-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+                        </div>
+                        <label class="cert-sort-box mb-0">
+                            <span class="sr-only">Sort by</span>
+                            <select id="cert-sort" aria-label="Sort certificates">
+                                <option value="date-desc">Newest first</option>
+                                <option value="date-asc">Oldest first</option>
+                                <option value="hours-desc">Most hours</option>
+                                <option value="hours-asc">Fewest hours</option>
+                                <option value="name-asc">Name A&ndash;Z</option>
+                                <option value="issuer-asc">Issuer A&ndash;Z</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="cert-summary" id="cert-summary" aria-live="polite">Loading&hellip;</div>
+                    <div class="cert-note" id="cert-note"></div>
+
+                    <ul class="cert-list" id="cert-list"></ul>
                 </div>
             </section>
+        </div>
+        <!-- Pop-up viewer for the full-size certificate image-->
+        <div class="cert-lightbox" id="cert-lightbox" role="dialog" aria-modal="true" aria-label="Certificate viewer" hidden>
+            <button type="button" class="cert-lb-btn cert-lb-close" id="cert-lb-close" aria-label="Close">&times;</button>
+            <button type="button" class="cert-lb-btn cert-lb-prev" id="cert-lb-prev" aria-label="Previous certificate">&lsaquo;</button>
+            <button type="button" class="cert-lb-btn cert-lb-next" id="cert-lb-next" aria-label="Next certificate">&rsaquo;</button>
+            <div class="cert-lb-stage"><img id="cert-lb-img" alt=""></div>
+            <div class="cert-lb-bar"><span id="cert-lb-title"></span><a id="cert-lb-link" href="#" target="_blank" rel="noopener noreferrer">Open on MediaFire <i class="fas fa-external-link-alt"></i></a></div>
         </div>
         <!-- Bootstrap core JS-->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
@@ -250,5 +216,8 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
         <!-- Core theme JS-->
         <script src="js/scripts.js"></script>
+        <!-- Certifications section: data (generated by tools/update_certificates.ps1) and logic-->
+        <script src="assets/certificates.js"></script>
+        <script src="js/certificates-page.js"></script>
     </body>
 </html>
