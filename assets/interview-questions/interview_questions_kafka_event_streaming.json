@@ -1,0 +1,486 @@
+{
+  "topic": "Kafka & Event Streaming",
+  "source": "interview_questions_kafka_event_streaming_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Event Streaming Fundamentals",
+      "question": "What is event streaming, and how does Apache Kafka define it?",
+      "answer": "Official Kafka docs describe event streaming as capturing data in real time from sources (databases, sensors, apps, cloud services) as streams of events; storing those streams durably; processing and reacting to them in real time or retrospectively; and routing them to destinations. It is the practice of keeping a continuous flow of facts so the right information is available at the right place and time. Interviewers expect this systems view, not just \"Kafka is a queue.\""
+    },
+    {
+      "id": 2,
+      "section": "Event Streaming Fundamentals",
+      "question": "What three capabilities make Kafka an event streaming platform rather than only a message broker?",
+      "answer": "Kafka combines publish/subscribe of event streams (including import/export via Connect), durable storage of those streams for as long as you configure, and stream processing as events occur or later. All three run as a distributed, scalable, fault-tolerant, and securable system. That combination is why Kafka is used as a company-wide event log, not only as a transient queue."
+    },
+    {
+      "id": 3,
+      "section": "Event Streaming Fundamentals",
+      "question": "What is an event (record/message) in Kafka, and what fields does it have?",
+      "answer": "An event records that something happened. Kafka documentation uses event, record, and message interchangeably. Conceptually it has a key, a value, a timestamp, and optional headers. Example: key \"Alice\", value \"Made a payment of $200 to Bob\", timestamp Jun 25, 2020 2:06 p.m. Keys drive partitioning and compaction; values carry the payload."
+    },
+    {
+      "id": 4,
+      "section": "Event Streaming Fundamentals",
+      "question": "How are producers and consumers decoupled, and why does that matter?",
+      "answer": "Producers publish events; consumers subscribe and process them. They never talk to each other—both talk to the cluster. Producers do not wait for consumers, so write throughput is independent of how many downstream apps exist or how slow they are. That decoupling is a core reason Kafka scales multi-subscriber pipelines."
+    },
+    {
+      "id": 5,
+      "section": "Event Streaming Fundamentals",
+      "question": "How does Kafka differ from a traditional message queue that deletes messages on consume?",
+      "answer": "Topics are multi-producer and multi-subscriber. Events are not deleted after one consumer reads them; retention is a per-topic policy (time, size, or compaction). Many independent consumer groups can replay the same log. Performance is effectively constant with data size because the log is an append-only, sequential structure, so long retention is a first-class feature."
+    },
+    {
+      "id": 6,
+      "section": "Event Streaming Fundamentals",
+      "question": "Name Kafka's five core Java/Scala APIs and what each is for.",
+      "answer": "Admin API manages topics, brokers, and other objects. Producer API writes events. Consumer API reads and processes them. Kafka Streams API builds stream-processing apps (transforms, joins, aggregations, windowing, event-time). Connect API runs reusable source/sink connectors to import/export streams from external systems. CLI tools complement these for operations."
+    },
+    {
+      "id": 7,
+      "section": "Event Streaming Fundamentals",
+      "question": "When would you use Kafka Connect versus Kafka Streams versus a plain consumer?",
+      "answer": "Connect is for integration: reusable connectors that copy data in or out (CDC from PostgreSQL, sink to object storage) with worker-managed scaling and offsets. Streams is an embedded library for transforming Kafka topics into other topics with state, windows, and EOS. A plain Consumer/Producer is for custom app logic that does not need a processing topology or a connector framework."
+    },
+    {
+      "id": 8,
+      "section": "Event Streaming Fundamentals",
+      "question": "Why does Kafka use a pull (fetch) model for consumers instead of broker push?",
+      "answer": "The design docs argue push makes it hard to match diverse consumer speeds and tends to overwhelm slow consumers. Pull lets a consumer fall behind and catch up, and naturally batches all available records after its offset. Long-poll fetch parameters avoid busy-waiting when the log has no new data. Producers still push to brokers; only consumption is pull."
+    },
+    {
+      "id": 9,
+      "section": "Event Streaming Fundamentals",
+      "question": "Give typical event-streaming use cases Kafka's introduction highlights.",
+      "answer": "Real-time payments and trading; tracking fleets and shipments; IoT/sensor analytics; reacting to customer orders and interactions; hospital monitoring; connecting data across company divisions; and serving as the backbone of data platforms, event-driven architectures, and microservices. Interview answers should map a use case to \"durable log + independent consumers + optional processing.\""
+    },
+    {
+      "id": 10,
+      "section": "Event Streaming Fundamentals",
+      "question": "How does Kafka keep I/O efficient (pagecache, batching, sendfile)?",
+      "answer": "The log is sequential files; the OS pagecache is the cache, avoiding large JVM heaps and GC. Producers and consumers share a binary message-set format so brokers can append and serve chunks without per-record transformation. Linux sendfile can copy pagecache to the NIC with zero-copy (not used when TLS is on). Batching turns many small writes into linear disk and network I/O."
+    },
+    {
+      "id": 11,
+      "section": "Topics, Partitions & Offsets",
+      "question": "What is a Kafka topic, and how should you think about it?",
+      "answer": "A topic is a named, durable, append-only log of events—the primary unit of organization. Docs compare it to a folder whose files are events (for example, \"payments\"). Topics always allow many producers and many consumers. You set retention per topic; events remain readable until that policy discards or compacts them."
+    },
+    {
+      "id": 12,
+      "section": "Topics, Partitions & Offsets",
+      "question": "What is a partition, and why do topics have more than one?",
+      "answer": "A topic is split into partitions (\"buckets\") placed on different brokers so produce and consume can happen in parallel. Each new event is appended to one partition. Ordering is guaranteed only within a partition, not across the topic. Partition count is the main unit of consumer parallelism for a consumer group."
+    },
+    {
+      "id": 13,
+      "section": "Topics, Partitions & Offsets",
+      "question": "How do record keys affect which partition an event lands on?",
+      "answer": "Events with the same key (customer id, order id, vehicle id) are hashed to the same partition so a consumer of that partition sees them in write order. Null-key records use the default sticky partitioner (batch to one partition until batch.size bytes, then rotate). You can also set the partition explicitly or plug in a custom Partitioner."
+    },
+    {
+      "id": 14,
+      "section": "Topics, Partitions & Offsets",
+      "question": "What is an offset, and why is consumer state just an integer per partition?",
+      "answer": "An offset is a monotonically increasing integer that identifies a record's position in a partition log. The consumer's progress is the next offset to read—one number per assigned partition. That makes acknowledgements cheap to checkpoint (to __consumer_offsets) and lets you seek backward to reprocess. Offsets never change after a write, even if compaction later removes that record."
+    },
+    {
+      "id": 15,
+      "section": "Topics, Partitions & Offsets",
+      "question": "What ordering guarantees does Kafka provide?",
+      "answer": "A consumer of a given topic-partition always reads events in the same order they were written to that partition. There is no global topic order unless you use a single partition. Idempotent/transactional producers preserve per-partition order across retries when configured correctly (acks=all, idempotence on). Cross-partition order requires application-level sequencing."
+    },
+    {
+      "id": 16,
+      "section": "Topics, Partitions & Offsets",
+      "question": "Distinguish log end offset (LEO), high watermark (HW), and last stable offset (LSO).",
+      "answer": "LEO is the next offset the leader would assign (end of the local log). HW is the highest offset replicated to the full ISR and therefore committed—consumers only see up to HW. LSO is used with transactions: in read_committed, poll returns only up to one less than the first open transaction, so in-flight transactional records stay hidden. HW >= LSO in the presence of open transactions."
+    },
+    {
+      "id": 17,
+      "section": "Topics, Partitions & Offsets",
+      "question": "How do you choose the number of partitions for a topic?",
+      "answer": "Target throughput and consumer parallelism: roughly max(desired consumer instances, produce/consume rate divided by per-partition capacity). More partitions increase parallelism and recovery fan-out but add metadata, open files, leader elections, and rebalance cost. You can add partitions later; shrinking is not a supported in-place operation. Keyed topics must consider how adding partitions remaps keys."
+    },
+    {
+      "id": 18,
+      "section": "Topics, Partitions & Offsets",
+      "question": "What happens to key-to-partition mapping if you increase partition count?",
+      "answer": "The default hash is key hash modulo partition count, so adding partitions remaps most keys to new partitions. Per-key ordering across the change is broken for new produces. Compacted topics and stateful Streams apps are especially sensitive. Plan partition count up front, or use a custom partitioner / partition-aware migration if you must grow a keyed compacted topic."
+    },
+    {
+      "id": 19,
+      "section": "Topics, Partitions & Offsets",
+      "question": "Can multiple consumers in the same group read the same partition at once?",
+      "answer": "No. In a consumer group, each partition is assigned to at most one member at a time so that member is the only group member processing that ordered log. Different groups can all read the same partition independently. Share groups (newer alternative) allow cooperative record-level sharing and more consumers than partitions, with per-record acknowledgements instead of exclusive partition assignment."
+    },
+    {
+      "id": 20,
+      "section": "Topics, Partitions & Offsets",
+      "question": "What is consumer lag, and how is it computed?",
+      "answer": "Lag is how far a consumer's position is behind the log end (or HW) on a partition: typically log-end-offset minus the consumer's current or committed offset. High lag means the group cannot keep up or is paused/rebalancing. Official consumer metrics include records-lag and records-lag-max (based on current position, not only the committed offset). Alert on lag alongside produce rate."
+    },
+    {
+      "id": 21,
+      "section": "Producers & Delivery Semantics",
+      "question": "Explain acks=0, acks=1, and acks=all (or -1).",
+      "answer": "acks=0: fire-and-forget; the producer does not wait for the broker; retries do not apply; returned offset is -1. acks=1: the leader writes the record locally and responds without waiting for followers—lost if the leader dies before replication. acks=all/-1: the leader waits for the full current ISR; the record is not lost as long as one ISR member remains. Idempotence requires acks=all. Default is all in current clients."
+    },
+    {
+      "id": 22,
+      "section": "Producers & Delivery Semantics",
+      "question": "What is an idempotent producer, and what configs does it require?",
+      "answer": "With enable.idempotence=true (default if configs do not conflict), the broker assigns a producer ID and the client sends sequence numbers so retried batches are not duplicated in the log. Requirements: acks=all, retries > 0, and max.in.flight.requests.per.connection <= 5 (broker keeps at most five batches per producer). Idempotence is per producer session, not across process restarts, unless you also set transactional.id."
+    },
+    {
+      "id": 23,
+      "section": "Producers & Delivery Semantics",
+      "question": "Contrast at-most-once, at-least-once, and exactly-once for Kafka.",
+      "answer": "At-most-once: may lose records (acks=0 or commit offsets before processing; no retries). At-least-once: no loss, possible duplicates (retries without idempotence, or process then crash before offset commit). Exactly-once: idempotent/transactional produce plus atomic offset commits (and read_committed consumers) so each input is reflected once in Kafka outputs. Kafka's default pipeline is at-least-once unless you opt into EOS."
+    },
+    {
+      "id": 24,
+      "section": "Producers & Delivery Semantics",
+      "question": "How do Kafka transactions provide exactly-once between topics?",
+      "answer": "Set transactional.id (implies idempotence). The producer writes records to one or more partitions and can send the consumer's offsets in the same transaction. Commit or abort is atomic: read_committed consumers see all output plus the new offsets, or neither. Isolation is producer-side; consumers must use isolation.level=read_committed and enable.auto.commit=false. Topics in the transaction should use RF >= 3 and min.insync.replicas=2."
+    },
+    {
+      "id": 25,
+      "section": "Producers & Delivery Semantics",
+      "question": "What do linger.ms and batch.size do, and what changed in Kafka 4.0?",
+      "answer": "The producer batches records per partition up to batch.size bytes (default 16 KiB) or until linger.ms elapses. Kafka 4.0 changed linger.ms default from 0 to 5 so small sends form larger batches; docs note this often keeps or improves latency via better compression and fewer requests. Increase linger for throughput; keep it small for ultra-low latency. delivery.timeout.ms bounds the whole send including linger and retries."
+    },
+    {
+      "id": 26,
+      "section": "Producers & Delivery Semantics",
+      "question": "How should you think about retries versus delivery.timeout.ms?",
+      "answer": "retries defaults to Integer.MAX_VALUE. Official guidance is to leave retries unset and control give-up with delivery.timeout.ms (default 2 minutes), which must be >= request.timeout.ms + linger.ms. Transient errors are retried until success, a fatal error, or the delivery deadline. With idempotence off and max.in.flight > 1, retries can reorder batches on a partition."
+    },
+    {
+      "id": 27,
+      "section": "Producers & Delivery Semantics",
+      "question": "What compression types does Kafka support, and where is data decompressed?",
+      "answer": "Producer compression.type may be none (default), gzip, snappy, lz4, or zstd. Kafka compresses whole batches, so larger batches compress better. The broker validates the batch (and may decompress to do so) then stores and ships the batch in compressed form; the consumer decompresses. Topic compression.type can be producer (keep codec), uncompressed, or a forced codec."
+    },
+    {
+      "id": 28,
+      "section": "Producers & Delivery Semantics",
+      "question": "How does the default partitioner work when a key is present versus absent?",
+      "answer": "If you set the partition on the record, that wins. Else if a key is present, the default logic hashes the key (unless partitioner.ignore.keys=true). If there is no key, it uses sticky partitioning: keep sending to one partition until at least batch.size bytes are produced, then switch—better batching than per-record round-robin. RoundRobinPartitioner exists but can be uneven across new batches."
+    },
+    {
+      "id": 29,
+      "section": "Producers & Delivery Semantics",
+      "question": "What is delivery.timeout.ms versus request.timeout.ms versus max.block.ms?",
+      "answer": "request.timeout.ms (default 30s) is how long one Produce waits for a broker response before retry. delivery.timeout.ms (default 120s) is the total time after send() returns until the client reports success or failure. max.block.ms (default 60s) is how long send(), partitionsFor(), and transaction APIs block on metadata or buffer space. Tune them together; do not set delivery timeout below request + linger."
+    },
+    {
+      "id": 30,
+      "section": "Producers & Delivery Semantics",
+      "question": "What must you avoid if you enable idempotence, and what happens on a fatal send error?",
+      "answer": "Do not application-retry the same logical send yourself—those retries cannot be de-duplicated. Leave retries at the default max. If send fails even with infinite retries (for example the batch expires in the buffer), shut down and inspect the last produce to avoid duplicates. Idempotence covers one producer session; use transactional.id when you need fencing across restarts."
+    },
+    {
+      "id": 31,
+      "section": "Consumers & Consumer Groups",
+      "question": "How does a consumer group share work across members?",
+      "answer": "Members share a group.id and subscribe to topics. The group coordinator assigns each partition to exactly one member, so the group scales up to the number of partitions. Join/leave/crash triggers a rebalance that moves partitions. Independent groups each have their own offsets and can consume the same topics at their own pace."
+    },
+    {
+      "id": 32,
+      "section": "Consumers & Consumer Groups",
+      "question": "Where are offsets stored, and when is a commit successful?",
+      "answer": "The group coordinator appends commits to the compacted topic __consumer_offsets. A successful OffsetCommitResponse is sent only after all replicas of that offsets-topic partition receive the commit; otherwise the consumer may retry. Brokers compact the topic to keep the latest commit per group-partition and cache commits in memory for fetches. FindCoordinator locates the coordinator from any broker."
+    },
+    {
+      "id": 33,
+      "section": "Consumers & Consumer Groups",
+      "question": "Compare enable.auto.commit with manual commitSync/commitAsync.",
+      "answer": "enable.auto.commit=true (default) periodically commits the last returned offsets in the background (auto.commit.interval.ms, default 5s). That is convenient but can lose records (commit before processing finishes) or duplicate them (process then crash before the next auto-commit). Manual commits after successful processing give at-least-once; combine with idempotent downstream or transactions for stronger guarantees. Streams forces auto-commit off."
+    },
+    {
+      "id": 34,
+      "section": "Consumers & Consumer Groups",
+      "question": "What does auto.offset.reset do, and what are the options?",
+      "answer": "It applies when there is no committed offset or the offset is out of range (log truncated). latest (default) starts at the end—new consumers skip backlog. earliest starts at the beginning. none throws. by_duration:PnDTnHnMn.nS (ISO-8601) resets to a time offset; negative durations are invalid. Adding partitions with latest can miss early produces to new partitions before consumers reset."
+    },
+    {
+      "id": 35,
+      "section": "Consumers & Consumer Groups",
+      "question": "Explain isolation.level=read_committed versus read_uncommitted.",
+      "answer": "read_uncommitted (default) returns all records, including aborted transactions. read_committed returns only committed transactional records plus all non-transactional records, and only up to the LSO—so records after an open transaction are withheld. seekToEnd then returns LSO, not HW. Use read_committed with transactional producers or Streams EOS. Non-transactional data is always visible in both modes."
+    },
+    {
+      "id": 36,
+      "section": "Consumers & Consumer Groups",
+      "question": "What is the next-generation consumer rebalance protocol (KIP-848)?",
+      "answer": "GA since Kafka 4.0. It is incremental (no global sync barrier), faster, and moves heartbeat interval, session timeout, and assignment to the broker (group.consumer.* / group.consumer.assignors; default assignor uniform). Clients opt in with group.protocol=consumer (default remains classic). Server-side assignors map Range→range and sticky/round-robin/cooperative-sticky→uniform. Empty groups convert automatically; online rolling upgrade is supported when the classic assignor has no custom metadata."
+    },
+    {
+      "id": 37,
+      "section": "Consumers & Consumer Groups",
+      "question": "What do session.timeout.ms, heartbeat.interval.ms, and max.poll.interval.ms control?",
+      "answer": "In the classic protocol, heartbeats keep the session alive; if the coordinator sees no heartbeat for session.timeout.ms (default 45s), it removes the member. heartbeat.interval.ms (default 3s) should be a small fraction of the session timeout. max.poll.interval.ms (default 5 minutes) is the max gap between poll() calls—exceed it and the member is considered failed (processing too slow). With group.protocol=consumer those first two client configs are ignored; the broker owns them."
+    },
+    {
+      "id": 38,
+      "section": "Consumers & Consumer Groups",
+      "question": "What is static membership (group.instance.id), and when does it help?",
+      "answer": "Setting a unique group.instance.id makes the member a static member (KIP-345). Restarts with the same id do not cause a full rebalance; partitions stay assigned through the session timeout. That avoids state restore storms on deploy for Streams and large consumers. Duplicate ids are fenced (FencedInstanceIdException). Combine with a larger session timeout for planned bouncing."
+    },
+    {
+      "id": 39,
+      "section": "Consumers & Consumer Groups",
+      "question": "What are share groups, and how do they differ from consumer groups?",
+      "answer": "Share groups (documented alongside classic groups) let members cooperatively consume records from the same partitions—consumer count can exceed partition count. Records are acquired with a time-limited lock (default 30s, share.record.lock.duration.ms); members acknowledge, release, reject, or renew. Delivery attempts are counted for poison-pill handling. Use share groups for competing-consumer / queue-like workloads; use consumer groups when you need exclusive per-partition order."
+    },
+    {
+      "id": 40,
+      "section": "Consumers & Consumer Groups",
+      "question": "Name the classic partition assignors and the cooperative rebalance idea.",
+      "answer": "RangeAssignor (default, per-topic ranges), RoundRobinAssignor, StickyAssignor (minimize movement), and CooperativeStickyAssignor (sticky plus incremental revoke). Default client list is Range then CooperativeSticky so you can rolling-upgrade to cooperative. Cooperative rebalances revoke only partitions that must move, reducing stop-the-world pauses. Under the new consumer protocol, server-side uniform/range replace these client assignors."
+    },
+    {
+      "id": 41,
+      "section": "Brokers, Replication & ISR",
+      "question": "What is a broker, and how does a Kafka cluster store a topic?",
+      "answer": "A broker is a server in the storage layer that holds partition replicas and serves produce/fetch. A cluster is one or more brokers (plus controllers in KRaft). Each partition has a leader and RF-1 followers; writes go to the leader, and followers pull the log so all replicas share the same offsets. A common production RF is 3. Leaders are spread across brokers for balance."
+    },
+    {
+      "id": 42,
+      "section": "Brokers, Replication & ISR",
+      "question": "Define ISR and when a replica leaves it.",
+      "answer": "The in-sync replica set is the leader plus followers that have an active controller session and have not lagged beyond replica.lag.time.max.ms (cannot catch the leader's log end in that time). If a follower dies, the controller drops it from ISR; if it only lags, the leader can drop it. Only ISR members are eligible to become leader (unless unclean election is enabled). ISR membership is persisted in cluster metadata."
+    },
+    {
+      "id": 43,
+      "section": "Brokers, Replication & ISR",
+      "question": "When is a produce considered committed, and when do consumers see it?",
+      "answer": "A message is committed when all current ISR members have applied it. Consumers are only given committed data. Regardless of acks, records become visible only after they are replicated to the full ISR and the ISR size is at least min.insync.replicas. The durability guarantee: a committed record is not lost as long as at least one ISR replica remains alive."
+    },
+    {
+      "id": 44,
+      "section": "Brokers, Replication & ISR",
+      "question": "How do min.insync.replicas and acks=all work together?",
+      "answer": "With acks=all, every current ISR member must ack. If ISR size falls below min.insync.replicas, the producer gets NotEnoughReplicas / NotEnoughReplicasAfterAppend. Typical production: RF=3, min.insync.replicas=2, acks=all—majority persist before success. Note: if ISR still has all three members, all three must ack even if min.insync.replicas is 2. The setting trades availability (reject writes when ISR is small) for durability."
+    },
+    {
+      "id": 45,
+      "section": "Brokers, Replication & ISR",
+      "question": "What is unclean leader election, and what is the default?",
+      "answer": "If every ISR replica is down, Kafka can either wait for an ISR member (consistent, maybe unavailable forever if those disks are gone) or elect a non-ISR replica (available, may lose committed records). unclean.leader.election.enable defaults to false since 0.11—favor consistency. Enabling it is a last-resort availability choice. In KRaft, a dynamic enable waits for the unclean-election thread unless you trigger kafka-leader-election.sh --unclean."
+    },
+    {
+      "id": 46,
+      "section": "Brokers, Replication & ISR",
+      "question": "How does Kafka's ISR quorum differ from majority (Raft-style) quorums for data?",
+      "answer": "Majority vote needs 2f+1 replicas to tolerate f failures (3 copies for one failure, 5 for two). Kafka commits when the dynamic ISR has the record and elects any ISR member, so f+1 replicas tolerate f failures (RF=2 for one failure). That saves disk and write amplification for high-volume logs. KRaft still uses majority Raft for the metadata quorum; ISR is the data-plane tradeoff (PacificA-like)."
+    },
+    {
+      "id": 47,
+      "section": "Brokers, Replication & ISR",
+      "question": "What is the controller in KRaft, and what is process.roles?",
+      "answer": "The controller manages broker registration, ISR/leadership, and cluster metadata. In KRaft, process.roles is broker, controller, or broker,controller (combined). Combined mode is for dev only—you cannot roll or scale controllers independently. Production: dedicated controllers, typically 3 or 5 (majority must be up; 2N+1 tolerate N failures). Brokers and controllers discover the quorum via controller.quorum.bootstrap.servers."
+    },
+    {
+      "id": 48,
+      "section": "Brokers, Replication & ISR",
+      "question": "Why must you format KRaft storage with a shared cluster id instead of auto-format?",
+      "answer": "kafka-storage.sh format writes meta.properties and an initial metadata snapshot. Auto-formatting blank disks is dangerous: if a majority of controllers started empty, they could elect a leader missing committed metadata. Generate one cluster id (kafka-storage.sh random-uuid) and format every node with it. Dynamic quorums bootstrap --standalone or --initial-controllers; new brokers use --no-initial-controllers."
+    },
+    {
+      "id": 49,
+      "section": "Brokers, Replication & ISR",
+      "question": "What happens on leader failure, and who elects the new leader?",
+      "answer": "Brokers heartbeat to the controller (broker.session.timeout.ms). On timeout the controller removes the broker, elects a remaining ISR member as leader for each of its partitions, and batches those leadership changes. Followers already have committed data, so failover is short if ISR is healthy. Preferred-replica imbalance is later healed so leadership returns to the first replica in the replica list when possible."
+    },
+    {
+      "id": 50,
+      "section": "Brokers, Replication & ISR",
+      "question": "Can consumers read from follower replicas, and why would you?",
+      "answer": "Yes. Fetch from closest replica (client.rack + broker.rack) lets consumers read from in-sync followers in the same rack/AZ to cut cross-AZ bytes. Followers only serve committed data, so consistency matches leader reads. Produce still goes to the leader. Tune replica fetchers (num.replica.fetchers) so followers stay in ISR when read load increases."
+    },
+    {
+      "id": 51,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "What is Kafka Streams, and what is it not?",
+      "answer": "Streams is a Java/Scala client library you embed in your app—not a separate cluster, resource manager, or scheduler. It uses Kafka for transport, partitioning, fault tolerance, and state changelogs. You scale by starting more application instances (or threads); excess instances stay idle if they outnumber input partitions. There is no extra runtime beyond Kafka plus your process."
+    },
+    {
+      "id": 52,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "Explain processor topology, tasks, and how parallelism is bounded.",
+      "answer": "A topology is a graph of processors (sources consume topics, sinks write topics, others transform). At runtime Kafka Streams creates a fixed number of tasks from input partitions; each task owns a stable set of partitions and its own topology replica and state. Max parallelism equals the max partitions of the input topics. Partition-to-task assignment never changes; failed tasks restart on other instances."
+    },
+    {
+      "id": 53,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "Contrast KStream, KTable, and GlobalKTable.",
+      "answer": "A KStream is a record stream (each event is an independent fact). A KTable is a changelog stream interpreted as the latest value per key—updates and tombstones (null values) maintain a table. GlobalKTable is a full copy of a table on every instance, typically for small dimension data so you can join without co-partitioning. Stream-table duality: a stream is a table's changelog; a table is a snapshot of a stream."
+    },
+    {
+      "id": 54,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "What are event time, processing time, and ingestion time?",
+      "answer": "Event time is when the fact occurred at the source (for example GPS capture). Processing time is when your Streams app handles the record. Ingestion time is when the broker appended the record (LogAppendTime vs CreateTime). Streams' TimestampExtractor sets stream time; the default uses the embedded Kafka timestamp. Windowing should use event time; processing time cannot be \"out of order\" by definition."
+    },
+    {
+      "id": 55,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "How do state stores survive failure?",
+      "answer": "Stateful operators use local stores (RocksDB or in-memory) backed by compacted changelog topics, one partition per task. On fail-over the task replays its changelog before processing. num.standby.replicas keeps hot replicas of state on other instances to shorten restore; since 2.6 a task prefers a caught-up standby. Changelog topics should use RF=3 and min.insync.replicas=2 like user topics."
+    },
+    {
+      "id": 56,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "What window types and grace periods should you mention in interviews?",
+      "answer": "Windows group same-key records for aggregations/joins: hopping, tumbling, sliding, session (and others in the DSL). Grace period is how long after window end Streams waits for late event-time records; later arrivals are dropped for that window. This is the latency/correctness tradeoff for out-of-order data. Suppression can emit only the final window result."
+    },
+    {
+      "id": 57,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "How does Kafka Streams implement exactly-once (EOS v2)?",
+      "answer": "Set processing.guarantee=exactly_once_v2 (needs brokers 2.5+; v1 is deprecated). Streams then uses transactional produces so input offset commits, state changelog writes, and output topic writes commit atomically. Consumers are forced to read_committed and producers to idempotent. RF < 3 effectively voids EOS; official recommendation is RF=3 and min.insync.replicas=2 on all involved topics including __transaction_state and __consumer_offsets."
+    },
+    {
+      "id": 58,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "Which consumer/producer configs does Streams override and why?",
+      "answer": "group.id is always application.id. enable.auto.commit is always false (Streams commits explicitly). partition.assignment.strategy is always StreamsPartitionAssignor. auto.offset.reset defaults to earliest. Under EOS, isolation.level=read_committed and enable.idempotence=true cannot be overridden. Do not fight these; they exist so processing guarantees stay correct."
+    },
+    {
+      "id": 59,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "What internal topics does a Streams app create?",
+      "answer": "Repartition topics (for key-changing ops before an aggregation/join) use cleanup.policy=delete and infinite retention. Changelog topics for key-value stores use compact; windowed stores use delete,compact with retention tied to the window plus 24h; versioned stores use compact plus min.compaction.lag.ms. These are owned by the application.id. User source/sink topics are not auto-created in a well-run cluster (allow.auto.create.topics=false)."
+    },
+    {
+      "id": 60,
+      "section": "Kafka Streams / Processing Basics",
+      "question": "What are Interactive Queries?",
+      "answer": "Named state stores can be queried read-only from the same process or remotely (RPC you build using metadata of which instance hosts a key). That turns a Streams app into a serving layer for latest aggregates without an external database. Queries see only the local store for assigned tasks (plus you can fan out). They are eventually consistent with processing, not a strictly linearizable DB."
+    },
+    {
+      "id": 61,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "What does cleanup.policy=delete versus compact versus delete,compact mean?",
+      "answer": "delete (default) drops whole log segments when they exceed retention.ms (default 7 days) or retention.bytes (default unlimited). compact keeps at least the latest value per key via the log cleaner. delete,compact applies time/size retention to old segments and compact the rest. An empty cleanup.policy list means infinite retention (local tiered-storage limits still apply). Policy is per topic."
+    },
+    {
+      "id": 62,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "How does log compaction work, and what does it guarantee?",
+      "answer": "Background cleaner threads recopy segments, dropping records whose key appears later in the log head. Offsets of surviving records never change; missing offsets jump to the next present record. Guarantees: caught-up consumers see every write in the head; order is preserved; a consumer from the start sees at least each key's final state plus tombstones if it finishes before delete.retention.ms. The active segment is not compacted."
+    },
+    {
+      "id": 63,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "What is a tombstone, and what is delete.retention.ms?",
+      "answer": "A record with a key and a null value is a delete marker (tombstone). Compaction removes prior values for that key; the tombstone itself is kept for delete.retention.ms (default 24h) so downstream consumers can apply the delete, then the tombstone is removed. If a rebuild consumer lags longer than delete.retention.ms, it can miss the delete and resurrect state. Compacted topics require keys."
+    },
+    {
+      "id": 64,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "When should you use a compacted topic?",
+      "answer": "For keyed, mutable state: the latest email per user id, CDC changelogs, Streams state stores, __consumer_offsets, config/status topics in Connect. Compaction gives a replayable snapshot of current values without unbounded history. Do not compact raw event streams where every occurrence matters (clicks, payments)—use time/size retention. Keys must be the entity id you want to collapse."
+    },
+    {
+      "id": 65,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "What are min.compaction.lag.ms, max.compaction.lag.ms, and min.cleanable.dirty.ratio?",
+      "answer": "min.compaction.lag.ms is the minimum age before a record may be compacted (protects the uncompacted head). max.compaction.lag.ms forces eligibility so low-rate logs do not stay dirty forever. min.cleanable.dirty.ratio (default 0.5) delays cleaning until the dirty (uncompacted) fraction is high enough, trading space for fewer cleaner runs. Monitor uncleanable-partitions-count and max-compaction-delay-secs."
+    },
+    {
+      "id": 66,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "How do retention.ms, retention.bytes, and segment.bytes interact?",
+      "answer": "Retention deletes whole segments, not individual records. segment.bytes (default 1 GiB) and segment.ms (default 7 days) control when a new segment rolls; larger segments mean coarser retention. retention.ms=-1 disables time limit. Size is per partition—multiply by partition count for topic disk. Retention is independent of segment roll settings; either time or size can mark a segment deletable."
+    },
+    {
+      "id": 67,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "Why use a Schema Registry if Kafka already stores bytes?",
+      "answer": "Kafka is schema-agnostic bytes. A registry (Confluent Schema Registry is the common one; not part of Apache Kafka itself) stores Avro, Protobuf, or JSON Schema versions, checks compatibility on register, and lets serdes send a schema id instead of the full schema. That is the producer-consumer contract as schemas evolve. Starting without one usually means later custom parsing and painful migrations."
+    },
+    {
+      "id": 68,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "What compatibility modes should you name for schema evolution?",
+      "answer": "Think of schemas as APIs. Common Confluent Schema Registry modes: BACKWARD (new consumer reads old data—typical default), FORWARD (old consumer reads new data), FULL (both), and NONE; transitive variants apply the rule across all versions, not only adjacent ones. Adding optional fields is usually backward-compatible; removing or renaming fields often is not. Pick a mode per subject and enforce it in CI."
+    },
+    {
+      "id": 69,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "What is tiered (remote) storage at a high level?",
+      "answer": "remote.storage.enable copies older segments to remote object storage while the broker keeps a local prefix (local.retention.ms/bytes). Consumers can still fetch historical data; the broker reads remote bytes as needed. cleanup.policy still applies to the full log; local limits only bound disk on the broker. Disable carefully (remote.log.delete.on.disable). Monitor RemoteCopyLagBytes and remote fetch errors."
+    },
+    {
+      "id": 70,
+      "section": "Schema, Compacted Topics & Retention",
+      "question": "How do Connect distributed workers use compacted topics?",
+      "answer": "Distributed Connect stores connector configs, offsets, and statuses in three Kafka topics (config.storage.topic, offset.storage.topic, status.storage.topic). Official guidance: create them yourself, replicate them, and use compaction. Config topic should have a single partition. group.id names the Connect cluster and must not collide with consumer group ids. Standalone mode uses a local offset file instead."
+    },
+    {
+      "id": 71,
+      "section": "Operations, Monitoring & Production",
+      "question": "Which broker metrics would you alert on first in production?",
+      "answer": "UnderReplicatedPartitions should be 0; UnderMinIsrPartitionCount 0; UncleanLeaderElectionsPerSec 0; OfflineLogDirectoryCount 0; ActiveControllerCount exactly 1 cluster-wide. Also watch IsrShrinksPerSec, request handler and network processor idle (ideally > 0.3), produce/fetch error rates, and OfflinePartitionsCount. These are the official \"we graph and alert\" set for availability and durability."
+    },
+    {
+      "id": 72,
+      "section": "Operations, Monitoring & Production",
+      "question": "How do you monitor consumer health besides broker URP?",
+      "answer": "Consumer records-lag-max and per-partition records-lag (current position vs log end), join/rebalance-rate and last-rebalance-seconds-ago, heartbeat freshness, poll-idle-ratio-avg, and commit latency. Growing lag with healthy brokers means slow processing, stop-the-world rebalances, or undersized groups. Pair with produce rate so you know whether lag is a spike or a chronic deficit."
+    },
+    {
+      "id": 73,
+      "section": "Operations, Monitoring & Production",
+      "question": "What are Kafka quotas, and why do multi-tenant clusters need them?",
+      "answer": "Brokers enforce per (user, client-id) network byte-rate quotas and request-rate (thread utilization) quotas. A noisy producer can otherwise saturate disks, NICs, or request handlers. Quotas are per broker, not a global token bucket. On violation the broker returns a throttle delay and mutes the socket. Configure defaults and overrides dynamically without rolling the cluster."
+    },
+    {
+      "id": 74,
+      "section": "Operations, Monitoring & Production",
+      "question": "What security controls do interviewers expect for a production cluster?",
+      "answer": "security.protocol SSL or SASL_SSL (not PLAINTEXT on the wire). SASL mechanisms (SCRAM, OAUTHBEARER, GSSAPI/Kerberos, mTLS). Authorize with Kafka ACLs (topic/group/transactionalId/cluster). Enable inter-broker encryption. Lock JMX (disabled remotely by default; set JMX_PORT and KAFKA_JMX_OPTS with auth). Connect REST is unauthenticated by default—do not expose it; connectors run arbitrary plugins. Rotate credentials and use least privilege."
+    },
+    {
+      "id": 75,
+      "section": "Operations, Monitoring & Production",
+      "question": "ZooKeeper versus KRaft—what do you say in 2026?",
+      "answer": "KRaft (Kafka Raft) is the metadata quorum of controller nodes; ZooKeeper mode is gone from current 4.x lines. Metadata lives in the Raft log (__cluster_metadata). ZK→KRaft migration required a bridge release (last is 3.9). Operate 3 or 5 dedicated controllers, format storage explicitly, and monitor raft-metrics (commit/election latency, high watermark) plus ActiveControllerCount. Combined broker+controller is not for critical prod."
+    },
+    {
+      "id": 76,
+      "section": "Operations, Monitoring & Production",
+      "question": "How do you add brokers or reassign partitions safely?",
+      "answer": "New brokers start empty; you must reassign partitions (kafka-reassign-partitions / Admin API) to move replicas and leadership. Throttle reassignment (leader/follower.replication.throttled.replicas) to protect live produce/fetch. Watch ReassignmentBytesIn/OutPerSec and UnderReplicatedPartitions during the move. Afterward trigger preferred-leader election so leadership is balanced. Never change RF or layout without a rollback plan."
+    },
+    {
+      "id": 77,
+      "section": "Operations, Monitoring & Production",
+      "question": "How should Kafka Connect fail: fail-fast versus DLQ?",
+      "answer": "Default is fail-fast (errors.tolerance=none). For poison records you can set errors.tolerance=all, log with errors.log.enable, and send failures to errors.deadletterqueue.topic.name (sink path: converter/SMT/sink errors). Retry with errors.retry.timeout. Exactly-once sink support needs consumer isolation.level=read_committed. Treat DLQ volume as a product signal, not a silent trash can."
+    },
+    {
+      "id": 78,
+      "section": "Operations, Monitoring & Production",
+      "question": "What operational issues does a \"too many partitions\" cluster show?",
+      "answer": "Controller/election time grows (many partitions per failed broker), metadata payloads enlarge, more ISR/leader objects, more files and pagecache pressure, slower rebalances, and longer Streams restores. URP recovery copies more replicas. Prefer fewer fat partitions only until a single partition saturates a disk or consumer; then split. Capacity-plan partitions, not only brokers."
+    },
+    {
+      "id": 79,
+      "section": "Operations, Monitoring & Production",
+      "question": "Which producer/consumer client metrics catch problems before the broker does?",
+      "answer": "Producer: record-error-rate, record-retry-rate, request-latency-max, buffer-available-bytes / buffer-exhausted, produce-throttle-time, requests-in-flight. Consumer: fetch-latency, fetch-throttle-time, records-lag-max, failed-rebalance-rate. Common root causes: undersized buffers, too-small linger/batch, max.poll.interval violations, or quota throttling. Enable JmxReporter (default) and dashboards per client.id."
+    },
+    {
+      "id": 80,
+      "section": "Operations, Monitoring & Production",
+      "question": "Give a production readiness checklist for a Kafka-backed service.",
+      "answer": "Topics created with RF=3, min.insync.replicas=2, documented cleanup.policy and retention; producers acks=all and idempotence (transactions if EOS); consumers with explicit group.id, commit strategy, and lag alerts; schemas registered with a compatibility mode; ACLs/TLS; quotas; Connect/Streams internal topics compacted and replicated; runbooks for URP, controller failover, and poison messages; restore test from the log; KRaft controllers sized and monitored. Interviews reward this over trivia."
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "topic": "Design Patterns",
+  "source": "interview_questions_design_patterns_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "What are the SOLID principles, and why do interviewers care about them?",
+      "answer": "SOLID is Robert C. Martin's mnemonic for five object-oriented design principles: Single Responsibility, Open–Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion. Together they push toward cohesive modules, safe substitution of subtypes, thin client-facing interfaces, and dependence on abstractions. Interviewers use them to probe whether you design for change without scattering modifications or creating brittle hierarchies."
+    },
+    {
+      "id": 2,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "Explain the Single Responsibility Principle (SRP) with a practical example.",
+      "answer": "SRP says a module should have one reason to change—one axis of responsibility, not literally one method. A classic violation is an OrderService that validates orders, persists them, and sends confirmation emails; each concern evolves for different stakeholders. Split into domain validation, a repository/unit-of-work, and a notification port so changes to email templates do not force edits to persistence code."
+    },
+    {
+      "id": 3,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "What does the Open–Closed Principle (OCP) mean in practice?",
+      "answer": "OCP: software entities should be open for extension but closed for modification of existing, working code. Prefer adding new Strategy/Decorator/plugin implementations over editing large switch statements or core classes for every new case. Tradeoff: premature abstraction for unknown variation is also harmful—extend when a real variation point appears, not for every hypothetical."
+    },
+    {
+      "id": 4,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "State the Liskov Substitution Principle (LSP) and a common violation.",
+      "answer": "LSP requires that objects of a subtype be usable wherever the base type is expected without breaking callers' expectations (pre/postconditions, invariants). A classic violation is Square inheriting Rectangle when setWidth/setHeight assume independent dimensions. Prefer composition or separate types when behavioral contracts diverge, even if the nouns look related."
+    },
+    {
+      "id": 5,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "How does Interface Segregation (ISP) differ from simply 'using interfaces'?",
+      "answer": "ISP says clients must not be forced to depend on methods they do not use. A fat IWorker with work(), eat(), and sleep() forces Robot to stub eat/sleep. Split into role interfaces (IWorkable, IFeedable) so implementations take only what they need. Smaller interfaces reduce coupling and make mocking and alternative implementations easier."
+    },
+    {
+      "id": 6,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "Explain Dependency Inversion (DIP) vs. Dependency Injection (DI).",
+      "answer": "DIP is the design rule: high-level policy should not depend on low-level details; both depend on abstractions. DI is a technique (constructor/setter/interface injection, often via a container) that supplies those abstractions at runtime. You can invert dependencies without a DI framework; the framework mainly centralizes composition and lifetimes."
+    },
+    {
+      "id": 7,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "What are DRY, KISS, and YAGNI? How do they conflict with over-abstracting patterns?",
+      "answer": "DRY avoids duplicating knowledge; KISS favors the simplest adequate design; YAGNI warns against building speculative features. Pattern-happy designs often violate KISS/YAGNI by introducing factories, strategies, and layers 'just in case.' Prefer extracting a pattern when duplication or variation is real—duplicating twice can be cheaper than the wrong abstraction."
+    },
+    {
+      "id": 8,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "When is 'duplication' acceptable under DRY?",
+      "answer": "DRY targets duplicated knowledge and rules, not identical-looking text. Two similar DTOs for different APIs, or parallel test setup that documents intent, may look duplicated but change for different reasons. Coupling unrelated concepts into one shared helper to 'stay DRY' creates the wrong abstraction; wait until the shared rule is clear."
+    },
+    {
+      "id": 9,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "How do composition over inheritance and 'program to an interface' relate to GoF guidance?",
+      "answer": "The Gang of Four emphasized programming to interfaces/abstractions and favoring object composition over class inheritance to reduce fragile base-class coupling. Composition lets you swap collaborators at runtime (Strategy, Decorator, DI) without exposing parent internals. Inheritance remains useful for true 'is-a' reuse of abstract templates, but overuse breaks encapsulation."
+    },
+    {
+      "id": 10,
+      "section": "Principles (SOLID, DRY, KISS, YAGNI)",
+      "question": "How would you apply SOLID when reviewing a pull request?",
+      "answer": "Ask: Does this type change for multiple unrelated reasons? Are new behaviors bolted via modification instead of extension? Do subtypes honor contracts? Are interfaces role-sized? Do high-level modules import concrete infrastructure? Flag God classes, leaking ORM types into domain, and constructors that new up hidden dependencies—suggest ports, smaller types, or DI registration at the composition root."
+    },
+    {
+      "id": 11,
+      "section": "Creational Patterns",
+      "question": "What problem do creational patterns solve?",
+      "answer": "Creational patterns decouple client code from concrete construction details so systems stay flexible about what is created, how, and when. Factory Method, Abstract Factory, Builder, Prototype, and Singleton (GoF) each hide a different creation concern: subclass choice, product families, multi-step builds, cloning, or unique instance control. Use them when new and constructors leak too much coupling or complexity."
+    },
+    {
+      "id": 12,
+      "section": "Creational Patterns",
+      "question": "Explain Factory Method: intent, structure, and when to use it.",
+      "answer": "Factory Method defines an interface for creating an object but lets subclasses decide which class to instantiate—Creator declares factoryMethod(); ConcreteCreators return ConcreteProducts. Use when a framework must create products without knowing concrete types, or when creation logic varies by subtype. Tradeoff: more classes; prefer a simple function/factory object if inheritance is unnecessary."
+    },
+    {
+      "id": 13,
+      "section": "Creational Patterns",
+      "question": "How does Abstract Factory differ from Factory Method?",
+      "answer": "Abstract Factory provides an interface for creating families of related products (e.g., Button + Checkbox for Light vs Dark UI) without specifying concrete classes. Clients depend on abstract products; swapping one factory swaps the whole family and keeps products consistent. Factory Method is usually one product hook via inheritance; Abstract Factory is often composition of multiple factory methods across a family."
+    },
+    {
+      "id": 14,
+      "section": "Creational Patterns",
+      "question": "Describe the Builder pattern and a good use case.",
+      "answer": "Builder separates construction of a complex object from its representation so the same process can create different products or immutable objects with many optional parts. A Director may orchestrate steps; Builders accumulate state then Produce. Ideal for query builders, HTTP clients, or domain objects with many optional fields—avoid telescoping constructors. Do not use Builder for trivial two-field types."
+    },
+    {
+      "id": 15,
+      "section": "Creational Patterns",
+      "question": "What is the Prototype pattern? When is cloning better than constructing?",
+      "answer": "Prototype creates new objects by copying a prototypical instance, useful when construction is expensive or when runtime-configured objects should spawn variants. Implement via clone/copy constructors or language serialization carefully (deep vs shallow). Prefer Prototype for editable document templates or game entity blueprints; prefer factories when types are known and cheap to construct."
+    },
+    {
+      "id": 16,
+      "section": "Creational Patterns",
+      "question": "Explain Singleton: intent, thread-safety concerns, and modern alternatives.",
+      "answer": "Singleton ensures one instance with a global access point—private constructor plus static getInstance, often lazily initialized. Multithreading needs double-checked locking, static init, or language primitives to avoid duplicate instances. Modern preference: DI container singleton lifetime instead of ambient global state, which is easier to test and reason about. Classic Singleton complicates testing and hides dependencies."
+    },
+    {
+      "id": 17,
+      "section": "Creational Patterns",
+      "question": "When is Singleton considered an anti-pattern?",
+      "answer": "When it is used as a license for global mutable state (config, DB, service locator), it increases hidden coupling, hurts parallel tests, and violates SRP by owning both lifecycle and business API. Prefer explicit DI, scoped contexts, or immutable shared config. Legitimate narrow cases remain: process-wide caches with clear ownership, or coordinating a true single external resource—still inject the abstraction."
+    },
+    {
+      "id": 18,
+      "section": "Creational Patterns",
+      "question": "Compare simple factory (parameterized) vs. Factory Method vs. Abstract Factory.",
+      "answer": "A simple/static factory is a function or class that switches on a parameter to new concrete types—pragmatic, not always a GoF pattern. Factory Method defers creation to subclasses via polymorphism. Abstract Factory groups related product creation behind one abstract API. Choose the lightest that removes the coupling you actually have; do not climb the ladder prematurely."
+    },
+    {
+      "id": 19,
+      "section": "Creational Patterns",
+      "question": "How do Object Pool and Flyweight relate to creational concerns?",
+      "answer": "Object pools reuse expensive instances (DB connections, threads) instead of allocating repeatedly—lifecycle management more than type selection. Flyweight shares fine-grained immutable intrinsic state across many logical objects to save memory. Both address cost of creation/representation; neither replaces factories for choosing product types. Measure before pooling—pools add complexity and can retain memory."
+    },
+    {
+      "id": 20,
+      "section": "Creational Patterns",
+      "question": "Give interview-ready tradeoffs for introducing a creational pattern.",
+      "answer": "Benefits: looser coupling to concretes, consistent families, clearer construction pipelines, controlled cardinality. Costs: more types/indirection, harder navigation for juniors, risk of pattern theater. Introduce when construction is duplicated, branching on type proliferates, or tests cannot swap implementations. Prefer language features (DI, records, builders in APIs) over hand-rolled GoF when the platform already solves it."
+    },
+    {
+      "id": 21,
+      "section": "Structural Patterns",
+      "question": "What do structural patterns focus on?",
+      "answer": "Structural patterns compose classes and objects into larger flexible structures: Adapter, Bridge, Composite, Decorator, Facade, Flyweight, and Proxy (GoF). They address interface mismatch, independent variation of abstraction/implementation, tree structures, dynamic responsibilities, simplified subsystems, shared state, and controlled access. Prefer them when relationships—not algorithms—are the pain point."
+    },
+    {
+      "id": 22,
+      "section": "Structural Patterns",
+      "question": "Explain Adapter vs. Facade.",
+      "answer": "Adapter converts one interface into another clients expect—wraps an adaptee so legacy or third-party APIs fit your ports. Facade provides a simplified, unified API over a subsystem of many classes without necessarily translating an existing interface. Use Adapter for mismatch; Facade to reduce client coupling to a complex library or module graph."
+    },
+    {
+      "id": 23,
+      "section": "Structural Patterns",
+      "question": "What problem does Bridge solve that inheritance alone cannot?",
+      "answer": "Bridge decouples an abstraction from its implementation so both can vary independently (e.g., Shape vs DrawingAPI). Without Bridge, combining N abstractions with M implementations yields an explosion of subclasses. Prefer Bridge when platform-specific implementations and high-level hierarchies both evolve; otherwise a single Strategy or DI binding may suffice."
+    },
+    {
+      "id": 24,
+      "section": "Structural Patterns",
+      "question": "Describe Composite: structure and pitfalls.",
+      "answer": "Composite lets clients treat individual objects and compositions uniformly via a shared Component interface—Leaf and Composite (children) implement the same operations. Ideal for UI trees, file systems, and org charts. Pitfalls: forcing meaningless operations onto leaves, unclear ownership/lifetime, and performance on deep trees. Document which operations are meaningful for leaves vs composites."
+    },
+    {
+      "id": 25,
+      "section": "Structural Patterns",
+      "question": "How does Decorator differ from inheritance and from Proxy?",
+      "answer": "Decorator attaches additional responsibilities dynamically by wrapping a component with the same interface—stackable, open for extension. Inheritance bakes behavior into a fixed subclass lattice. Proxy also wraps with the same interface but controls access (lazy load, remote, auth, logging) rather than primarily adding features. Decorators emphasize composition of behavior; proxies emphasize mediation."
+    },
+    {
+      "id": 26,
+      "section": "Structural Patterns",
+      "question": "When is Facade the right answer in a design interview?",
+      "answer": "When a client must orchestrate many subsystem types and that choreography repeats or leaks everywhere. A Facade centralizes the happy-path API (e.g., OrderFacade.placeOrder) while still allowing advanced clients to drop to lower APIs if needed. It is not a dump of all methods—keep it coarse and intention-revealing. Pair with DIP so domain depends on an application facade/port, not infrastructure details."
+    },
+    {
+      "id": 27,
+      "section": "Structural Patterns",
+      "question": "Explain Flyweight: intrinsic vs extrinsic state.",
+      "answer": "Flyweight shares common intrinsic state (immutable, context-free) across many logical entities while extrinsic state is passed in per operation. Example: character glyphs sharing font metrics while position remains extrinsic. Gains memory at scale; costs complexity and thread-safety of the shared pool. Do not flyweight mutable shared state—corruption follows."
+    },
+    {
+      "id": 28,
+      "section": "Structural Patterns",
+      "question": "List common Proxy variants and modern equivalents.",
+      "answer": "Virtual (lazy), remote (RPC stub), protection (access control), smart reference (refcount/logging), and caching proxies. In modern stacks: HTTP API gateways, ORM lazy-loading proxies, CDN/edge caches, and interface wrappers generated for gRPC clients. Prefer explicit decorators/middleware when transparency of the proxy would hide costly network or DB calls."
+    },
+    {
+      "id": 29,
+      "section": "Structural Patterns",
+      "question": "How would you choose between Adapter, Decorator, and Bridge?",
+      "answer": "Adapter: make an existing foreign interface usable. Decorator: add behavior without changing the core type's code, same interface. Bridge: split two independent dimensions of variation that inheritance entangled. If you only need to call a library differently, Adapter; if you need middleware-like stacking, Decorator; if abstraction and implementation both need to grow, Bridge."
+    },
+    {
+      "id": 30,
+      "section": "Structural Patterns",
+      "question": "What are structural-pattern tradeoffs interviewers expect?",
+      "answer": "They reduce coupling and combinatorial subclassing but add indirection and object graphs that are harder to debug. Overusing wrappers (decorator/proxy stacks) obscures call stacks and performance. Favor structural patterns at module boundaries and for real interface problems; inside a small cohesive package, direct calls are often clearer."
+    },
+    {
+      "id": 31,
+      "section": "Behavioral Patterns",
+      "question": "What are behavioral patterns concerned with?",
+      "answer": "Behavioral patterns assign responsibilities and define how objects communicate: Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor, and Interpreter (GoF). They replace hard-wired conditionals and tight collaborator graphs with flexible collaboration protocols. Choose them when the interaction pattern—not the data shape—is unstable."
+    },
+    {
+      "id": 32,
+      "section": "Behavioral Patterns",
+      "question": "Explain Strategy vs. State vs. Template Method.",
+      "answer": "Strategy encapsulates interchangeable algorithms behind a common interface, selected by the context. State looks similar structurally but transitions change the object's behavioral mode as internal state changes. Template Method defines an algorithm skeleton in a base class with overridable steps (inheritance). Prefer Strategy/composition for runtime swaps; Template Method when the invariant workflow is stable and steps vary."
+    },
+    {
+      "id": 33,
+      "section": "Behavioral Patterns",
+      "question": "Describe Observer / pub-sub: intent and failure modes.",
+      "answer": "Observer defines a one-to-many dependency so dependents are notified of state changes—Subject notifies Observers. Modern forms include events, reactive streams, and message brokers. Failure modes: leaked subscriptions (memory), notification storms, re-entrancy, and unclear ordering. Prefer weak events/unsubscribe discipline; for cross-process systems use durable messaging with idempotent handlers."
+    },
+    {
+      "id": 34,
+      "section": "Behavioral Patterns",
+      "question": "What is Chain of Responsibility, and where do you see it?",
+      "answer": "Handlers are linked; each may handle a request or pass it along—decouples sender from concrete receiver. Classic uses: middleware pipelines, GUI event bubbling, logging filters, approval workflows. Tradeoffs: debugging which handler acted can be hard; ensure a terminal handler or explicit unhandled policy so requests do not vanish silently."
+    },
+    {
+      "id": 35,
+      "section": "Behavioral Patterns",
+      "question": "Explain the Command pattern and its relation to undo/queues.",
+      "answer": "Command encapsulates a request as an object (receiver + action + parameters), enabling queueing, logging, and undo via stored history/mementos. Useful for UI actions, job queues, and CQRS-style write intents. Avoid turning every method call into a command type—reserve it when you need invoker/receiver decoupling or temporal control (schedule, retry, audit)."
+    },
+    {
+      "id": 36,
+      "section": "Behavioral Patterns",
+      "question": "Mediator vs. Observer: how do they differ?",
+      "answer": "Mediator centralizes complex communication so colleagues talk through a mediator instead of a many-to-many mesh—reduces chaotic dependencies but can become a God object. Observer distributes notifications from subjects to listeners without a central orchestrator. Prefer Mediator for coordinated workflows among known colleagues; Observer for broad, open-ended event fan-out."
+    },
+    {
+      "id": 37,
+      "section": "Behavioral Patterns",
+      "question": "What is Memento used for? Tradeoffs?",
+      "answer": "Memento captures and externalizes an object's internal state so it can be restored later without violating encapsulation—caretaker stores mementos, originator creates/restores. Used for undo stacks and checkpoints. Tradeoffs: memory cost of snapshots, deep-copy complexity, and security if mementos leak private data. Prefer event sourcing or diffs when history is long."
+    },
+    {
+      "id": 38,
+      "section": "Behavioral Patterns",
+      "question": "Explain Iterator and why languages still need the concept.",
+      "answer": "Iterator provides sequential access to aggregate elements without exposing representation (tree vs array). Language foreach/generators implement the pattern; custom iterators still matter for lazy I/O streams, graph walks, and pagination. Be explicit about mutation during iteration and fail-fast vs concurrent collections semantics."
+    },
+    {
+      "id": 39,
+      "section": "Behavioral Patterns",
+      "question": "When is Visitor worth the complexity?",
+      "answer": "Visitor separates algorithms from an object structure by double-dispatch: elements accept(visitor) and visitor implements visit(ConcreteElement). Powerful when the structure is stable but you frequently add operations (compilers, document object models). Painful when element types change often—each new element forces visitor updates. Prefer pattern matching or closed ADTs in languages that make that easy."
+    },
+    {
+      "id": 40,
+      "section": "Behavioral Patterns",
+      "question": "Give a concise Strategy example suitable for interviews.",
+      "answer": "A PaymentService depends on IPaymentGateway; CreditCardGateway and PaypalGateway implement charge(amount). Selecting the strategy via DI or a factory avoids switch-on-provider in the service and keeps OCP. Mention testing by injecting a fake gateway and the tradeoff of more types versus a simple if for two stable providers."
+    },
+    {
+      "id": 41,
+      "section": "Concurrency & Async Patterns",
+      "question": "What is the Producer–Consumer pattern, and why bound the buffer?",
+      "answer": "Producers enqueue work; consumers dequeue and process, decoupling rates via a thread-safe buffer. A bounded buffer applies backpressure: when full, producers block or fail instead of exhausting memory. Unbounded queues look simple until traffic spikes. Implement with blocking queues, async channels, or messaging systems depending on in-process vs distributed needs."
+    },
+    {
+      "id": 42,
+      "section": "Concurrency & Async Patterns",
+      "question": "Explain the Actor model at an interview level.",
+      "answer": "Actors are isolated stateful entities that process messages sequentially from a mailbox, communicating only via asynchronous messages—no shared mutable memory between actors. This avoids many lock races and maps well to distributed systems (Akka, Orleans, Erlang). Tradeoffs: debugging message flows, designing supervision/retries, and avoiding chatty designs that thrash mailboxes."
+    },
+    {
+      "id": 43,
+      "section": "Concurrency & Async Patterns",
+      "question": "What is a Thread Pool / worker pool pattern?",
+      "answer": "A pool reuses a fixed or elastic set of worker threads to run tasks, amortizing thread creation and bounding concurrency to protect CPU and downstream systems. Excess work queues or is rejected (load shedding). Misuse: blocking pool threads on synchronous I/O causes starvation; prefer async I/O for waits and dedicated pools for blocking work when necessary."
+    },
+    {
+      "id": 44,
+      "section": "Concurrency & Async Patterns",
+      "question": "Describe Future/Promise and async/await relative to classic patterns.",
+      "answer": "Futures/Promises represent a value that will be available later, composing asynchronous results. async/await is syntactic sugar over callbacks/state machines that await those futures without blocking threads. They embody asynchronous versions of continuation and observer ideas. Pitfalls: sync-over-async, forgotten cancellation, and unbounded fan-out of concurrent tasks."
+    },
+    {
+      "id": 45,
+      "section": "Concurrency & Async Patterns",
+      "question": "What is the Reactor / event-loop pattern?",
+      "answer": "A Reactor demultiplexes events from non-blocking I/O and dispatches callbacks/handlers on an event loop—foundation of Node.js, nginx, and many async runtimes. It achieves high concurrency with few threads by never blocking the loop. Rule: do not run CPU-heavy or blocking calls on the loop; offload to workers. Compare to Proactor (completion-based) on some OS APIs."
+    },
+    {
+      "id": 46,
+      "section": "Concurrency & Async Patterns",
+      "question": "Explain Pipeline / Pipes-and-Filters for concurrent processing.",
+      "answer": "Data flows through stages (filters) connected by queues/channels; each stage can scale independently. Useful for ETL, image processing, and stream transforms. Design for backpressure, failure isolation per stage, and idempotent filters when retries exist. Over-partitioning adds latency; under-partitioning leaves cores idle—measure stage timings."
+    },
+    {
+      "id": 47,
+      "section": "Concurrency & Async Patterns",
+      "question": "What concurrency hazards should you name without being asked?",
+      "answer": "Race conditions (unordered shared mutation), deadlocks (circular waits), livelocks, thread-pool starvation, priority inversion, and visibility/memory-model bugs. Mitigations: immutability, confinement, clear lock ordering, lock-free/concurrent collections, channels over shared state, and timeouts/cancellation. Prefer design that needs fewer locks over clever locking."
+    },
+    {
+      "id": 48,
+      "section": "Concurrency & Async Patterns",
+      "question": "How do Read–Write locks and immutable snapshots help?",
+      "answer": "Reader–writer locks allow concurrent readers or one writer—good for read-heavy shared structures, bad if writers are frequent (writer starvation risk). Immutable snapshots (copy-on-write, persistent data structures) let readers proceed without locks while writers publish new versions. Choose based on read/write ratio and acceptable allocation cost."
+    },
+    {
+      "id": 49,
+      "section": "Concurrency & Async Patterns",
+      "question": "What is the Supervisor / retry pattern in concurrent systems?",
+      "answer": "Supervisors watch workers and restart or escalate on failure (Erlang OTP, many actor runtimes). Combined with retry-with-jitter and circuit breakers, they keep transient faults from cascading. Cap retries, use idempotent operations, and distinguish poison messages from transient errors—infinite retries amplify outages."
+    },
+    {
+      "id": 50,
+      "section": "Concurrency & Async Patterns",
+      "question": "Map concurrency patterns to modern platform features briefly.",
+      "answer": "Producer–consumer → channels/queues/Kafka consumers; thread pools → executors/Task schedulers; futures → Task/Promise/CompletableFuture; reactors → event loops/async runtimes; actors → Orleans/Akka; pipelines → TPL Dataflow/stream processors. Interview signal: pick the abstraction that matches failure and backpressure needs, not just syntax familiarity."
+    },
+    {
+      "id": 51,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "What is the Repository pattern, and when does it earn its keep?",
+      "answer": "Repository mediates between domain and data mapping, presenting a collection-like interface for aggregates (Fowler / DDD). It earns value when you must isolate domain from persistence technology, enforce aggregate boundaries, or fake data access in tests. Thin CRUD wrappers over an ORM often add little—many guides note that a DbContext already acts as unit of work plus repository-like sets."
+    },
+    {
+      "id": 52,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "What is a Unit of Work, and how does it relate to Repository?",
+      "answer": "Unit of Work tracks changes across business transactions and coordinates writes (single commit/rollback). Repositories load/save aggregates; the unit of work decides when persistence flushes. In ORMs, the session/DbContext typically is the unit of work. Explicit IUnitOfWork helps when multiple repositories must share one transactional boundary without each calling Save independently."
+    },
+    {
+      "id": 53,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "Explain CQRS at a 'light' level suitable for interviews.",
+      "answer": "CQRS segregates commands (writes) from queries (reads), allowing different models/paths for each. Light CQRS: same database, separate command handlers and read queries/DTOs. Heavier: separate read stores, eventual consistency, events. Use when read/write asymmetry or complexity justifies it; skip for simple CRUD. Microsoft's Azure Architecture Center documents benefits (scale, schemas) and costs (complexity, consistency)."
+    },
+    {
+      "id": 54,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "How does Dependency Injection support enterprise architecture?",
+      "answer": "DI supplies implementations of abstractions (repositories, gateways, clocks) at the composition root, enabling DIP and test doubles. Lifetimes matter: transient, scoped (per request), singleton. Avoid captive dependencies (singleton holding scoped). Prefer constructor injection; avoid service locator. Guidelines emphasize small services, no BuildServiceProvider during registration, and options pattern for config."
+    },
+    {
+      "id": 55,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "What is the difference between DI, Service Locator, and ambient context?",
+      "answer": "DI pushes dependencies inward via constructors—dependencies are explicit. Service Locator pulls dependencies from a global container inside the class—hides needs and complicates testing. Ambient context (static Current) is similar global state. Prefer DI; reserve locator only at composition edges (e.g., framework activation) if unavoidable."
+    },
+    {
+      "id": 56,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "Describe Gateway, Anti-Corruption Layer, and Adapter in enterprise integration.",
+      "answer": "A Gateway encapsulates access to an external system behind a clean API. An Anti-Corruption Layer (DDD) translates between your model and a foreign model's semantics so legacy concepts do not leak. Adapter is the GoF mechanism often used inside those layers. Use ACL at bounded-context boundaries; do not translate at every internal call."
+    },
+    {
+      "id": 57,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "What is Event Sourcing, and how does it pair with CQRS?",
+      "answer": "Event Sourcing stores state as an append-only sequence of domain events; current state is a projection/replay. With CQRS, the event store is often the write model while read models are projections. Benefits: auditability, temporal queries; costs: versioning events, rebuilds, and eventual consistency. Do not combine with CQRS by default—complexity compounds."
+    },
+    {
+      "id": 58,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "Explain Specification and Query Object patterns briefly.",
+      "answer": "Specification encapsulates business rules as composable objects (IsSatisfiedBy / expression trees) for validation and querying. Query Objects/CQRS queries encapsulate a read use case returning DTOs. Together they keep repositories thin and intention-revealing instead of growing GetXByYAndZ methods endlessly. Ensure specifications do not leak infrastructure types across layers."
+    },
+    {
+      "id": 59,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "What is Clean / Hexagonal architecture's relationship to these patterns?",
+      "answer": "Ports and adapters (hexagonal) and Clean Architecture place domain/application at the center with interfaces (ports) implemented by infrastructure adapters—persistence, UI, messaging. Repository interfaces, gateways, and DI wiring at the composition root are the usual mechanisms. Dependency arrows point inward; frameworks are details. Over-layering small apps violates YAGNI."
+    },
+    {
+      "id": 60,
+      "section": "Enterprise / Architecture Patterns (Repository, CQRS light, DI)",
+      "question": "When would you advise against Repository + CQRS + Event Sourcing together?",
+      "answer": "When the domain is simple CRUD, team size is small, or operational maturity for eventual consistency is low. Stacking all three creates ceremony: duplicate models, projection lag, and many moving parts. Prefer vertical slices with straightforward data access first; introduce segregation when scaling, complexity, or audit requirements demand it—cite complexity warnings from CQRS guidance."
+    },
+    {
+      "id": 61,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "What is 'pattern overdose' / gold plating?",
+      "answer": "Applying GoF or enterprise patterns where a straightforward function would do—factories for one implementation, repositories over trivial ORMs, visitors for two types. It inflates cognitive load and slows delivery. Counter with YAGNI: introduce a pattern when a second variation or test seam appears, and delete abstractions that no longer pay rent."
+    },
+    {
+      "id": 62,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "Explain God Object and how patterns can accidentally create one.",
+      "answer": "A God Object knows/does too much—often a Mediator, Facade, or Service that accreted responsibilities. Patterns do not excuse unbounded growth; split by bounded context or use case. Prefer several focused facades/handlers over one ApplicationService that imports the entire system."
+    },
+    {
+      "id": 63,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "What is Anemic Domain Model, and is it always wrong?",
+      "answer": "Anemic Domain Model puts data in entities and all behavior in services—criticized by Fowler when rich invariants belong in the domain. It can be acceptable for CRUD-heavy apps with little domain logic. Rich models shine when invariants are complex; force-fitting rich DDD everywhere is also an anti-pattern."
+    },
+    {
+      "id": 64,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "Why is Singleton + mutable global state dangerous?",
+      "answer": "It creates hidden temporal coupling: call order and test parallelism become fragile, and any consumer can mutate shared state. Failures appear as flaky tests and impossible-to-reproduce production bugs. Prefer immutable config objects and explicitly injected services with clear lifetimes."
+    },
+    {
+      "id": 65,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "What is the Base Bean / fragile base class problem?",
+      "answer": "Deep inheritance where subclasses depend on protected details of parents—changes cascade unpredictably (GoF warned inheritance breaks encapsulation). Prefer composition, Template Method only for stable skeletons, and seal leaves you do not intend to extend. Interview answer: favor 'has-a' collaborators over 'is-a' for code reuse."
+    },
+    {
+      "id": 66,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "Describe Lava Flow and Cargo Cult patterns briefly.",
+      "answer": "Lava Flow: dead or half-understood code left because 'it works and we're scared to touch it.' Cargo Cult: copying architectural patterns (microservices, CQRS) without the problems that justified them. Remediate with characterization tests, incremental deletion, and problem-driven architecture reviews."
+    },
+    {
+      "id": 67,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "What tradeoffs does Adapter/Anti-Corruption Layer introduce?",
+      "answer": "Translation layers protect the model but add latency, mapping bugs, and duplicate types. Over-thick ACLs slow every call; over-thin ACLs leak foreign concepts. Keep mappings pure and tested; consider whether integrating at the edges (BFF) is enough versus deep ACL everywhere."
+    },
+    {
+      "id": 68,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "How can Observer become an anti-pattern?",
+      "answer": "Implicit event webs make control flow invisible ('what happens when I save?'). Cascading events cause surprising re-entrancy and performance cliffs. Mitigate with explicit application workflows, limited event scopes, synchronous domain events carefully ordered, and documentation of event contracts. Prefer commands for core business actions when choreography obscures intent."
+    },
+    {
+      "id": 69,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "What is premature optimization via Flyweight/Object Pool?",
+      "answer": "Pooling and flyweights optimize memory/CPU before evidence exists, complicating APIs and lifecycle (who resets pooled objects?). Modern GCs often make naive pooling a loss. Profile first; pool expensive native resources (connections) rather than trivial objects. Always reset/clear sensitive data on return to pools."
+    },
+    {
+      "id": 70,
+      "section": "Anti-Patterns & Tradeoffs",
+      "question": "Give a balanced answer: 'Are design patterns still relevant?'",
+      "answer": "Yes as shared vocabulary and proven structures, but many GoF patterns are absorbed into languages/frameworks (iterators, DI, middleware, observables). Relevance is recognizing the problem shape and known tradeoffs—not memorizing UML. Erich Gamma noted some patterns would be reconsidered (e.g., Singleton skepticism) as languages evolve; principles outlast any single pattern catalog."
+    },
+    {
+      "id": 71,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "How do modern frameworks change how we apply GoF patterns?",
+      "answer": "Frameworks provide first-class DI, middleware pipelines (Chain of Responsibility), ORMs (Unit of Work), and reactive/event APIs (Observer). You often configure patterns rather than hand-roll them. Focus interviews on when to lean on the framework versus when to introduce an application-level Strategy/Adapter at your boundaries."
+    },
+    {
+      "id": 72,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "Map common web middleware to classic patterns.",
+      "answer": "ASP.NET/Express/Django middleware stacks are Chain of Responsibility; filters/decorators wrap endpoints (Decorator); controllers/handlers act as Facades over application services; authentication handlers resemble protection proxies. Naming the GoF analog shows conceptual fluency—then discuss ordering, short-circuiting, and testability of the pipeline."
+    },
+    {
+      "id": 73,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "How should you apply Repository with a modern ORM?",
+      "answer": "For simple apps, use the ORM session/DbContext directly in application handlers. For DDD aggregates or multi-database ports, define intent-revealing repository interfaces per aggregate and keep implementations in infrastructure. Never return IQueryable across boundaries if that leaks persistence. Prefer projections for reads; do not force every query through write-side repositories."
+    },
+    {
+      "id": 74,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "What does 'CQRS light' look like in a modular monolith?",
+      "answer": "Separate command and query handlers in the same deployable: commands load aggregates and enforce invariants; queries use optimized SQL/DTO projections, sometimes Dapper or raw SQL. Same database, no mandatory messaging. Add a read replica or projected store only when metrics show need. Keeps segregation of models without distributed complexity."
+    },
+    {
+      "id": 75,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "How do microservices change pattern choices?",
+      "answer": "In-process Observer becomes messaging (pub/sub, outbox); Facade becomes an API gateway or BFF; distributed sagas replace local transactions for multi-service workflows. Patterns shift toward resilience: retries, circuit breakers, bulkheads. Avoid copying GoF class diagrams across network boundaries without addressing latency and partial failure."
+    },
+    {
+      "id": 76,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "Where do functional patterns replace classical GoF?",
+      "answer": "Higher-order functions replace Strategy; pattern matching and algebraic data types reduce Visitor; immutability reduces Memento needs; map/filter pipelines replace some Iterator boilerplate. Languages with traits/mixins or macros collapse other patterns. Still use GoF names when they aid team communication, but implement with the idiomatic tool."
+    },
+    {
+      "id": 77,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "How do you introduce a pattern safely into a legacy codebase?",
+      "answer": "Strangle incrementally: add an Adapter/ACL at the edge, extract an interface behind a Facade, cover with characterization tests, then swap implementations. Avoid big-bang rewrites into Clean Architecture folders. Prefer vertical slices that deliver behavior while improving seams. Document the variation point you are enabling so future readers know why the indirection exists."
+    },
+    {
+      "id": 78,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "What testing patterns pair with DI and Strategy?",
+      "answer": "Constructor-injected ports enable fakes/mocks for unit tests; contract tests verify adapters against real infrastructure. Use Test Doubles at boundaries, not for every internal type. For repositories, prefer integration tests with ephemeral databases over over-mocked query setups. Patterns should increase testability—if they do not, question them."
+    },
+    {
+      "id": 79,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "How do you discuss performance when applying Decorator/Proxy stacks?",
+      "answer": "Each wrapper adds allocations and call overhead; remote/caching proxies can hide I/O cost. Measure hot paths; collapse decorative layers if profiling shows pressure; make expensive proxies explicit in naming (CachedProductCatalog). Transparency is useful until it hides that a property getter hits the network."
+    },
+    {
+      "id": 80,
+      "section": "Applying Patterns in Modern Codebases",
+      "question": "Give a closing framework for choosing a pattern in interviews.",
+      "answer": "State the problem (variation, decoupling, lifecycle, communication), name 1–2 candidate patterns, cite intent/structure briefly, then list tradeoffs and a simpler alternative. Mention principles (SOLID/YAGNI) and platform features you would reuse. Interviewers reward judgment: the best pattern is sometimes no new pattern."
+    }
+  ]
+}

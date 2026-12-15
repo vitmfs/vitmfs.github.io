@@ -1,0 +1,81 @@
+/* Styles for the Mock Interview section of index.html - builds on the Resume theme in styles.css (primary colour #bd5d38) */
+section.mock-section { align-items: flex-start; }
+.mi-toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: flex-end; margin-bottom: 1rem; }
+.mi-field { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; margin: 0; }
+.mi-field > span { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #6c757d; }
+.mi-field select {
+    width: 100%; padding: 0.6rem 0.7rem; font-size: 1rem; border: 2px solid #ced4da; border-radius: 0.5rem; background: #fff; color: #343a40;
+}
+.mi-field select:focus { outline: none; border-color: #bd5d38; box-shadow: 0 0 0 0.2rem rgba(189, 93, 56, 0.25); }
+.mi-field select:disabled { background: #f1f3f5; color: #868e96; }
+.mi-field-topic { flex: 2 1 16rem; }
+.mi-field-section { flex: 2 1 14rem; }
+.mi-check { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.65rem 0; font-weight: 700; color: #343a40; cursor: pointer; user-select: none; }
+.mi-check input { width: 1.1rem; height: 1.1rem; accent-color: #bd5d38; }
+
+.mi-card {
+    display: flex; flex-direction: column; width: 100%; max-width: 62rem; background: #fff; border: 1px solid #dee2e6;
+    border-top: 4px solid #bd5d38; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.08);
+}
+.mi-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1rem; background: #fff; border-bottom: 1px solid #e9ecef; }
+.mi-head-avatar { flex: 0 0 auto; }
+.mi-head-text { flex: 1 1 auto; min-width: 0; }
+.mi-title { font-family: "Saira Extra Condensed", sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1.1; color: #343a40; }
+.mi-status { font-size: 0.85rem; color: #6c757d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mi-head-side { flex: 0 0 auto; text-align: right; font-size: 0.85rem; color: #6c757d; line-height: 1.25; }
+.mi-timer { font-family: "Saira Extra Condensed", sans-serif; font-weight: 700; font-size: 1.5rem; color: #bd5d38; font-variant-numeric: tabular-nums; }
+.mi-bar { height: 4px; background: #f1e1da; }
+.mi-bar > div { height: 100%; width: 0; background: #bd5d38; transition: width 0.25s linear; }
+
+.mi-messages {
+    height: min(34rem, 68vh); min-height: 20rem; overflow-y: auto; padding: 1rem; background: #f6f1ee;
+    display: flex; flex-direction: column; gap: 0.8rem; overscroll-behavior: contain;
+}
+.mi-notice { align-self: center; max-width: 90%; text-align: center; font-size: 0.9rem; color: #6c757d; background: rgba(255, 255, 255, 0.8); border-radius: 1rem; padding: 0.35rem 0.9rem; }
+.mi-welcome { font-size: 1rem; color: #495057; font-weight: 700; }
+.mi-error { color: #a61e1e; background: #fdeaea; }
+
+.mi-msg { display: flex; align-items: flex-end; gap: 0.6rem; max-width: 100%; }
+.mi-left { align-self: flex-start; }
+.mi-right { align-self: flex-end; flex-direction: row-reverse; }
+.mi-avatar {
+    flex: 0 0 auto; width: 2.6rem; height: 2.6rem; border-radius: 50%; overflow: hidden; background: #dee2e6;
+    display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 0 0 1px #ced4da;
+}
+.mi-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mi-avatar-initials { font-weight: 800; font-size: 0.85rem; letter-spacing: 0.03em; color: #fff; background: #6c757d; }
+.mi-avatar-me.mi-avatar-initials { background: #bd5d38; }
+.mi-head-avatar .mi-avatar { width: 3rem; height: 3rem; }
+
+.mi-bubble { min-width: 0; max-width: min(42rem, 100%); padding: 0.55rem 0.85rem 0.4rem; border-radius: 1rem; background: #fff; border: 1px solid #e3d9d4; color: #343a40; }
+.mi-left .mi-bubble { border-bottom-left-radius: 0.25rem; }
+.mi-right .mi-bubble { border-bottom-right-radius: 0.25rem; background: #fbeae3; border-color: #efc9b9; }
+.mi-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; margin-bottom: 0.15rem; }
+.mi-sender { font-size: 0.78rem; font-weight: 800; color: #bd5d38; }
+.mi-tag { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #6c757d; background: #f1f3f5; border-radius: 0.6rem; padding: 0.05rem 0.5rem; }
+.mi-text { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.45; font-size: 1rem; }
+.mi-time { text-align: right; font-size: 0.7rem; color: #868e96; margin-top: 0.15rem; }
+.mi-pending .mi-text, .mi-pending .mi-time { display: none; }
+.mi-dots { display: none; gap: 0.3rem; padding: 0.45rem 0.2rem; }
+.mi-pending .mi-dots { display: flex; }
+.mi-dots span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #bd5d38; opacity: 0.35; animation: mi-bounce 1s infinite ease-in-out; }
+.mi-dots span:nth-child(2) { animation-delay: 0.15s; }
+.mi-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes mi-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.35; } 30% { transform: translateY(-0.3rem); opacity: 1; } }
+.mi-typing .mi-text::after { content: "\258D"; color: #bd5d38; animation: mi-blink 0.8s steps(2) infinite; }
+@keyframes mi-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .mi-dots span, .mi-typing .mi-text::after { animation: none; } .mi-bar > div { transition: none; } }
+
+.mi-credit { margin-top: 0.75rem; font-size: 0.8rem; color: #868e96; }
+.mi-credit a { color: inherit; text-decoration: underline; }
+
+@media (max-width: 576px) {
+    .mi-field-topic, .mi-field-section { flex: 1 1 100%; }
+    .mi-messages { padding: 0.7rem 0.55rem; height: min(32rem, 70vh); }
+    .mi-avatar { width: 2rem; height: 2rem; }
+    .mi-avatar-initials { font-size: 0.7rem; }
+    .mi-bubble { max-width: calc(100% - 2.6rem); }
+    .mi-head { padding: 0.6rem 0.7rem; }
+    .mi-head-avatar .mi-avatar { width: 2.4rem; height: 2.4rem; }
+    .mi-title { font-size: 1.25rem; }
+}

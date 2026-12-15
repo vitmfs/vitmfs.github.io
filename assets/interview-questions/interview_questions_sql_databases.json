@@ -1,0 +1,486 @@
+{
+  "topic": "SQL & Databases",
+  "source": "interview_questions_sql_databases_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Relational Model & SQL Basics",
+      "question": "What is the relational model? How do relations, tuples, and attributes map to tables, rows, and columns?",
+      "answer": "Codd’s relational model treats data as relations: sets of tuples over named attributes with domains. In SQL implementations, a relation is usually a table, a tuple a row, and an attribute a column—though SQL tables are multisets (bags) unless DISTINCT or constraints enforce uniqueness. Keys identify tuples; foreign keys express relationships. Interview answers should distinguish the mathematical model from SQL’s practical deviations (NULLs, bags, ordered result sets)."
+    },
+    {
+      "id": 2,
+      "section": "Relational Model & SQL Basics",
+      "question": "Explain PRIMARY KEY vs UNIQUE vs NOT NULL. Can a table have multiple UNIQUE constraints?",
+      "answer": "A PRIMARY KEY uniquely identifies each row and implies NOT NULL on its column(s); a table has at most one primary key. UNIQUE also enforces uniqueness but may allow NULLs depending on the engine (PostgreSQL treats NULLs as distinct by default; NULLS NOT DISTINCT changes that). NOT NULL forbids missing values without requiring uniqueness. You may declare many UNIQUE constraints alongside one PRIMARY KEY; both typically create supporting unique indexes."
+    },
+    {
+      "id": 3,
+      "section": "Relational Model & SQL Basics",
+      "question": "What is a foreign key? Contrast ON DELETE CASCADE, RESTRICT/NO ACTION, SET NULL, and SET DEFAULT.",
+      "answer": "A foreign key requires referencing column values to match a unique key in another (or the same) table, preserving referential integrity. ON DELETE CASCADE removes dependent rows; RESTRICT/NO ACTION blocks deletion of referenced rows (timing of the check can differ for deferred constraints); SET NULL/SET DEFAULT clear or reset the referencing columns. Choose CASCADE for ownership hierarchies (order → line items) and RESTRICT when parents and children are independent entities."
+    },
+    {
+      "id": 4,
+      "section": "Relational Model & SQL Basics",
+      "question": "How do WHERE, GROUP BY, HAVING, and ORDER BY differ in purpose and logical evaluation order?",
+      "answer": "WHERE filters rows before aggregation. GROUP BY forms groups and enables aggregate results per group. HAVING filters groups after aggregation (e.g., COUNT(*) > 10). ORDER BY sorts the final result and does not filter. Rough logical order is FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT/OFFSET, though optimizers rewrite physically. Putting non-aggregated predicates in HAVING is a common interview smell."
+    },
+    {
+      "id": 5,
+      "section": "Relational Model & SQL Basics",
+      "question": "Contrast INNER JOIN with filtering in WHERE using the old comma-join syntax. Why prefer explicit JOIN?",
+      "answer": "An INNER JOIN pairs rows that satisfy the ON condition; unmatched rows from either side are dropped. Comma joins with predicates in WHERE can express the same inner join but bury join intent, invite accidental Cartesian products if a condition is omitted, and mix filter vs join logic. Explicit JOIN … ON (or USING) documents relationships, supports OUTER JOIN cleanly, and is the standard style in modern SQL."
+    },
+    {
+      "id": 6,
+      "section": "Relational Model & SQL Basics",
+      "question": "What is NULL in SQL three-valued logic? Why is x = NULL never true, and how do you test for NULL?",
+      "answer": "NULL means unknown/missing, not a value. Comparisons involving NULL yield UNKNOWN, so WHERE x = NULL filters nothing out as true; use IS NULL / IS NOT NULL. Aggregates typically ignore NULLs (except COUNT(*)); UNIQUE behavior with multiple NULLs is engine-specific. Coalesce with COALESCE/NULLIF when you need a default. Treating NULL as zero or empty string without care causes subtle bugs."
+    },
+    {
+      "id": 7,
+      "section": "Relational Model & SQL Basics",
+      "question": "Explain DDL vs DML vs DCL vs TCL with examples relevant to interviews.",
+      "answer": "DDL (Data Definition Language) defines schema: CREATE/ALTER/DROP TABLE, INDEX, VIEW. DML (Data Manipulation Language) changes or queries data: SELECT, INSERT, UPDATE, DELETE, MERGE. DCL (Data Control Language) manages privileges: GRANT, REVOKE. TCL (Transaction Control Language) governs transactions: BEGIN/START TRANSACTION, COMMIT, ROLLBACK, SAVEPOINT. Interviewers often ask which statements auto-commit or require transactional wrapping."
+    },
+    {
+      "id": 8,
+      "section": "Relational Model & SQL Basics",
+      "question": "What is a view? When use a materialized view vs a regular view?",
+      "answer": "A view is a stored query presented as a virtual table; regular views recompute on read and usually store no data. Materialized views store query results and must be refreshed (on demand or scheduled) for freshness, trading storage and refresh cost for faster reads. Use plain views for abstraction and security; use materialized views for expensive aggregations or reporting where staleness is acceptable."
+    },
+    {
+      "id": 9,
+      "section": "Relational Model & SQL Basics",
+      "question": "Describe CHECK constraints and when they are preferable to application-only validation.",
+      "answer": "CHECK enforces a Boolean predicate on a row (e.g., price > 0). The database rejects violating inserts/updates regardless of which client wrote them, so integrity holds across apps, scripts, and admins. Prefer CHECK for simple, immutable row-local rules; use triggers or app logic for cross-row rules that CHECK cannot safely express. Name constraints for clearer error messages and easier ALTER TABLE drops."
+    },
+    {
+      "id": 10,
+      "section": "Relational Model & SQL Basics",
+      "question": "What is the difference between CHAR, VARCHAR, TEXT/BLOB types, and why does collation matter?",
+      "answer": "CHAR is fixed-length (often padded); VARCHAR is variable-length with a declared max; TEXT/BLOB hold large character or binary payloads with different indexing limits by engine. Collation defines comparison and sort order (case/accent sensitivity, locale). Mismatched collations break joins and indexes; pick an explicit collation for user-facing text and keep binary/UUID columns out of linguistic collations."
+    },
+    {
+      "id": 11,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "Define INNER, LEFT OUTER, RIGHT OUTER, and FULL OUTER JOIN. Which rows survive each?",
+      "answer": "INNER returns only matching pairs. LEFT OUTER keeps every left-row, filling right columns with NULL when unmatched; RIGHT is the mirror. FULL OUTER keeps unmatched rows from both sides. Self-joins alias the same table twice. Prefer LEFT when you need “all customers even without orders”; use INNER when absence should drop the row. FULL OUTER is less common but useful for reconciliation queries."
+    },
+    {
+      "id": 12,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "What is a CROSS JOIN / Cartesian product, and when is it intentional?",
+      "answer": "CROSS JOIN combines every row of A with every row of B (size |A|×|B|). It is intentional for generating calendars, parameter grids, or combinatorial fixtures—but accidental CROSS JOINs (missing ON/WHERE) explode row counts and destroy performance. Always justify CROSS JOIN in code review and constrain with WHERE when only a subset of pairs is needed."
+    },
+    {
+      "id": 13,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "Contrast correlated vs non-correlated subqueries. When might EXISTS beat IN?",
+      "answer": "A non-correlated subquery runs independently and can often be planned once; a correlated subquery references outer columns and conceptually re-evaluates per outer row (optimizers may decorrelate). EXISTS tests for at least one matching row and can short-circuit; IN compares against a set and historically struggled with NULLs in the list. Prefer JOIN or EXISTS for large semi-joins; verify with EXPLAIN rather than dogma."
+    },
+    {
+      "id": 14,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "Explain UNION vs UNION ALL vs INTERSECT vs EXCEPT/MINUS.",
+      "answer": "UNION concatenates result sets and removes duplicates; UNION ALL keeps duplicates and is cheaper. INTERSECT returns rows present in both inputs; EXCEPT (MINUS in Oracle) returns rows in the first not in the second. All require compatible column counts/types. Use UNION ALL when you know inputs are disjoint or duplicates are fine—interviewers watch for unnecessary UNION DISTINCT costs."
+    },
+    {
+      "id": 15,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "What is a semi-join and anti-join in interview terms? How do you express them in SQL?",
+      "answer": "A semi-join returns rows from A that have at least one match in B without duplicating A for multiple matches—typically WHERE EXISTS or IN (SELECT …). An anti-join returns A rows with no match—NOT EXISTS, LEFT JOIN … WHERE B.key IS NULL, or EXCEPT. NOT IN with nullable subquery columns is a classic trap (UNKNOWN logic). Prefer NOT EXISTS for anti-joins under NULL risk."
+    },
+    {
+      "id": 16,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "When would you rewrite a subquery as a JOIN or CTE? What are the tradeoffs?",
+      "answer": "Joins can expose more optimizer choices and avoid repeated correlated work; CTEs (WITH) improve readability and, depending on the engine, may materialize or inline. PostgreSQL historically materialized CTEs (optimization fences) in older versions; newer versions can inline. Rewrite when EXPLAIN shows nested loops over large sets or when sharing one derived set across multiple references. Clarity matters, but measure plans."
+    },
+    {
+      "id": 17,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "What is a lateral join / CROSS APPLY-style pattern, and why is it powerful?",
+      "answer": "LATERAL (PostgreSQL) or APPLY (SQL Server) lets a right-hand subquery/function see columns from the left row, enabling per-row top-N (“latest 3 orders per customer”) cleanly. Without LATERAL, you often need window functions or correlated subqueries. It is ideal when the dependent query must be parameterized by outer keys and return multiple columns/rows."
+    },
+    {
+      "id": 18,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "How do ON vs USING vs NATURAL JOIN differ? Why are NATURAL JOINs risky?",
+      "answer": "ON states an explicit Boolean join predicate. USING (col) equijoins on same-named columns and coalesces them into one output column. NATURAL JOIN implicitly equijoins all same-named columns—brittle when schemas gain columns and silently change join semantics. Prefer ON or USING for maintainability; avoid NATURAL in production code."
+    },
+    {
+      "id": 19,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "Explain the difference between a derived table in FROM and a scalar subquery in SELECT.",
+      "answer": "A derived table (subquery in FROM) produces a relation you can join/filter; it may return multiple columns and rows. A scalar subquery in SELECT must return at most one row and one column (or an error/NULL depending on engine and cardinality). Use derived tables for reusable intermediate results; use scalar subqueries sparingly—they often become correlated and expensive if uncorrelated poorly."
+    },
+    {
+      "id": 20,
+      "section": "Joins, Subqueries & Set Operations",
+      "question": "How do you find duplicates and the “latest row per group” without window functions?",
+      "answer": "Duplicates: GROUP BY key columns HAVING COUNT(*) > 1, or self-join on keys with unequal row ids. Latest-per-group without windows: correlated subquery with MAX(ts), or JOIN to a grouped MAX aggregate. Window functions (ROW_NUMBER) are usually clearer and often as fast; older engines or coding standards may still require the aggregate/self-join pattern—know both."
+    },
+    {
+      "id": 21,
+      "section": "Indexes & Query Performance",
+      "question": "What does a B-tree index store, and which predicates typically use it?",
+      "answer": "A B-tree index keeps keyed entries in sorted order with pointers to heap/table rows (or clustered leaf data). It accelerates equality and range predicates (=, <, >, BETWEEN, prefix LIKE 'abc%'), ORDER BY matching the index order, and some joins. It does not help leading-wildcard LIKE '%abc' well. Creating indexes speeds reads but adds write amplification and storage—index only what queries need."
+    },
+    {
+      "id": 22,
+      "section": "Indexes & Query Performance",
+      "question": "Explain clustered vs secondary (nonclustered) indexes. How does InnoDB differ from PostgreSQL heap storage?",
+      "answer": "In InnoDB, the primary key is clustered: row data lives in the PK B-tree; secondary indexes store PK values as row pointers. PostgreSQL typically stores heap tuples with secondary indexes referencing CTIDs (subject to HOT updates). Clustering affects range scans and secondary-index lookups (InnoDB may need PK lookups). Interviewers expect you to know PK choice impacts InnoDB layout heavily."
+    },
+    {
+      "id": 23,
+      "section": "Indexes & Query Performance",
+      "question": "What is a covering index / index-only scan? How do INCLUDE columns help?",
+      "answer": "A covering index contains all columns a query needs, so the engine can answer from the index without fetching the heap/table (index-only scan). PostgreSQL INCLUDE adds non-key columns to leaf pages without expanding uniqueness; MySQL covering relies on columns present in the index. Covering indexes boost select-heavy paths but widen indexes and slow writes—size them carefully."
+    },
+    {
+      "id": 24,
+      "section": "Indexes & Query Performance",
+      "question": "Describe composite index column order and the leftmost prefix rule.",
+      "answer": "In a composite B-tree on (a, b, c), predicates that constrain a leading prefix (a), (a,b), or (a,b,c) can use the index efficiently; skipping a (e.g., only b) usually cannot use the full ordered structure. Put equality columns first, then ranges, aligning with common WHERE/ORDER BY. Creating both (a,b) and (a) may be redundant if (a,b) already serves a-only lookups."
+    },
+    {
+      "id": 25,
+      "section": "Indexes & Query Performance",
+      "question": "How do you read EXPLAIN/EXPLAIN ANALYZE? What are sequential scan, index scan, and nested loop vs hash join?",
+      "answer": "EXPLAIN shows the planned operators and estimated costs; EXPLAIN ANALYZE (PostgreSQL) or equivalent executes and reports actual times/rows. Seq Scan reads the whole table; Index Scan/Bitmap scans use indexes. Nested Loop joins probe inner per outer row; Hash Join builds a hash table; Merge Join needs sorted inputs. Compare estimated vs actual rows—bad stats cause bad plans."
+    },
+    {
+      "id": 26,
+      "section": "Indexes & Query Performance",
+      "question": "What are partial (filtered) indexes and expression indexes? Give use cases.",
+      "answer": "Partial indexes index only rows matching a WHERE predicate (e.g., WHERE deleted_at IS NULL), shrinking size for hot subsets. Expression/functional indexes index computed expressions (LOWER(email), (data->>'status')). Use them when queries repeatedly filter the same subset or transform columns. Keep expressions immutable/stable so the planner can match queries to the index."
+    },
+    {
+      "id": 27,
+      "section": "Indexes & Query Performance",
+      "question": "Why can adding an index make writes slower? When should you drop unused indexes?",
+      "answer": "Each INSERT/UPDATE/DELETE must maintain every relevant index; HOT/optimization opportunities shrink with many indexes; vacuum/analyze and storage grow. Unused indexes still cost writes and backups. Monitor index usage stats (pg_stat_user_indexes, MySQL performance_schema), drop proven-unused indexes in change-controlled windows, and prefer CONCURRENTLY/online builds in production."
+    },
+    {
+      "id": 28,
+      "section": "Indexes & Query Performance",
+      "question": "What is cardinality/selectivity, and how do statistics (ANALYZE) affect the planner?",
+      "answer": "Selectivity is the fraction of rows a predicate matches; high-cardinality columns often make better selective indexes. Planners use statistics (histograms, most-common values, null fractions) gathered by ANALYZE/auto-analyze to estimate costs. Stale stats cause under/overestimates and wrong join methods. After bulk loads, run ANALYZE; for skewed data, increase statistics targets on critical columns."
+    },
+    {
+      "id": 29,
+      "section": "Indexes & Query Performance",
+      "question": "Explain sargability. How do functions on columns defeat indexes?",
+      "answer": "A sargable predicate can be answered via an index seek/range. Wrapping the column in a function (WHERE YEAR(ts)=2026, WHERE LOWER(name)=…) often prevents using a plain index on ts/name unless a matching expression index exists. Prefer range predicates (ts >= … AND ts < …) and store canonical forms. CAST/implicit conversions similarly disable index use."
+    },
+    {
+      "id": 30,
+      "section": "Indexes & Query Performance",
+      "question": "What is CREATE INDEX CONCURRENTLY (PostgreSQL) / online DDL, and why use it in production?",
+      "answer": "Standard index builds can block writes. CONCURRENTLY builds with weaker locks so reads/writes continue, at the cost of longer runtime and possible invalid indexes on failure. Cloud managed databases expose similar online schema-change options. Always build large indexes online in production, monitor replication lag during the build, and verify the index is VALID before relying on it."
+    },
+    {
+      "id": 31,
+      "section": "Transactions & Isolation",
+      "question": "Define ACID. What does each letter guarantee in a database transaction?",
+      "answer": "Atomicity: all statements commit or none do (rollback on failure). Consistency: integrity constraints hold after commit (app invariants may still need care). Isolation: concurrent transactions do not see each other’s intermediate states beyond the chosen isolation level. Durability: committed data survives crashes (WAL/fsync, depending on sync settings). Interview answers should note that isolation levels trade strictness for throughput."
+    },
+    {
+      "id": 32,
+      "section": "Transactions & Isolation",
+      "question": "Name the four SQL isolation levels and the phenomena they address (dirty, nonrepeatable, phantom).",
+      "answer": "READ UNCOMMITTED allows dirty reads of uncommitted data. READ COMMITTED prevents dirty reads but allows nonrepeatable reads and phantoms. REPEATABLE READ prevents dirty and nonrepeatable reads; phantom handling varies by engine. SERIALIZABLE aims for results consistent with some serial order. PostgreSQL maps READ UNCOMMITTED to READ COMMITTED; InnoDB defaults to REPEATABLE READ with next-key locking nuances."
+    },
+    {
+      "id": 33,
+      "section": "Transactions & Isolation",
+      "question": "What is MVCC? How does it let readers avoid blocking writers in PostgreSQL?",
+      "answer": "Multiversion Concurrency Control keeps row versions so each statement/transaction reads a snapshot. Readers do not take conflicting locks on writers for ordinary SELECTs, so reads do not block writes and writes do not block reads under MVCC. Writers still conflict with each other on the same row. Vacuum/undo reclaim old versions. This underpins PostgreSQL’s concurrency model and InnoDB’s consistent reads."
+    },
+    {
+      "id": 34,
+      "section": "Transactions & Isolation",
+      "question": "Contrast PostgreSQL’s default READ COMMITTED with REPEATABLE READ and SERIALIZABLE.",
+      "answer": "READ COMMITTED (PG default) takes a new snapshot per statement, so successive SELECTs in one transaction can see newly committed data. REPEATABLE READ uses a transaction-duration snapshot and prevents nonrepeatable/phantom reads as implemented in PG, but can still admit serialization anomalies. SERIALIZABLE (SSI) detects dangerous read/write dependency cycles and aborts with serialization failures that apps must retry."
+    },
+    {
+      "id": 35,
+      "section": "Transactions & Isolation",
+      "question": "How does InnoDB REPEATABLE READ use next-key / gap locks to prevent phantoms?",
+      "answer": "InnoDB’s default REPEATABLE READ uses consistent reads for plain SELECT and, for locking reads/updates, next-key locks (record + preceding gap) to block inserts into scanned ranges—reducing phantoms. Unique equality lookups may lock only the record. READ COMMITTED largely disables gap locks for ordinary searches. Know that locking behavior depends on indexes used; missing indexes can lock far more rows."
+    },
+    {
+      "id": 36,
+      "section": "Transactions & Isolation",
+      "question": "What are dirty read, nonrepeatable read, phantom read, and write skew?",
+      "answer": "Dirty read: see uncommitted data that may roll back. Nonrepeatable read: re-read a row and see a committed change. Phantom: re-run a range predicate and see new/missing rows. Write skew: two transactions read overlapping state, each writes a disjoint part, and together violate a constraint that SERIALIZABLE would catch (classic doctors-on-call example). Snapshot isolation can allow write skew; true serializability prevents it."
+    },
+    {
+      "id": 37,
+      "section": "Transactions & Isolation",
+      "question": "Explain BEGIN/COMMIT/ROLLBACK and SAVEPOINT. What happens after an error in a PostgreSQL transaction block?",
+      "answer": "BEGIN starts a transaction block; COMMIT persists; ROLLBACK aborts all changes. SAVEPOINT marks a nested rollback point; ROLLBACK TO undoes only after that point. In PostgreSQL, an error puts the transaction in an aborted state until ROLLBACK (or ROLLBACK TO a savepoint)—further commands fail. Apps must handle aborted transactions explicitly rather than issuing more DML blindly."
+    },
+    {
+      "id": 38,
+      "section": "Transactions & Isolation",
+      "question": "What is SELECT FOR UPDATE / FOR SHARE? When do you need locking reads?",
+      "answer": "FOR UPDATE takes exclusive row locks so others cannot modify (or lock for update) those rows until commit; FOR SHARE takes shared locks allowing concurrent readers of the share type but blocking updaters. Use them when business logic reads then writes and must avoid races under READ COMMITTED (e.g., inventory decrement). Prefer shorter transactions and precise WHERE clauses so locks stay narrow."
+    },
+    {
+      "id": 39,
+      "section": "Transactions & Isolation",
+      "question": "How should applications handle serialization failures (SQLSTATE 40001)?",
+      "answer": "Under REPEATABLE READ/SERIALIZABLE, engines may abort with serialization/conflict errors. Correct handling is retry the whole transaction from the start with backoff, not patch a single statement. Keep transactions short, mark read-only when possible, and avoid idle-in-transaction sessions. Interviewers want explicit retry loops and idempotent business operations."
+    },
+    {
+      "id": 40,
+      "section": "Transactions & Isolation",
+      "question": "What is WAL / redo logging, and how does it relate to durability and crash recovery?",
+      "answer": "Write-Ahead Logging records changes before data pages are flushed, enabling crash recovery by replaying redo and ensuring durability once WAL is synced per fsync/commit settings. Asynchronous commit can reduce latency at durability risk. Replication often ships WAL records to replicas. Understanding WAL links transactions, checkpoints, and backup tooling (base backup + WAL archiving)."
+    },
+    {
+      "id": 41,
+      "section": "Normalization & Schema Design",
+      "question": "What problem does normalization solve? Define update, insertion, and deletion anomalies.",
+      "answer": "Normalization reduces redundant storage of the same fact in multiple places. Update anomalies occur when you must change a fact in many rows and miss some; insertion anomalies block inserting a fact without unrelated data; deletion anomalies lose a fact when removing the last row that held it. Higher normal forms systematically remove certain dependency-driven redundancies."
+    },
+    {
+      "id": 42,
+      "section": "Normalization & Schema Design",
+      "question": "State 1NF, 2NF, and 3NF in interview-ready terms.",
+      "answer": "1NF: atomic attribute values, no repeating groups (relation as a proper table of scalar cells). 2NF: 1NF plus every non-key attribute fully depends on the whole candidate key (no partial dependency on part of a composite key). 3NF: 2NF plus no non-key attribute depends on another non-key attribute (no transitive dependencies). Aim for 3NF/BCNF in OLTP schemas unless you deliberately denormalize."
+    },
+    {
+      "id": 43,
+      "section": "Normalization & Schema Design",
+      "question": "What is BCNF, and how is it stricter than 3NF?",
+      "answer": "Boyce–Codd Normal Form requires that for every non-trivial functional dependency X → Y, X is a superkey. 3NF allows some dependencies where the dependent attribute is prime (part of a candidate key); BCNF does not. BCNF removes more FD-based redundancy but may not preserve all dependencies without extra tables or joins. Decompose violating relations along the offending FD."
+    },
+    {
+      "id": 44,
+      "section": "Normalization & Schema Design",
+      "question": "When is denormalization justified? Give concrete tradeoffs.",
+      "answer": "Denormalize for read-heavy paths where joins dominate latency—cached counters, summary tables, or duplicating a display name on child rows. Tradeoffs: more complex writes, risk of inconsistency, larger storage, and harder migrations. Prefer computed columns/materialized views or controlled ETL into a warehouse before denormalizing the OLTP source of truth."
+    },
+    {
+      "id": 45,
+      "section": "Normalization & Schema Design",
+      "question": "Compare surrogate keys (serial/UUID) vs natural keys. Pros and cons?",
+      "answer": "Surrogate keys (IDENTITY/SERIAL/UUID) are stable, compact, and immune to business renames; natural keys (email, ISBN) carry meaning but change and widen FKs. UUIDs distribute well but fragment B-trees if random; time-ordered UUIDs/ULIDs mitigate that. Prefer surrogates for PKs with UNIQUE constraints on natural business identifiers when those can change."
+    },
+    {
+      "id": 46,
+      "section": "Normalization & Schema Design",
+      "question": "How do you model many-to-many relationships? What belongs on the junction table?",
+      "answer": "Introduce an association/junction table with FKs to both parents and a composite or surrogate PK. Put relationship attributes (quantity, role, added_at) on the junction, not either parent. Index both FK columns for lookups from either side. Enforce uniqueness of the pair when the business relationship is unique."
+    },
+    {
+      "id": 47,
+      "section": "Normalization & Schema Design",
+      "question": "What is star vs snowflake schema in analytics design?",
+      "answer": "Star schema centers a fact table of measures on foreign keys to denormalized dimension tables (wide dimensions). Snowflake normalizes dimensions into subtables, reducing duplication but adding joins. Stars favor simple BI SQL and performance; snowflakes favor storage/consistency of dimension attributes. Warehouses often prefer stars or mildly snowflaked dimensions."
+    },
+    {
+      "id": 48,
+      "section": "Normalization & Schema Design",
+      "question": "Explain soft deletes vs hard deletes. Schema and query implications?",
+      "answer": "Hard delete removes rows; soft delete sets deleted_at/is_deleted and keeps history. Soft deletes complicate UNIQUE constraints (need partial unique indexes on active rows), every query must filter deleted rows, and FKs/cascades need policy. Prefer soft delete when audit/undo matters; hard delete with archival tables when storage and simplicity win. Document the convention project-wide."
+    },
+    {
+      "id": 49,
+      "section": "Normalization & Schema Design",
+      "question": "How should you store money and time zones safely?",
+      "answer": "Store currency amounts as exact numeric types (NUMERIC/DECIMAL) or integer minor units—not binary float. Keep currency code if multi-currency. Store timestamps in UTC (TIMESTAMPTZ in PostgreSQL) and convert at the edges; never mix naive local times without zone. Document rounding rules and use banker’s or business-specified rounding consistently in app and DB."
+    },
+    {
+      "id": 50,
+      "section": "Normalization & Schema Design",
+      "question": "What is schema migration hygiene? Expand/contract, backward compatibility, and locks.",
+      "answer": "Use versioned migrations (expand/contract): add new columns/tables first, dual-write or backfill, switch reads, then remove old structures. Avoid rewriting huge tables in one lock; use online DDL, batched backfills, and feature flags. Keep APIs compatible across rolling deploys. Test migrations on production-sized data and monitor lock waits/replication lag during apply."
+    },
+    {
+      "id": 51,
+      "section": "Window Functions & Analytics SQL",
+      "question": "What is a window function, and how does it differ from GROUP BY aggregates?",
+      "answer": "A window function computes across related rows while retaining each input row’s identity—unlike GROUP BY, which collapses groups to one row. Syntax uses an OVER clause with optional PARTITION BY, ORDER BY, and frame clause. Classic uses: running totals, ranks, and “previous row” comparisons without self-joins. Windows run after WHERE/GROUP BY/HAVING in logical processing."
+    },
+    {
+      "id": 52,
+      "section": "Window Functions & Analytics SQL",
+      "question": "Explain PARTITION BY and ORDER BY inside OVER. What if either is omitted?",
+      "answer": "PARTITION BY splits rows into peer groups; the function resets per partition. ORDER BY defines peer ordering inside the partition (needed for ranks and many frames). Omitting PARTITION BY treats the whole result as one partition; omitting ORDER BY often makes the frame the entire partition (and ranking functions become meaningless or arbitrary). Always specify ORDER BY for ranking and cumulative metrics."
+    },
+    {
+      "id": 53,
+      "section": "Window Functions & Analytics SQL",
+      "question": "Contrast ROW_NUMBER, RANK, and DENSE_RANK.",
+      "answer": "ROW_NUMBER assigns unique sequential numbers within the partition ordered by ORDER BY, breaking ties arbitrarily (unless extra tie-breakers). RANK gives equal peers the same rank and skips subsequent numbers (1,2,2,4). DENSE_RANK ties without gaps (1,2,2,3). Use ROW_NUMBER for deterministic top-N with a total order; use RANK/DENSE_RANK when ties must share placement."
+    },
+    {
+      "id": 54,
+      "section": "Window Functions & Analytics SQL",
+      "question": "How do LAG and LEAD work? Give a typical interview use case.",
+      "answer": "LAG(expr, n) reads the expression from n rows before the current row in the window order; LEAD reads ahead. They enable period-over-period diffs (today’s revenue vs yesterday’s) without self-joins. Provide a default for missing neighbors. Combine with PARTITION BY entity so lags do not cross entity boundaries."
+    },
+    {
+      "id": 55,
+      "section": "Window Functions & Analytics SQL",
+      "question": "What is a window frame (ROWS/RANGE)? Why does default frame surprise people with SUM?",
+      "answer": "The frame is the subset of the partition the function sees for each row. Default with ORDER BY is often RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW (peers included), so cumulative SUM grows through the current peer group. ROWS counts physical offsets; RANGE uses value ranges of the ORDER BY key. Misunderstanding defaults yields “wrong” running totals—specify frames explicitly when needed."
+    },
+    {
+      "id": 56,
+      "section": "Window Functions & Analytics SQL",
+      "question": "How do you select the top-N rows per group using windows?",
+      "answer": "Compute ROW_NUMBER() OVER (PARTITION BY group_key ORDER BY metric DESC, id) AS rn in a subquery/CTE, then filter WHERE rn <= N in an outer query. Filtering window results in WHERE of the same SELECT is illegal—windows are not available yet—so wrap them. This pattern replaces correlated “TOP N” subqueries portably."
+    },
+    {
+      "id": 57,
+      "section": "Window Functions & Analytics SQL",
+      "question": "What are NTILE, CUME_DIST, and PERCENT_RANK used for?",
+      "answer": "NTILE(k) assigns rows to k roughly equal buckets (quartiles when k=4). CUME_DIST is the cumulative distribution (fraction of rows ranked at or below the current). PERCENT_RANK is relative rank from 0 to 1. Used for scoring, banding customers, and approximate percentile labels. For exact percentiles, engines also offer PERCENTILE_CONT/DISC as ordered-set aggregates."
+    },
+    {
+      "id": 58,
+      "section": "Window Functions & Analytics SQL",
+      "question": "Can you nest window functions or filter on them directly? How do you chain calculations?",
+      "answer": "You cannot nest window functions in one SELECT list expression, and you cannot reference window outputs in the same query level’s WHERE. Chain via subqueries/CTEs: compute windows inward, filter/aggregate outward. You may pass aggregate results into a window (window after GROUP BY). Named WINDOW clauses reduce duplication when many functions share one definition."
+    },
+    {
+      "id": 59,
+      "section": "Window Functions & Analytics SQL",
+      "question": "Compare windowed aggregates to self-joins for running totals—when is each appropriate?",
+      "answer": "Window SUM(x) OVER (ORDER BY …) expresses running totals clearly and often plans efficiently. Self-joins on inequalities (t1.ts >= t2.ts) are harder to read and can quadratic-blow unless constrained. Prefer windows in modern engines (PostgreSQL, MySQL 8+, SQL Server, BigQuery). Fall back to joins/cursors only for engines lacking windows or exotic frames."
+    },
+    {
+      "id": 60,
+      "section": "Window Functions & Analytics SQL",
+      "question": "How do FIRST_VALUE / LAST_VALUE interact with frames, and what pitfall should you mention?",
+      "answer": "FIRST_VALUE/LAST_VALUE/NTH_VALUE respect the window frame, not necessarily the whole partition. With the default frame ending at CURRENT ROW, LAST_VALUE often returns the current row’s value—not the partition’s last—surprising candidates. Fix with ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING (or an appropriate RANGE). Always state frame intent in interviews."
+    },
+    {
+      "id": 61,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "When would you choose a relational database over a document store, and vice versa?",
+      "answer": "Choose relational when you need rich joins, multi-row ACID transactions, mature declarative constraints, and ad-hoc SQL analytics on structured data. Choose document stores (e.g., MongoDB) when documents are naturally hierarchical, schemas evolve rapidly per record, and access is mostly by primary key or targeted secondary indexes without heavy multi-document joins. Many systems use both (polyglot persistence)."
+    },
+    {
+      "id": 62,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "Explain the CAP intuition for distributed datastores. How do CP and AP systems differ in practice?",
+      "answer": "CAP says under network Partition you prioritize Consistency or Availability (plus Partition tolerance). CP systems may refuse/error rather than serve stale/conflicting writes; AP systems keep accepting requests and reconcile later (eventual consistency). Real systems offer tunable consistency (quorum reads/writes). Interviews expect nuanced answers—not that a database “is CAP.”"
+    },
+    {
+      "id": 63,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "What is eventual consistency? How do read-your-writes and causal consistency help apps?",
+      "answer": "Eventual consistency means replicas converge if updates stop; clients may briefly see stale or divergent data. Read-your-writes ensures a client sees its own updates; causal consistency preserves cause-effect order. Apps mitigate with session guarantees, version vectors, idempotent writes, and conflict resolution (LWW, CRDTs, app merges). Don’t pretend every NoSQL product is only eventually consistent—many offer stronger modes."
+    },
+    {
+      "id": 64,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "Contrast key-value, document, wide-column, and graph data models with examples.",
+      "answer": "Key-value (Redis, Dynamo-style): opaque values by key, ultra-fast lookups/caching. Document (MongoDB): JSON/BSON documents with secondary indexes and flexible fields. Wide-column (Cassandra/HBase): rows with dynamic columns optimized for partitioned scans. Graph (Neo4j): first-class nodes/relationships for traversals. Pick the model matching access patterns—not hype."
+    },
+    {
+      "id": 65,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "How does MongoDB organize data (databases, collections, documents)? What about schema validation?",
+      "answer": "MongoDB stores BSON documents in collections inside databases; collections are analogous to tables but schemaless by default. You can enforce JSON Schema validation on insert/update for required fields/types. Indexes (including compound and multikey) support queries; design documents around frequent query shapes (embedding vs referencing) rather than classic 3NF."
+    },
+    {
+      "id": 66,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "What is polyglot persistence? How do you keep consistency across SQL and NoSQL stores?",
+      "answer": "Polyglot persistence uses multiple specialized databases in one system (e.g., Postgres + Redis + Elasticsearch + S3). Cross-store ACID is rare—use a single source of truth, transactional outbox/CDC to propagate, idempotent consumers, and saga/compensation for multi-step workflows. Avoid dual-writes without coordination; prefer change streams or queue-based sync."
+    },
+    {
+      "id": 67,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "Compare Redis use cases vs using PostgreSQL for the same features (cache, locks, queues).",
+      "answer": "Redis excels at low-latency in-memory structures: caching, rate limits, ephemeral locks, pub/sub, and simple queues. PostgreSQL can implement similar patterns (UNLOGGED tables, SKIP LOCKED queues, advisory locks) with stronger durability/relational integration but higher latency. Use Redis as a cache/accelerator with TTL and stampede control; keep authoritative state in the RDBMS unless Redis is explicitly the system of record."
+    },
+    {
+      "id": 68,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "What are NewSQL / distributed SQL systems (e.g., Spanner, CockroachDB) aiming to provide?",
+      "answer": "They seek horizontal scale with SQL, relational schema, and strong transactional semantics across nodes/regions—bridging classic RDBMS and NoSQL scale-out. Techniques include consensus (Paxos/Raft), synchronized clocks or hybrid logical clocks, and range sharding. Tradeoffs include operational complexity, latency for cross-region commits, and dialect/tooling differences. Choose when multi-region consistency outweighs single-primary simplicity."
+    },
+    {
+      "id": 69,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "How does indexing and querying differ in Cassandra-style wide-column stores vs SQL?",
+      "answer": "Cassandra designs tables around query patterns: partition key determines data locality; clustering columns order data on disk. Ad-hoc joins and multi-partition transactions are limited/expensive; secondary indexes have caveats. SQL planners choose access paths dynamically for many shapes. In Cassandra, “query-first” modeling replaces general-purpose normalization—denormalize deliberately per read path."
+    },
+    {
+      "id": 70,
+      "section": "NoSQL vs SQL & Polyglot Persistence",
+      "question": "What is BASE as sometimes contrasted with ACID? Is it a precise model?",
+      "answer": "BASE (Basically Available, Soft state, Eventual consistency) is a loose slogan for availability-oriented designs, not a formal standard like ACID isolation levels. Prefer discussing concrete consistency, durability, and conflict settings of the product. Interviewers may use BASE as a prompt—answer with CAP/quorum/replication mechanics rather than the acronym alone."
+    },
+    {
+      "id": 71,
+      "section": "Replication, Backup & Production Ops",
+      "question": "Contrast physical streaming replication with logical replication in PostgreSQL terms.",
+      "answer": "Physical/streaming replication ships WAL and keeps byte-level replicas of the cluster state—ideal for HA and read scaling with the same major version. Logical replication decodes row changes into a publish/subscribe model, allowing selective tables, cross-version upgrades, and CDC into other systems. Physical is simpler for full clones; logical is flexible but has DDL/sequence limitations to plan for."
+    },
+    {
+      "id": 72,
+      "section": "Replication, Backup & Production Ops",
+      "question": "What is the difference between asynchronous and synchronous replication? Impact on RPO/latency?",
+      "answer": "Async replication acknowledges commit after local durability; replicas may lag—lower write latency, nonzero RPO on primary loss. Sync replication waits for replica confirmation (per sync settings)—lower/zero RPO for acknowledged commits, higher latency and availability coupling. Managed services expose sync modes carefully; Multi-AZ standby patterns often sync for HA while read replicas stay async."
+    },
+    {
+      "id": 73,
+      "section": "Replication, Backup & Production Ops",
+      "question": "Explain RPO and RTO. How do backups and replicas map to them?",
+      "answer": "RPO (Recovery Point Objective) is maximum acceptable data loss; RTO (Recovery Time Objective) is maximum acceptable downtime. Frequent WAL archiving/PITR shrinks RPO; warm replicas and practiced failover shrink RTO. Snapshots alone may have hours of RPO; replicas without backups don’t protect against logical corruption—need both."
+    },
+    {
+      "id": 74,
+      "section": "Replication, Backup & Production Ops",
+      "question": "How do Amazon RDS read replicas differ from Multi-AZ standby?",
+      "answer": "Multi-AZ standby is for high availability: synchronous replication to a standby that typically does not serve reads, with automatic failover. Read replicas asynchronously copy data for read scaling and can be promoted; they may lag and are not the same as HA standby. You can combine both. Cross-Region replicas aid DR and locality at the cost of lag and transfer."
+    },
+    {
+      "id": 75,
+      "section": "Replication, Backup & Production Ops",
+      "question": "Describe point-in-time recovery (PITR). What pieces do you need?",
+      "answer": "PITR restores a base backup then replays WAL/transaction logs forward to a target time or LSN. You need a consistent base backup plus continuous log archiving retained long enough for the desired window. Managed Cloud SQL/RDS automate much of this. Test restores regularly—untagged backups that never restore are not a strategy."
+    },
+    {
+      "id": 76,
+      "section": "Replication, Backup & Production Ops",
+      "question": "What causes replication lag, and how do you mitigate it in production?",
+      "answer": "Lag grows from heavy primary write bursts, long transactions, insufficient replica I/O/CPU, network delay, or heavy read load on the replica. Mitigate with better hardware, parallel apply where available, breaking large transactions, throttling batch jobs, and separating analytics to dedicated replicas. Monitor lag bytes/time (e.g., Cloud SQL replica_lag/network_lag, RDS ReplicaLag) and alert before failover assumptions break."
+    },
+    {
+      "id": 77,
+      "section": "Replication, Backup & Production Ops",
+      "question": "How should you run backups for a busy OLTP database without hurting availability?",
+      "answer": "Prefer snapshot/base backup methods that avoid long table locks; use concurrent/consistent snapshot features and off-peak windows. Keep backups off-instance (object storage), encrypt them, and replicate cross-region for DR. Verify with automated restore drills. For PostgreSQL, combine base backups with WAL archiving; never rely only on copying data files from a running unclean shutdown without proper tooling."
+    },
+    {
+      "id": 78,
+      "section": "Replication, Backup & Production Ops",
+      "question": "What is failover vs switchover? What must apps handle after promotion?",
+      "answer": "Failover is unplanned promotion when the primary fails; switchover is planned role reversal for maintenance. Apps must retry connections with backoff, rediscover endpoints (DNS/driver failover), handle read-only errors during promotion, and ensure idempotent writes. Fence the old primary (STONITH) to avoid split-brain. Practice game days—failover that isn’t rehearsed fails in production."
+    },
+    {
+      "id": 79,
+      "section": "Replication, Backup & Production Ops",
+      "question": "Why do you need both replicas and backups? Can replicas replace backups?",
+      "answer": "Replicas protect availability and scale reads but replicate bad DELETEs, DROP TABLE, and logical corruption almost instantly. Backups (with delayed/PITR options) protect against operator error, ransomware, and regional loss. Use delayed replicas as a partial safety net, but retain independent, immutable-ish backups with tested restore paths."
+    },
+    {
+      "id": 80,
+      "section": "Replication, Backup & Production Ops",
+      "question": "List production operational checks you would mention in a senior database interview.",
+      "answer": "Monitoring: lag, connections, locks/wait events, bloat/vacuum, disk, CPU, cache hit rates, slow queries, autovacuum/analyze health. Capacity: connection pooling, PITR windows, backup success, failover runbooks. Security: least-privilege roles, encryption at rest/in transit, secret rotation. Change management: online DDL, expand/contract migrations, and query plan regression checks after deploys."
+    }
+  ]
+}

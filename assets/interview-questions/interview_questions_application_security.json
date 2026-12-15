@@ -1,0 +1,486 @@
+{
+  "topic": "Application Security",
+  "source": "interview_questions_application_security_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "What is the CIA triad, and how do engineers use it when prioritizing AppSec work?",
+      "answer": "CIA means confidentiality (limit who can read data), integrity (prevent unauthorized modification), and availability (keep systems usable when needed). Interview answers should map features to which property they protect—encryption and access control for confidentiality, signing and checksums for integrity, redundancy and DoS defenses for availability. Tradeoffs are normal: stronger confidentiality controls can hurt availability if keys or IdPs fail. Frame design reviews around which CIA properties matter most for each asset."
+    },
+    {
+      "id": 2,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "Explain defense in depth versus security by obscurity. Which belongs in a production design?",
+      "answer": "Defense in depth stacks independent controls so one failure does not equal total compromise—network segmentation, strong AuthN, least-privilege AuthZ, input validation, encryption, and monitoring. Security by obscurity relies on secret implementation details (hidden URLs, obscure protocols) as the main barrier; that fails once the secret leaks. Obscurity can be a minor delay, never a control. Prefer layered, documented controls that survive disclosure of architecture."
+    },
+    {
+      "id": 3,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "What is threat modeling, and when should a software team do it?",
+      "answer": "Threat modeling systematically identifies assets, entry points, trust boundaries, and plausible threats before or as you design features. Microsoft’s SDL and NIST SP 800-53 (SA-11(2)) expect modeling during development so design changes are reassessed. Do it for new systems, major features, auth/payment flows, and after architectural changes—not only after incidents. Outputs should be prioritized mitigations and test cases, not a slide deck that sits unused."
+    },
+    {
+      "id": 4,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "Describe STRIDE. Give one concrete example threat per category for a typical web app.",
+      "answer": "STRIDE catalogs Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, and Elevation of privilege. Examples: spoofing a user with stolen session cookies; tampering with cart prices via client-side fields; repudiation when audit logs omit who deleted a record; disclosure via verbose errors; DoS via unbounded file uploads; elevation when an ordinary user can call an admin API. Use STRIDE as a checklist on each data-flow diagram element."
+    },
+    {
+      "id": 5,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "How do you draw trust boundaries in a modern app (browser, API, workers, third parties)?",
+      "answer": "A trust boundary is where the level of trust changes—browser to CDN/API, API to database, service-to-service calls, and calls to SaaS/IdP webhooks. Anything crossing a boundary is untrusted until authenticated, authorized, validated, and preferably integrity-checked. Treat the browser and mobile clients as hostile; validate again on the server. Document which services share a network or identity domain so least privilege is explicit."
+    },
+    {
+      "id": 6,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "Contrast risk = likelihood × impact with CVSS. When is each appropriate?",
+      "answer": "Business risk combines how likely a threat is with how bad the outcome is for the organization (data, money, safety, reputation). CVSS scores technical severity of a vulnerability for prioritization of patches, not full business risk. Use CVSS/EPSS-style signals to queue remediation work; use threat models and asset criticality to decide whether a medium CVE on a crown-jewel system outranks a critical CVE on a sandbox. Never treat CVSS alone as risk acceptance."
+    },
+    {
+      "id": 7,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "What is an attack surface, and how do engineers shrink it without killing features?",
+      "answer": "Attack surface is every reachable interface an adversary can interact with: ports, APIs, UIs, file parsers, admin tools, debug endpoints, and third-party integrations. Shrink it by disabling unused endpoints, removing default accounts, restricting admin planes, limiting CORS origins, and preferring managed services with fewer open ports. Feature flags and environment separation keep experimental surfaces out of production. Measure with inventory, dependency SBOMs, and periodic external scans."
+    },
+    {
+      "id": 8,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "Explain secure defaults (CISA Secure by Design). What should ship out of the box?",
+      "answer": "CISA’s Secure by Design guidance urges manufacturers to take ownership of customer security outcomes: products should be reasonably safe without requiring expert hardening. Practical defaults include MFA available (often free), secure session cookies, TLS required, least-privilege roles, logging on, and no open admin without credentials. Opt-in insecurity (turning off auth for demos) must not be the production path. Interviewers want examples of flipping defaults from permissive to restrictive."
+    },
+    {
+      "id": 9,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "What is the difference between a vulnerability, an exploit, and a misconfiguration?",
+      "answer": "A vulnerability is a weakness in design or code that can be abused; an exploit is a method or artifact that uses that weakness; a misconfiguration is incorrect or overly permissive settings of otherwise sound software (open S3 buckets, debug mode in prod). Many real incidents are misconfigurations or unpatched known vulns, not novel 0-days. Engineers should prevent classes of vulns, patch promptly, and continuously check configuration baselines."
+    },
+    {
+      "id": 10,
+      "section": "Security Fundamentals & Threat Modeling",
+      "question": "How does least privilege apply to people, services, and cloud roles?",
+      "answer": "Least privilege grants only the access needed for a task, for only as long as needed. For people: role-based access with just-in-time elevation and MFA. For services: workload identities with narrow IAM policies, no long-lived shared keys in code. For data: row/column constraints and separate accounts for migrations vs. runtime. Review permissions regularly; standing admin is a common interview red flag."
+    },
+    {
+      "id": 11,
+      "section": "OWASP Top Risks (web)",
+      "question": "What is the OWASP Top 10, and how should teams use the 2025 list in interviews and programs?",
+      "answer": "The OWASP Top 10 is a consensus awareness standard of the most critical web application security risks—not a complete checklist or compliance certification. The 2025 release reorders and reshapes categories (e.g., supply chain rises; SSRF folds into broken access control; a new exceptional-conditions category appears). Use it to prioritize training, design reviews, and testing coverage, then deepen with ASVS and threat models. Cite the official Top 10:2025 docs, not blog paraphrases."
+    },
+    {
+      "id": 12,
+      "section": "OWASP Top Risks (web)",
+      "question": "A01:2025 Broken Access Control—what goes wrong, and what do engineers verify?",
+      "answer": "Broken access control means users can act outside their permissions: IDOR/BOLA on object IDs, missing function-level checks, forced browsing to admin routes, CORS misuse, or SSRF (now called out under this category in 2025). Fix with deny-by-default authorization on every request, server-side ownership checks, and consistent policy enforcement (not UI hiding). Test by swapping IDs, roles, and vertical/horizontal privilege cases in automated suites."
+    },
+    {
+      "id": 13,
+      "section": "OWASP Top Risks (web)",
+      "question": "A02:2025 Security Misconfiguration—list common AppSec misconfigurations and hardening steps.",
+      "answer": "Misconfiguration covers insecure defaults, unnecessary features, verbose errors, missing security headers, open cloud storage, and incomplete hardening across stacks. Harden with baseline configs as code, disable unused services, separate environments, and automated posture checks. Prefer frameworks’ secure presets and cloud CIS/Well-Architected baselines. Continuous scanning matters because config drifts after deploy."
+    },
+    {
+      "id": 14,
+      "section": "OWASP Top Risks (web)",
+      "question": "A03:2025 Software Supply Chain Failures—what should a delivery pipeline prove?",
+      "answer": "Supply chain failures include compromised dependencies, build systems, update channels, and CI/CD trust. Engineers should pin and verify packages, maintain SBOMs, sign artifacts, use locked CI runners, and scan for known vulns before release. Prefer official registries, provenance (e.g., signed builds), and rapid response when a transitive package is compromised. CISA and NIST C-SCRM stress manufacturer ownership of this risk."
+    },
+    {
+      "id": 15,
+      "section": "OWASP Top Risks (web)",
+      "question": "A04:2025 Cryptographic Failures—what patterns do interviewers expect you to avoid?",
+      "answer": "Cryptographic failures are weak or missing protection of sensitive data: cleartext transit/storage, outdated algorithms, home-grown crypto, bad key management, and incorrect TLS. Use vetted libraries, modern ciphersuites, TLS everywhere, and managed KMS/HSM for keys. Classify data so only sensitive fields get the strongest controls. Never roll your own protocol; misuse of AES/ECB or MD5 for passwords is a classic fail."
+    },
+    {
+      "id": 16,
+      "section": "OWASP Top Risks (web)",
+      "question": "A05:2025 Injection—name types and the primary defense pattern.",
+      "answer": "Injection occurs when untrusted input is interpreted as code or commands—SQL, OS command, LDAP, NoSQL, template, and expression-language injection. Primary defense: keep data and code separate via parameterized queries/prepared statements, safe APIs, and allowlists—not string concatenation. Output encoding and least-privilege DB accounts limit blast radius. Input validation helps but is not a substitute for parameterization."
+    },
+    {
+      "id": 17,
+      "section": "OWASP Top Risks (web)",
+      "question": "A06:2025 Insecure Design—how is it different from a bug in implementation?",
+      "answer": "Insecure design is missing or flawed security controls in the architecture—no threat model, no abuse-case thinking, business logic that allows fraud regardless of coding quality. Implementation bugs are coding mistakes in an otherwise sound design. Mitigate with secure design reviews, ASVS requirements, rate limits, workflow integrity checks, and “assume breach” isolation. Fixing code cannot repair a missing control that was never designed."
+    },
+    {
+      "id": 18,
+      "section": "OWASP Top Risks (web)",
+      "question": "A07:2025 Authentication Failures—what modern AuthN expectations should you cite?",
+      "answer": "Authentication failures include credential stuffing success, weak password policies, missing MFA, session fixation, and insecure recovery. Align with NIST SP 800-63B-4: favor phishing-resistant authenticators where risk warrants, check breached-password lists, and avoid periodic forced resets without cause. Use proven IdP/OIDC stacks; protect against automation with rate limits and monitoring. Session and token lifecycle is part of AuthN success."
+    },
+    {
+      "id": 19,
+      "section": "OWASP Top Risks (web)",
+      "question": "A08 vs A09 in 2025—integrity failures versus logging/alerting failures?",
+      "answer": "A08 Software or Data Integrity Failures covers unsigned/unverified updates, insecure CI/CD, deserialization of untrusted data, and integrity gaps in critical data flows. A09 Security Logging and Alerting Failures covers missing, incomplete, or unmonitored security events so attacks go unnoticed. Engineers need both: signed releases and immutable deploy paths, plus actionable logs wired to alerts and response playbooks. Logging without alerting still fails A09’s intent."
+    },
+    {
+      "id": 20,
+      "section": "OWASP Top Risks (web)",
+      "question": "A10:2025 Mishandling of Exceptional Conditions—what should apps do under failure?",
+      "answer": "This 2025 category highlights unsafe handling of errors, timeouts, partial failures, and unexpected states—leaking secrets in errors, failing open on AuthZ errors, or leaving transactions inconsistent. Design fail-closed for security decisions, use generic client errors, log details server-side, and define timeouts/retries carefully. Chaos and negative testing should cover AuthZ service outages and dependency failures. Interviews reward “fail safely” examples."
+    },
+    {
+      "id": 21,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "Define authentication vs. authorization. Where does each live in a typical API?",
+      "answer": "Authentication verifies who the caller is (identity); authorization decides what that identity may do (permissions). AuthN usually yields a session cookie, opaque token, or JWT after credential/IdP proof. AuthZ runs on every request against roles, scopes, policies, or resource ownership. Mixing them—e.g., “if JWT parses, allow admin”—is a common failure. Check AuthZ in the trusted server/service layer, not only in the UI."
+    },
+    {
+      "id": 22,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "Compare sessions (server-side) with JWTs for APIs. What are the tradeoffs?",
+      "answer": "Server sessions store state server-side (or in a shared store) and send a session ID cookie—easy revocation, straightforward logout, careful sticky/store design. JWTs are self-contained claims useful for stateless APIs and federation but harder to revoke early unless you add blocklists or short TTL + refresh. Prefer short-lived access tokens, rotating refresh tokens, and HTTPS-only transport. Choose based on revocation needs and scale, not hype."
+    },
+    {
+      "id": 23,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "What cookie flags matter for session cookies, and why?",
+      "answer": "Secure sends cookies only over HTTPS; HttpOnly blocks JavaScript access (mitigates token theft via XSS); SameSite (Lax/Strict) reduces CSRF by controlling cross-site sends; Path/Domain should be as narrow as possible. Pair with CSRF tokens for state-changing cookie auth when SameSite alone is insufficient. Avoid storing long-lived bearer tokens in localStorage if XSS is in scope. Session fixation defenses include rotating IDs after login."
+    },
+    {
+      "id": 24,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "Explain OAuth 2.0/OIDC roles: resource owner, client, authorization server, resource server.",
+      "answer": "The resource owner is the user; the client is the app requesting access; the authorization server authenticates the user and issues tokens; the resource server hosts protected APIs and validates tokens. OIDC adds an identity layer (ID token, UserInfo) on OAuth-style flows. Prefer authorization code with PKCE for public clients; avoid implicit and password grants. Validate issuer, audience, signature, and expiry on every API call."
+    },
+    {
+      "id": 25,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "What is MFA, and what does NIST say about phishing resistance?",
+      "answer": "MFA requires multiple authenticator types (something you know/have/are). NIST SP 800-63B-4 emphasizes authenticator assurance levels and phishing-resistant options (e.g., platform/roaming authenticators / passkeys) for higher-risk scenarios. SMS OTP is better than password-only but is phishable and SIM-swappable. For admins and high-value apps, prefer phishing-resistant MFA and device-bound authenticators."
+    },
+    {
+      "id": 26,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "How do you implement authorization beyond coarse roles (RBAC vs. ABAC/ReBAC)?",
+      "answer": "RBAC assigns permissions to roles—simple but blunt. ABAC uses attributes (dept, clearance, resource tags, time); relationship-based models (ReBAC) encode ownership graphs (user owns doc, doc in folder). Pick the simplest model that expresses your policies; centralize evaluation to avoid divergent checks. Always enforce on the server with tests for horizontal (same role, other user’s object) and vertical (privilege escalation) cases."
+    },
+    {
+      "id": 27,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "What is BOLA/IDOR, and how do you prevent it in REST APIs?",
+      "answer": "Broken Object Level Authorization (BOLA), often overlapping IDOR, is accessing another user’s object by changing an ID in the URL or body. Prevent by authorizing every object access against the authenticated subject—not by relying on unguessable IDs alone. Use centralized policy helpers, opaque IDs as a defense-in-depth measure, and automated tests that attempt cross-tenant access. API gateways cannot fully replace app-level ownership checks."
+    },
+    {
+      "id": 28,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "Describe secure password storage for engineers (high level).",
+      "answer": "Never store plaintext or reversible encryption for passwords. Use a slow, memory-hard password hashing function (e.g., Argon2id, bcrypt, or scrypt) with unique per-user salts, via a well-maintained library. Tune work factors to your threat model and hardware. Prefer federated login/passkeys where possible to reduce password surface. Password reset flows need the same AuthN rigor as login."
+    },
+    {
+      "id": 29,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "How should access tokens and refresh tokens be handled in SPAs and mobile apps?",
+      "answer": "Keep access tokens short-lived; store refresh tokens in the most secure available storage (httpOnly Secure cookies for first-party web, platform secure storage on mobile). Use PKCE, exact redirect URIs, and rotate refresh tokens on use. Avoid putting tokens in URLs. On logout/compromise, revoke refresh tokens at the authorization server. BFF (backend-for-frontend) patterns can keep tokens off the browser when appropriate."
+    },
+    {
+      "id": 30,
+      "section": "AuthN, AuthZ & Session Management",
+      "question": "What session management failures show up in OWASP guidance?",
+      "answer": "OWASP Session Management guidance flags predictable session IDs, missing rotation after privilege change, overly long idle/absolute timeouts, session fixation, and concurrent session abuse without detection. Mitigate with cryptographically strong IDs, regenerate on login, bind sessions sensibly (careful with IP binding behind NAT), and provide logout that invalidates server state. Monitor for session anomalies as part of detection."
+    },
+    {
+      "id": 31,
+      "section": "Cryptography Basics for Engineers",
+      "question": "Contrast symmetric vs. asymmetric cryptography. When does each appear in apps?",
+      "answer": "Symmetric crypto uses one shared secret (AES-GCM for data at rest/in transit payloads); asymmetric uses key pairs (RSA/ECC for TLS handshakes, signatures, key encapsulation). Typical apps: TLS uses asymmetric to establish keys, then symmetric for bulk data; JWTs may be signed with HMAC (symmetric) or RSA/ECDSA (asymmetric). Engineers usually consume libraries/KMS rather than inventing protocols. Key distribution and rotation dominate real risk."
+    },
+    {
+      "id": 32,
+      "section": "Cryptography Basics for Engineers",
+      "question": "What is the difference between encryption and hashing? Where do digital signatures fit?",
+      "answer": "Encryption is reversible with the right key (confidentiality). Hashing is one-way fixed-length digests for integrity checks and password verifiers (with slow KDFs). Digital signatures combine hashing with private-key operations to prove origin and integrity; verification uses the public key. Do not “encrypt passwords”; hash them with a password KDF. Do not use raw SHA-256 alone as a password scheme."
+    },
+    {
+      "id": 33,
+      "section": "Cryptography Basics for Engineers",
+      "question": "Why is AES-GCM (AEAD) preferred over AES-ECB or unauthenticated CBC for application data?",
+      "answer": "AEAD modes like AES-GCM provide confidentiality and integrity together, detecting tampering. ECB leaks patterns and is almost never appropriate for general data. CBC without a separate MAC allows integrity attacks and is easy to misuse (padding oracles, IV mistakes). Prefer high-level APIs that lock you into AEAD and manage nonces correctly. Nonce/IV reuse with GCM is catastrophic—follow library guidance."
+    },
+    {
+      "id": 34,
+      "section": "Cryptography Basics for Engineers",
+      "question": "What does TLS provide, and what must apps still handle themselves?",
+      "answer": "TLS provides confidentiality, integrity, and server (often mutual) authentication for data in transit, defeating passive eavesdropping and many network MITM cases when correctly configured. Apps must still authenticate users, authorize actions, validate inputs, and protect data at rest. Certificate pinning is situational; prefer public CA validation plus sane cipher policies. Never disable certificate verification to “fix” local issues in production."
+    },
+    {
+      "id": 35,
+      "section": "Cryptography Basics for Engineers",
+      "question": "Summarize key management practices engineers should follow (NIST-oriented).",
+      "answer": "NIST SP 800-57 emphasizes protecting keys through their lifecycle: generation, distribution, storage, use, rotation, and destruction. Prefer cloud KMS/HSM, avoid hardcoding secrets, grant decrypt permissions narrowly, and separate keys by environment and purpose. Rotate on schedule and on suspicion of compromise; log key usage for sensitive operations. Application code should call KMS APIs rather than shipping master keys in containers."
+    },
+    {
+      "id": 36,
+      "section": "Cryptography Basics for Engineers",
+      "question": "How should secrets (API keys, DB passwords) be stored in cloud-native apps?",
+      "answer": "Store secrets in a dedicated secrets manager or KMS-backed store, inject at runtime, and never commit them to git. Use short-lived credentials and workload identity (IAM roles for pods/VMs) instead of static keys when possible. Scan repos and images for leaked secrets; rotate immediately on exposure. Limit who can read each secret and audit access. Twelve-factor “config in env” is incomplete without encryption and access control on those env sources."
+    },
+    {
+      "id": 37,
+      "section": "Cryptography Basics for Engineers",
+      "question": "What is a common JWT crypto mistake, and how do you validate tokens safely?",
+      "answer": "A classic failure is accepting alg=none or switching expected algorithms so an attacker forges tokens. Always enforce an allowlist of algorithms, verify signature with the correct key, and check exp, nbf, iss, aud, and token use/type claims. Prefer standard libraries and JWKS key rotation from your IdP. Treat JWTs as bearer credentials—protect them like session IDs."
+    },
+    {
+      "id": 38,
+      "section": "Cryptography Basics for Engineers",
+      "question": "Explain envelope encryption at a high level for application data stores.",
+      "answer": "Envelope encryption generates a data encryption key (DEK) to encrypt the payload, then encrypts the DEK with a master key in KMS (KEK). You store ciphertext plus the wrapped DEK. Benefits: master keys never leave KMS, DEKs can be unique per object, and rotation can rewrap DEKs without re-encrypting all data immediately. This is the pattern behind many cloud “SSE with CMK” designs."
+    },
+    {
+      "id": 39,
+      "section": "Cryptography Basics for Engineers",
+      "question": "What should you know about password-based key derivation vs. general hashing?",
+      "answer": "Password KDFs (Argon2id, scrypt, bcrypt, PBKDF2) are deliberately slow and often memory-hard to resist brute force. General hashes (SHA-256) are fast and unsuitable alone for password storage. For deriving encryption keys from passphrases, use a proper KDF with salt and adequate parameters—not a single SHA. Prefer system authenticators/passkeys over inventing password-based crypto protocols."
+    },
+    {
+      "id": 40,
+      "section": "Cryptography Basics for Engineers",
+      "question": "How do you talk about “crypto agility” without causing outages?",
+      "answer": "Crypto agility means being able to migrate algorithms and keys as standards deprecate weaknesses. Design versioned ciphertext headers, support dual-verify during rollouts, and centralize crypto behind interfaces. Track library CVEs and TLS policy changes. Plan migrations (e.g., signature algorithms, TLS versions) with feature flags and metrics. Agility without inventory of where crypto is used will stall under incident pressure."
+    },
+    {
+      "id": 41,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "What is SQL injection, and what is the primary engineering defense?",
+      "answer": "SQL injection happens when untrusted input changes SQL structure—often via string concatenation. Primary defense: parameterized queries / prepared statements / bound parameters so input is always data. ORM query builders are safe only when used with parameterization, not raw string SQL. Least-privilege DB accounts and stored procedures (if still parameterized) reduce impact. Input allowlists help but are secondary."
+    },
+    {
+      "id": 42,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "How do command injection and template injection differ from SQL injection?",
+      "answer": "Command injection feeds OS shells (e.g., building shell strings from filenames). Template/expression injection feeds server-side template engines or EL interpreters so user input becomes code. Defenses: avoid shells—use argv arrays/APIs; sandbox or disable risky template features; never concatenate user input into code. Prefer allowlists for filenames and explicit argument vectors. These are still “injection” in OWASP terms."
+    },
+    {
+      "id": 43,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "Define reflected, stored, and DOM-based XSS. Why does context matter for encoding?",
+      "answer": "Reflected XSS echoes input in an immediate response; stored XSS persists malicious content served later; DOM XSS arises from unsafe client-side script handling of untrusted data. Context-aware encoding means HTML, attribute, JS, CSS, and URL contexts need different encoders—wrong context encoding fails. Prefer framework auto-escaping and safe sinks; sanitize HTML only with vetted libraries when rich text is required."
+    },
+    {
+      "id": 44,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "What practical XSS defenses should engineers name beyond “escape output”?",
+      "answer": "Use modern frameworks’ auto-escaping, avoid dangerous sinks (innerHTML, eval, document.write), apply Content-Security-Policy (prefer nonces/hashes over broad unsafe-inline), consider Trusted Types where supported, and set HttpOnly on session cookies. Sanitize rich text with maintainable allowlists (e.g., DOMPurify patterns). Treat all user content—including markdown and uploads—as untrusted. Defense in depth beats any single control."
+    },
+    {
+      "id": 45,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "What is CSRF, and when are cookie-based apps at risk?",
+      "answer": "Cross-Site Request Forgery tricks a victim’s browser into sending authenticated requests to your site without their intent—dangerous when session cookies are automatically attached. Risk is highest for cookie/session auth on state-changing requests. APIs using Authorization bearer headers from JS are less exposed to classic CSRF but still need careful CORS. Prefer SameSite cookies plus anti-CSRF tokens for browser form posts."
+    },
+    {
+      "id": 46,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "List CSRF defenses recommended by OWASP Cheat Sheets.",
+      "answer": "OWASP recommends framework CSRF protections, synchronizer (anti-CSRF) tokens, double-submit cookie patterns carefully implemented, custom request headers for AJAX, Fetch Metadata checks (Sec-Fetch-Site), and SameSite cookie attributes. Combine defenses; SameSite=Lax alone may not cover all cases. Ensure tokens are tied to the session and validated on unsafe methods. Skip CSRF tokens only when auth is not cookie-based and CORS is strict."
+    },
+    {
+      "id": 47,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "How does Content-Security-Policy help, and what are common pitfalls?",
+      "answer": "CSP restricts which scripts, styles, and resources can load/execute, limiting XSS impact. Prefer nonce- or hash-based script policies over unsafe-inline/unsafe-eval. Pitfalls: overly permissive wildcards, ignoring report-only rollout, breaking apps then disabling CSP entirely, and forgetting that CSP does not replace output encoding. Use report endpoints to tune policy before enforcing. Pair CSP with solid server-side encoding."
+    },
+    {
+      "id": 48,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "What is SSRF at a high level, and how do you reduce risk without exploit details?",
+      "answer": "Server-Side Request Forgery occurs when an app fetches a URL influenced by users, reaching internal services or cloud metadata endpoints. Reduce risk with allowlists of hosts/schemes, blocking link-local/metadata IPs, no direct user-controlled URLs to the instance role, and network egress controls. Prefer signed object storage URLs over open reverse proxies. Treat URL fetch features as high-risk in design reviews."
+    },
+    {
+      "id": 49,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "How should file uploads be handled safely?",
+      "answer": "Validate type by content (not just extension), enforce size limits, store outside the web root or in object storage, serve with safe Content-Type and Content-Disposition, and randomize object keys. Scan for malware where required; never execute uploaded content on servers. Separate upload domains and strict CSP help mitigate stored XSS via files. Authorization must ensure users can only access their objects."
+    },
+    {
+      "id": 50,
+      "section": "Injection, XSS & CSRF Defenses",
+      "question": "Why is “sanitize all input” incomplete advice for XSS and injection?",
+      "answer": "Input validation is valuable for business rules and allowlists, but XSS is primarily an output-encoding/safe-sink problem, and SQL injection needs parameterization. Over-sanitizing can corrupt legitimate data and still miss context-specific attacks. Prefer structured validation (types, lengths, allowlists) plus correct encoding and safe APIs. Defense layers should match the bug class, not a single generic “sanitize” call."
+    },
+    {
+      "id": 51,
+      "section": "API & Cloud App Security",
+      "question": "What is the OWASP API Security Top 10 focused on that classic web Top 10 may miss?",
+      "answer": "The API Security Top 10 emphasizes API-specific failures: broken object/function level authorization, excessive data exposure, lack of resources & rate limiting, mass assignment, security misconfiguration, inventory mismanagement, and unsafe consumption of other APIs. APIs often skip CSRF but face BOLA and over-fetching. Use schema validation, explicit response DTOs, and per-object AuthZ. Keep a complete inventory of all API endpoints including shadow/zombie APIs."
+    },
+    {
+      "id": 52,
+      "section": "API & Cloud App Security",
+      "question": "How do you prevent excessive data exposure and mass assignment in JSON APIs?",
+      "answer": "Return DTOs/projections with only needed fields—never dump ORM entities. For writes, bind only allowlisted properties; ignore unexpected fields (mass assignment). Use schema validation (OpenAPI/JSON Schema) at the edge. Review serializers for sensitive fields (tokens, internal IDs, PII). Integration tests should assert absent fields for non-privileged callers."
+    },
+    {
+      "id": 53,
+      "section": "API & Cloud App Security",
+      "question": "Why are rate limiting and resource quotas security controls, not just scalability features?",
+      "answer": "Without limits, attackers automate credential stuffing, scrape data, trigger costly operations, or exhaust memory/CPU (DoS). Apply per-IP, per-user, and per-token quotas; protect expensive endpoints harder. Combine with WAF/bot management where appropriate. Return consistent 429s without leaking timing oracles. Design idempotency keys for safe client retries under limits."
+    },
+    {
+      "id": 54,
+      "section": "API & Cloud App Security",
+      "question": "Explain the cloud shared responsibility model for SaaS/PaaS/IaaS apps.",
+      "answer": "Providers secure the cloud (hardware, core services); customers secure in the cloud (identity, configuration, data, application code)—exact split varies by IaaS/PaaS/SaaS. Misunderstanding this causes open storage buckets and over-permissive IAM despite a “secure cloud.” Read your provider’s model and Well-Architected security guidance. Automate guardrails so teams cannot accidentally accept risks the provider does not cover."
+    },
+    {
+      "id": 55,
+      "section": "API & Cloud App Security",
+      "question": "Name core cloud identity practices (AWS/Azure/GCP style) for applications.",
+      "answer": "Use short-lived workload identities instead of long-lived access keys; prefer roles/managed identities attached to compute; apply least-privilege IAM policies; separate accounts/projects/subscriptions by environment; require MFA for humans; centralize logging of cloud API calls. Avoid embedding cloud keys in images or mobile apps. Review trust relationships between accounts carefully."
+    },
+    {
+      "id": 56,
+      "section": "API & Cloud App Security",
+      "question": "What network controls matter for cloud apps (security groups, private endpoints, egress)?",
+      "answer": "Restrict inbound to necessary ports from known sources; prefer private connectivity to data stores; control egress to limit SSRF and exfiltration; segment tiers (web/app/data). Use WAF for HTTP threats at the edge. Defense in depth: identity controls still required even on private networks. Document allowed paths so “temporary” open 0.0.0.0/0 rules get removed."
+    },
+    {
+      "id": 57,
+      "section": "API & Cloud App Security",
+      "question": "How should you secure service-to-service calls in microservices?",
+      "answer": "Authenticate services with mTLS or signed tokens from an internal IdP; authorize with fine-grained scopes; avoid a single shared secret for all services. Propagate correlation IDs, not ambient admin trust. Validate inputs at each trust boundary—internal does not mean trusted. Service mesh can help with mTLS and policy, but app-level AuthZ remains necessary for business rules."
+    },
+    {
+      "id": 58,
+      "section": "API & Cloud App Security",
+      "question": "What is a secure approach to CORS for browser-facing APIs?",
+      "answer": "CORS is a browser-enforced access control for cross-origin reads—not a substitute for AuthZ. Allowlist exact origins (no * with credentials), limit methods/headers, and keep preflight caches reasonable. Credentialed requests need careful cookie SameSite/CSRF design. Misconfigured Access-Control-Allow-Origin reflecting any Origin is a common bug. APIs for first-party SPAs often use same-site reverse proxies to reduce CORS complexity."
+    },
+    {
+      "id": 59,
+      "section": "API & Cloud App Security",
+      "question": "How do Well-Architected security pillars (AWS/Azure/GCP) influence AppSec interviews?",
+      "answer": "They emphasize identity-first access, data protection, network security, detection/response, and continuous compliance as architecture concerns—not bolt-ons. Expect answers about encrypting data at rest/in transit, least privilege, logging to a central sink, and automated posture management. Map your app’s controls to these pillars. Interviewers like concrete service choices (KMS, IAM, WAF, SIEM) tied to threats."
+    },
+    {
+      "id": 60,
+      "section": "API & Cloud App Security",
+      "question": "What special risks do GraphQL APIs introduce, and how do you mitigate them?",
+      "answer": "GraphQL can enable complex queries that cause DoS (deep nesting, wide fans), authorization bugs per field, and introspection leakage in production. Mitigate with query depth/cost limits, timeouts, persisted queries where possible, field-level AuthZ, and disabling introspection in prod. Avoid resolving sensitive fields based only on “user is logged in.” Batching and DataLoader patterns need AuthZ on each object still."
+    },
+    {
+      "id": 61,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "What is a Secure SDLC, and where do controls land across the lifecycle?",
+      "answer": "A Secure Software Development Lifecycle integrates security into requirements, design, coding, testing, release, and operations—not a final pen-test gate only. Examples: abuse stories in requirements, threat modeling in design, secure coding standards and reviews, SAST/SCA in CI, DAST/IAST in test, signed releases, and runtime monitoring. NIST SSDF (SP 800-218) organizes practices producers should adopt. Shift-left without abandoning runtime defenses."
+    },
+    {
+      "id": 62,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "Summarize NIST SSDF practice groups engineers should remember.",
+      "answer": "SSDF groups practices into Prepare the Organization (PO), Protect the Software (PS), Produce Well-Secured Software (PW), and Respond to Vulnerabilities (RV). Examples: define security roles, protect build pipelines, perform threat modeling and code review, and operate vulnerability disclosure/response. Use SSDF as a shared vocabulary with vendors and leadership. Map existing tools (SAST, SBOM, signing) into these categories in interviews."
+    },
+    {
+      "id": 63,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "Contrast SAST, DAST, SCA, and secrets scanning—when does each help?",
+      "answer": "SAST analyzes source/bytecode for coding flaws early; DAST probes running apps for runtime issues; SCA finds known vulnerable dependencies; secrets scanning detects leaked credentials in repos/images. Each has false positives/negatives—combine them with secure design and tests. Prioritize findings by exploitability and asset criticality. Do not equate “scanner clean” with secure."
+    },
+    {
+      "id": 64,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "What is an SBOM, and how does it support vulnerability response?",
+      "answer": "A Software Bill of Materials lists components and dependencies in a machine-readable format (e.g., SPDX, CycloneDX). When a critical CVE drops, SBOMs help you find affected apps quickly. Pair SBOMs with continuous SCA, update policies, and proven rebuild pipelines. SBOMs alone do not fix vulns—they enable inventory and triage. NIST and CISA emphasize SBOMs within broader C-SCRM."
+    },
+    {
+      "id": 65,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "How do you protect the CI/CD pipeline as part of the supply chain?",
+      "answer": "Treat CI/CD as production: harden runners, use least-privilege tokens, require signed commits/reviews for protected branches, pin actions/plugins by hash, isolate secrets, and prevent untrusted PRs from accessing production credentials. Sign artifacts and verify signatures before deploy. Log pipeline activity to a SIEM. A compromised build can ship malware faster than a compromised laptop."
+    },
+    {
+      "id": 66,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "What is dependency pinning/lockfiles, and why do they matter for security?",
+      "answer": "Lockfiles pin exact versions (and often hashes) so builds are reproducible and sudden malicious version bumps are harder to sneak in unnoticed. Combine with private proxies, integrity verification, and controlled upgrades via PRs with SCA diffs. Floating “latest” tags in production images are risky. Review transitive dependency changes, not only direct ones."
+    },
+    {
+      "id": 67,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "How should teams handle third-party and open-source risk beyond “just update”?",
+      "answer": "Assess maintainership, release cadence, known vulns, license obligations, and whether a package’s privilege justifies its risk. Prefer well-maintained libraries over obscure ones for crypto/auth. Isolate high-risk parsers in sandboxes; remove unused dependencies. Have an emergency process for replacing a compromised package. Vendor risk reviews matter for SaaS that processes your data."
+    },
+    {
+      "id": 68,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "What does CISA Secure by Design expect of software manufacturers?",
+      "answer": "CISA urges executives to own customer security outcomes: memory-safe languages where practical, secure defaults, free MFA/logging/SSO capabilities, vulnerability disclosure programs, and elimination of known bad practices. Publish progress and reduce the burden on customers to harden products. For engineers, that means baking controls into the product roadmap, not shipping insecure defaults with a hardening guide as the only fix."
+    },
+    {
+      "id": 69,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "Where do code review and pair design fit relative to automated scanners?",
+      "answer": "Human review catches business-logic flaws, AuthZ mistakes, and insecure designs that scanners miss. Checklists aligned to ASVS/OWASP help reviewers stay consistent. Automation scales for known patterns and dependency CVEs; humans handle context. Require review on sensitive paths (auth, payments, crypto, IAM policies). Do not let “bot approved” replace thoughtful AuthZ review."
+    },
+    {
+      "id": 70,
+      "section": "Secure SDLC & Supply Chain",
+      "question": "How do you prioritize remediation when scanners report hundreds of findings?",
+      "answer": "Triage by internet exposure, asset criticality, exploitability (known exploits/EPSS), privilege of the vulnerable component, and compensating controls. Fix reachable critical AuthN/AuthZ and RCE-class issues first; accept risk formally for low-impact noise. Track mean time to remediate SLAs by severity. Continuous reduction beats one-time zero-finding theater that rebounds next sprint."
+    },
+    {
+      "id": 71,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "What security events should an application always log?",
+      "answer": "Log authentication successes/failures, password/MFA changes, authorization failures on sensitive actions, admin operations, token revocation, and high-risk business events (fund transfers, permission grants). Include timestamp, subject, action, object, outcome, and correlation/request IDs—without secrets or full card/password data. OWASP A09 stresses logging and alerting, not just storage. Structured logs (JSON) aid SIEM parsing."
+    },
+    {
+      "id": 72,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "What must you never put in logs, and how do you prevent accidental leakage?",
+      "answer": "Never log passwords, session tokens, API keys, raw card data, or full government IDs. Redact or tokenize PII per policy; avoid logging entire request bodies by default. Use centralized logging libraries with scrubbing filters. Remember logs are often widely readable—treat them as sensitive stores with retention limits. Test that error handlers do not dump stack traces with secrets to clients."
+    },
+    {
+      "id": 73,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "How does NIST SP 800-92 frame log management for organizations?",
+      "answer": "NIST SP 800-92 covers generating, transmitting, storing, analyzing, and disposing of security logs with integrity and appropriate retention. Emphasize reliable collection, time sync, protection against tampering, and actionable analysis—not infinite cheap storage alone. App engineers contribute by emitting useful, consistent events and supporting correlation IDs. Align retention with legal and investigative needs."
+    },
+    {
+      "id": 74,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "What makes an alert actionable versus noisy?",
+      "answer": "Actionable alerts have clear severity, context (who/what/where), suggested next steps, and low false-positive rates. Noise trains teams to ignore pages—tune thresholds, suppress known benign patterns, and enrich with asset criticality. Prefer detections tied to ATT&CK-like behaviors and your threat model (credential stuffing spikes, AuthZ failure bursts, privilege changes). Measure precision and response time."
+    },
+    {
+      "id": 75,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "Outline the basic incident response phases an engineer should know.",
+      "answer": "Common phases: prepare (playbooks, contacts, access); detect & analyze; contain; eradicate; recover; and post-incident lessons learned. Engineers help by preserving logs, rotating secrets, patching the root cause, and validating clean deploys. Know how to revoke sessions/tokens quickly. Tabletop exercises beat first-time improvisation during a breach."
+    },
+    {
+      "id": 76,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "What is the engineer’s role during a suspected account takeover?",
+      "answer": "Force logout/revoke sessions and refresh tokens, require step-up AuthN, review recent security events, and preserve evidence before wiping. Check for persistence (new OAuth grants, SSH keys, inbox rules, access keys). Communicate via out-of-band channels if email might be compromised. After containment, harden the specific gap (MFA bypass, reset flaw) and scan for similar accounts."
+    },
+    {
+      "id": 77,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "How do correlation IDs and distributed tracing help security investigations?",
+      "answer": "Correlation IDs tie a user action across API gateway, services, and jobs so you can reconstruct timelines during incidents. Tracing shows which dependency failed or which path an attacker hit. Propagate IDs in logs carefully without putting them in unauthenticated third-party analytics if they contain sensitive context. Consistent IDs dramatically cut mean time to understand."
+    },
+    {
+      "id": 78,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "What runtime detections complement secure coding (WAF, RASP, cloud detections)?",
+      "answer": "WAFs filter common web exploits at the edge; RASP instruments apps for runtime attack signals; cloud providers detect anomalous IAM/API usage and malware on hosts. These are compensating controls—valuable, not replacements for AuthZ and patching. Tune to reduce false positives and feed SIEM/SOAR. Ensure app logs still capture business-logic abuse WAFs cannot see."
+    },
+    {
+      "id": 79,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "How should vulnerability disclosure and CVE response work for product teams?",
+      "answer": "Publish a security.txt / vulnerability reporting channel; triage reports respectfully; fix and credit researchers; assign CVEs when appropriate. For incoming dependency CVEs, use SBOM inventory, assess reachability, patch or mitigate, and communicate to customers if they must act. CISA Secure by Design expects timely remediation and transparency. Avoid hostile legal responses that chill reporting."
+    },
+    {
+      "id": 80,
+      "section": "Detection, Logging & Incident Response Basics",
+      "question": "What metrics show an AppSec detection/IR program is improving?",
+      "answer": "Useful metrics: time to detect (MTTD), time to contain/recover, percent of critical vulns fixed within SLA, coverage of auth/admin logging, false-positive rate of alerts, and exercise completion. Track repeat incident root causes to drive design fixes. Vanity metrics (raw alert counts) mislead. Tie metrics to risk reduction for crown-jewel apps."
+    }
+  ]
+}

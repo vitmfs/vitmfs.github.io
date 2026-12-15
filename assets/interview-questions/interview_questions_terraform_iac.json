@@ -1,0 +1,486 @@
+{
+  "topic": "Terraform & IaC",
+  "source": "interview_questions_terraform_iac_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "IaC Fundamentals",
+      "question": "What is Infrastructure as Code (IaC), and why do teams adopt it?",
+      "answer": "Infrastructure as Code means defining compute, networking, storage, and related services in versioned, reviewable configuration rather than clicking in consoles or running one-off scripts. Teams adopt it for repeatability, auditability, faster recovery, and consistent environments across stages. Changes go through the same review and automation path as application code, which reduces snowflake drift and tribal knowledge."
+    },
+    {
+      "id": 2,
+      "section": "IaC Fundamentals",
+      "question": "How does Terraform describe itself as an IaC tool?",
+      "answer": "HashiCorp Terraform lets you define cloud and on-prem resources in human-readable configuration files that you can version, reuse, and share, then manage them with a consistent lifecycle workflow. It can manage low-level resources (compute, storage, networking) and higher-level ones (DNS, SaaS features) through provider plugins that call remote APIs. The core workflow is write configuration, plan the diff against state, and apply approved changes."
+    },
+    {
+      "id": 3,
+      "section": "IaC Fundamentals",
+      "question": "Contrast declarative vs imperative approaches to provisioning.",
+      "answer": "Declarative IaC (Terraform’s model) describes the desired end state; the tool computes create/update/destroy actions and dependency order. Imperative approaches (ad-hoc scripts, many procedural runbooks) list step-by-step commands and leave the operator responsible for idempotency and ordering. Declarative configs are usually easier to review and converge repeatedly; imperative steps can still complement IaC for one-off migrations or bootstrapping."
+    },
+    {
+      "id": 4,
+      "section": "IaC Fundamentals",
+      "question": "What does Terraform’s immutable infrastructure mindset mean in practice?",
+      "answer": "Rather than endlessly mutating long-lived snowflake servers, many changes replace resources (or rebuild from images/templates) so new instances match declared config. Terraform still supports in-place updates when providers allow them, and replace (destroy then create) when APIs cannot update an attribute. Interview answers should mention fewer configuration drift surprises and clearer roll-forward/rollback via versioned configs and plans."
+    },
+    {
+      "id": 5,
+      "section": "IaC Fundamentals",
+      "question": "How does IaC improve collaboration compared with manual cloud consoles?",
+      "answer": "Configs live in VCS with pull requests, blame history, and CI checks, so changes are visible and reversible. Shared modules and registries standardize patterns instead of each engineer inventing console clicks. Remote state and run history (especially with HCP Terraform) give a single operational source of truth rather than personal console sessions."
+    },
+    {
+      "id": 6,
+      "section": "IaC Fundamentals",
+      "question": "Where do Ansible, CloudFormation, Pulumi, and Terraform typically fit relative to each other?",
+      "answer": "Terraform is a multi-cloud declarative provisioner driven by providers and state. CloudFormation is AWS-native declarative IaC tightly integrated with AWS services. Ansible is often used for configuration management and orchestration (push/agentless) and can also provision. Pulumi expresses IaC in general-purpose languages while still targeting cloud APIs. Many shops combine Terraform for cloud resources with Ansible or images for OS/app configuration."
+    },
+    {
+      "id": 7,
+      "section": "IaC Fundamentals",
+      "question": "What problems does poor IaC create that interviews often probe?",
+      "answer": "Giant root modules, secrets in state or Git, missing locking, environment snowflakes via copy-paste, and applying from laptops without review all recreate the pain IaC was meant to solve. Drift from out-of-band console changes breaks the “config is truth” assumption. Strong answers mention module boundaries, remote backends with lock, policy checks, and pipeline-gated applies."
+    },
+    {
+      "id": 8,
+      "section": "IaC Fundamentals",
+      "question": "Explain idempotency in the context of Terraform apply.",
+      "answer": "An idempotent apply means re-running against unchanged configuration and matching infrastructure should produce no further changes (or an empty plan). Terraform achieves this by comparing configuration to state (refreshed from the real APIs) and only proposing necessary actions. True idempotency still depends on providers, eventual consistency, and avoiding non-deterministic values unless carefully managed."
+    },
+    {
+      "id": 9,
+      "section": "IaC Fundamentals",
+      "question": "What is a resource graph, and why does Terraform build one?",
+      "answer": "Terraform builds a dependency graph of resources, data sources, and modules so it can create, update, and destroy objects in a safe order and parallelize independent work. Implicit dependencies come from attribute references; explicit ones use depends_on when references are insufficient. Understanding the graph explains plan ordering, replace cascades, and why targeting subsets is risky."
+    },
+    {
+      "id": 10,
+      "section": "IaC Fundamentals",
+      "question": "Why treat infrastructure changes like application releases?",
+      "answer": "Infrastructure mistakes can outage production as badly as bad deploys. Versioned config, code review, automated plan on PR, staged promotion, and rollback strategies (prior config/state, blue-green networking, feature flags) mirror CD discipline. Interviewers look for change management: small batches, observable applies, and clear ownership of state."
+    },
+    {
+      "id": 11,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "What is a Terraform provider?",
+      "answer": "A provider is a plugin that teaches Terraform how to talk to a remote API—AWS, Azure, GCP, Kubernetes, GitHub, and thousands more on the Registry. Providers ship separately from Terraform core with their own versioning. Configurations declare requirements so terraform init can install the right plugins before plan/apply."
+    },
+    {
+      "id": 12,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "How do you declare and configure providers correctly?",
+      "answer": "Declare source and version constraints in terraform.required_providers inside the terraform block, then configure credentials/region in root-module provider blocks. Prefer environment variables or conventional credential files over hardcoding secrets in provider blocks. Child modules should generally inherit provider configs from the root rather than defining their own provider blocks."
+    },
+    {
+      "id": 13,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "What is the difference between a resource and a data source?",
+      "answer": "A managed resource (resource block) creates and manages a remote object whose lifecycle Terraform tracks in state. A data source (data block) reads existing information from a provider without owning the object’s full lifecycle—useful for AMIs, VPCs created elsewhere, or account metadata. Data sources still participate in the graph and can refresh on plan."
+    },
+    {
+      "id": 14,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "Why does Terraform need state?",
+      "answer": "State maps configuration addresses to real remote object identities, stores metadata, and improves planning performance for large infrastructures. Without state, Terraform could not reliably know which API object corresponds to which resource instance when updating or destroying. Official docs describe bindings between remote objects and resource instances as the primary purpose of state."
+    },
+    {
+      "id": 15,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "Where is state stored by default, and what is recommended for teams?",
+      "answer": "By default Terraform writes terraform.tfstate (and a .backup) locally. Local state limits collaboration and risks loss or secret exposure in VCS. HashiCorp recommends HCP Terraform or a remote backend with locking and access control for team use; never commit state to Git as a collaboration strategy."
+    },
+    {
+      "id": 16,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "What is .terraform.lock.hcl and should you commit it?",
+      "answer": "The dependency lock file records selected provider versions and package checksums so terraform init reproduces the same providers across machines and CI. Commit it to version control for reviewable, reproducible installs. It tracks providers today, not remote module versions—pin modules with exact version constraints when you need that stability."
+    },
+    {
+      "id": 17,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "Explain terraform init’s role in the workflow.",
+      "answer": "init prepares the working directory: installs providers, downloads modules, and configures the backend/cloud integration. You must re-run init after changing backends, provider requirements, or modules. It is safe and expected in CI before plan; it does not change infrastructure by itself."
+    },
+    {
+      "id": 18,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "What are provider aliases and when do you use them?",
+      "answer": "Aliases let you configure multiple instances of the same provider type (for example aws.us_east and aws.eu_west) in one root module. Pass alternate configurations into modules via the providers meta-argument; child modules declare configuration_aliases in required_providers when they expect non-default providers. Common for multi-region or multi-account setups."
+    },
+    {
+      "id": 19,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "How do count and for_each change resource addressing?",
+      "answer": "count creates N instances addressed with [index]; for_each creates instances keyed by map keys or set members, addressed with [\"key\"]. for_each is usually preferred when identities are stable strings (AZs, users) because removing a middle item does not reshuffle indexes. Both expand one resource block into multiple instances in state."
+    },
+    {
+      "id": 20,
+      "section": "Terraform Core Concepts (providers, resources, state)",
+      "question": "What is the Terraform Registry used for?",
+      "answer": "The public Registry hosts providers and reusable modules with versioning and documentation. terraform init resolves provider source addresses (like hashicorp/aws) and can download modules when module.source points at a registry address with a version constraint. Organizations also use private registries in HCP Terraform/Enterprise for internal modules and providers."
+    },
+    {
+      "id": 21,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "What is HCL in Terraform configurations?",
+      "answer": "HashiCorp Configuration Language (HCL) is the syntax of .tf files: blocks, arguments, and expressions that declare infrastructure. JSON-compatible .tf.json variants exist for generated configs. HCL is designed to be readable by humans and machines while supporting variables, functions, and for/dynamic expressions."
+    },
+    {
+      "id": 22,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "When should you use input variables vs hardcoding?",
+      "answer": "Use variable blocks for values that change between environments, callers of a module, or runs—instance sizes, names, CIDRs, feature toggles—so consumers customize behavior without editing module source. Keep truly fixed implementation details as locals or literals inside the module. Require descriptions and types; add validation blocks for allowed enums and formats."
+    },
+    {
+      "id": 23,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "How are root module variables assigned, and what is precedence?",
+      "answer": "Values can come from HCP Terraform variables, -var/-var-file, *.auto.tfvars, terraform.tfvars(.json), TF_VAR_ environment variables, and variable defaults. Higher-precedence sources override lower ones; CLI/HCP values sit at the top and defaults at the bottom. Prefer tfvars files for complex types to avoid shell escaping issues."
+    },
+    {
+      "id": 24,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "What are locals, and how do they differ from variables?",
+      "answer": "locals define named expressions for reuse and readability inside a module—computed names, merged tags, conditional flags. Unlike input variables, callers cannot set locals from outside; they are internal implementation. Use locals to DRY expressions while keeping the external interface (variables/outputs) small and stable."
+    },
+    {
+      "id": 25,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "What purposes do output values serve?",
+      "answer": "Outputs expose useful values after apply: child modules pass attributes up to parents via module.name.output; root outputs show in CLI/HCP UI; other configs can read root outputs through remote state; automation can scrape terraform output -json. Mark secrets with sensitive = true so CLI/UI redact them (they may still exist in state)."
+    },
+    {
+      "id": 26,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "Explain sensitive vs ephemeral for variables and outputs.",
+      "answer": "sensitive redacts values from normal CLI/UI display but still stores them in state and plan artifacts. ephemeral (Terraform 1.10+) omits values from state and plan files with tighter rules on where they may be referenced—ideal for short-lived tokens. Combining both hides display and avoids persistence when the value fits ephemeral constraints."
+    },
+    {
+      "id": 27,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "How do type constraints and validation improve module contracts?",
+      "answer": "type arguments (string, number, bool, list, map, object, set, tuples, any) catch wrong shapes early. validation blocks add custom condition expressions and error_message strings so invalid environments or CIDRs fail at plan time. Strong typing plus validation documents intent and reduces “apply-time surprises.”"
+    },
+    {
+      "id": 28,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "What are dynamic blocks, and when are they appropriate?",
+      "answer": "dynamic blocks generate nested blocks (for example ingress rules) from collections when the nested structure would otherwise be repetitive. Overuse harms readability; prefer them when the set is data-driven and unbounded. Interview tip: contrast with count/for_each on whole resources—dynamic is for repeating nested blocks inside one resource."
+    },
+    {
+      "id": 29,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "How do terraform.workspace and expressions commonly appear in naming?",
+      "answer": "terraform.workspace interpolates the current CLI workspace name into tags, names, or conditionals (smaller counts outside default). It is handy for light variations of one config, but HashiCorp cautions workspaces are not a substitute for proper environment separation with separate state and credentials. Prefer explicit variables for environment when boundaries matter."
+    },
+    {
+      "id": 30,
+      "section": "HCL, Variables, Locals & Outputs",
+      "question": "What file layout conventions do solid Terraform projects follow?",
+      "answer": "Root modules typically use *.tf files (often main, variables, outputs, providers/versions), optional terraform.tfvars (often gitignored if secrets), and README. Child modules live under modules/ or external registries with their own variables/outputs. Keep backend/cloud config in the root; avoid provider blocks in published child modules."
+    },
+    {
+      "id": 31,
+      "section": "Modules & Composition",
+      "question": "What is a Terraform module?",
+      "answer": "A module is a collection of resources Terraform manages together as a reusable unit. Every configuration has a root module (the working directory’s .tf files). Child modules are called with module blocks; they may nest further. Modules standardize how teams provision repeated patterns like VPCs or app stacks."
+    },
+    {
+      "id": 32,
+      "section": "Modules & Composition",
+      "question": "What does a module block require, and what else is common?",
+      "answer": "source is required (local path, registry, or VCS). version is used for registry modules to pin compatible releases. Optional meta-arguments include count, for_each, providers, and depends_on. Module-specific input variables are set as arguments inside the block; outputs are read as module.label.name."
+    },
+    {
+      "id": 33,
+      "section": "Modules & Composition",
+      "question": "How should you version and distribute shared modules?",
+      "answer": "Publish to the public Registry or a private HCP/Enterprise registry with semantic versions and a version argument at the call site. Pin versions in consumers so upgrades are intentional. Document inputs/outputs, include examples, and treat breaking changes like any shared library. Avoid mutable “latest” for production roots."
+    },
+    {
+      "id": 34,
+      "section": "Modules & Composition",
+      "question": "What makes a good module boundary?",
+      "answer": "Group resources that share a lifecycle and ownership—e.g., a network module or a stateful data store—not an entire company platform in one mega-module. Expose a small, typed input surface and stable outputs; hide incidental resources inside. Prefer composition of small modules over deep inheritance-like nesting that is hard to reason about."
+    },
+    {
+      "id": 35,
+      "section": "Modules & Composition",
+      "question": "How do providers work with child modules?",
+      "answer": "Provider configurations are defined in the root and passed down; child modules declare required_providers (source/version) but should rarely contain provider blocks. Use the providers argument in the module call to pass aliases. configuration_aliases in the child’s required_providers documents expected non-default provider configs."
+    },
+    {
+      "id": 36,
+      "section": "Modules & Composition",
+      "question": "When do you use module count/for_each?",
+      "answer": "To instantiate the same child module multiple times—per environment shard, per team, per region—similar to resources. for_each with map keys usually yields stabler addresses than count indexes. Be careful: changing keys/indexes rewrites instance addresses and can force destroy/recreate of everything inside the module."
+    },
+    {
+      "id": 37,
+      "section": "Modules & Composition",
+      "question": "How do you share data between separately applied root modules?",
+      "answer": "Common patterns: terraform_remote_state data source reading another root’s outputs; explicit published data (SSM parameters, cloud resource tags) read via data sources; or HCP Terraform workspace outputs. Prefer clear contracts and least-privilege state access—remote state can expose sensitive outputs to readers."
+    },
+    {
+      "id": 38,
+      "section": "Modules & Composition",
+      "question": "What is the difference between local path modules and registry modules?",
+      "answer": "Local source = \"./modules/vpc\" is great for tight coupling inside one repo and fast iteration. Registry/VCS sources enable versioned reuse across many roots and teams. Local modules do not use the version argument; remote ones should pin versions for reproducibility."
+    },
+    {
+      "id": 39,
+      "section": "Modules & Composition",
+      "question": "How do moved blocks help module refactoring?",
+      "answer": "moved blocks tell Terraform that a resource or module address was renamed/relocated without destroying and recreating the real object. They update state bindings during plan/apply so refactors stay safe. Prefer moved (and import blocks where appropriate) over manual state mv for reviewable, code-defined migrations."
+    },
+    {
+      "id": 40,
+      "section": "Modules & Composition",
+      "question": "What anti-patterns appear in module design interviews?",
+      "answer": "God modules that take dozens of loosely related variables, hardcoding account IDs inside “reusable” modules, embedding provider credentials, and leaking every resource attribute as an output. Also: wrapping a single resource with no added value. Favor thin wrappers only when they encode real standards (tags, naming, policy)."
+    },
+    {
+      "id": 41,
+      "section": "State Management & Backends",
+      "question": "What does a backend configure?",
+      "answer": "The backend defines where Terraform stores state and how operations run for that working directory. Default is the local backend (state on disk). Remote backends (S3, GCS, AzureRM, HTTP, etc.) and HCP Terraform/cloud block enable shared state, often with locking. A configuration may have only one backend block, and it cannot reference variables or locals."
+    },
+    {
+      "id": 42,
+      "section": "State Management & Backends",
+      "question": "Why is state locking important?",
+      "answer": "Locking prevents two applies from corrupting state by serializing writes to the same state. Many remote backends support locks; disabling locks (-lock=false) is dangerous for shared workspaces. If a lock is stuck after a crash, teams use backend-specific recovery carefully after confirming no run is active."
+    },
+    {
+      "id": 43,
+      "section": "State Management & Backends",
+      "question": "How do you migrate state between backends?",
+      "answer": "Change the backend/cloud configuration and run terraform init; Terraform detects the change and can migrate existing state to the new location. Back up state manually first. Answer “no” to migrate only when intentionally reconfiguring without copying. Removing the backend block and re-init migrates back toward local."
+    },
+    {
+      "id": 44,
+      "section": "State Management & Backends",
+      "question": "What is partial backend configuration?",
+      "answer": "You can omit sensitive or environment-specific backend arguments and supply them at init via -backend-config files, key=value flags, or prompts. An empty backend \"s3\" {} (with type set) is enough for partial config. Merged settings are written under .terraform/—do not commit that directory; prefer env vars for credentials."
+    },
+    {
+      "id": 45,
+      "section": "State Management & Backends",
+      "question": "Why must state be treated as sensitive?",
+      "answer": "State snapshots can contain resource attributes including passwords, private keys, and connection strings. Official guidance: store remotely with encryption and IAM, restrict who can read state, use TLS, and never put state in public VCS. sensitive flags do not remove values from state—ephemeral/write-only patterns help when supported."
+    },
+    {
+      "id": 46,
+      "section": "State Management & Backends",
+      "question": "What CLI commands inspect or modify state safely?",
+      "answer": "Prefer terraform state list, show, mv, rm, and pull/push (advanced) over hand-editing JSON. terraform import / import blocks bind existing objects; state rm forgets bindings without destroying (you must handle the real object). Always backup and prefer code-driven moved/import blocks when possible."
+    },
+    {
+      "id": 47,
+      "section": "State Management & Backends",
+      "question": "How does refresh relate to state?",
+      "answer": "Before planning, Terraform refreshes state from remote APIs so decisions reflect reality. -refresh=false speeds plans but can miss drift. refresh-only planning mode updates state and root outputs to match remote objects without changing infrastructure—useful after incident console fixes."
+    },
+    {
+      "id": 48,
+      "section": "State Management & Backends",
+      "question": "Compare local state vs S3/GCS-style backends vs HCP Terraform.",
+      "answer": "Local is fine for solo experiments. Object-store backends share state with locking (e.g., DynamoDB for S3 historically; check current backend docs) and encryption options. HCP Terraform stores state per workspace, encrypts at rest, runs remotely, and adds RBAC, run history, and policy—often preferred for org-scale collaboration."
+    },
+    {
+      "id": 49,
+      "section": "State Management & Backends",
+      "question": "Can you use both a cloud block and a backend block?",
+      "answer": "No—when connecting to HCP Terraform/Enterprise with a cloud block, do not also configure a backend block; those products manage state in workspaces. If a backend is present with remote execution, remote systems may override it. Pick one integration model per root module."
+    },
+    {
+      "id": 50,
+      "section": "State Management & Backends",
+      "question": "What goes wrong if state is lost?",
+      "answer": "Terraform loses the mapping to real objects and may try to create duplicates or be unable to destroy cleanly. Recovery involves restoring backups, importing existing resources, or carefully adopting objects into new state. This is why remote durable backends, versioning (S3 versioning, etc.), and access controls are production requirements."
+    },
+    {
+      "id": 51,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "What are Terraform CLI workspaces?",
+      "answer": "CLI workspaces let some backends hold multiple named state instances for one configuration, starting from a single default workspace. terraform workspace new/select switches which state is active. They share the same backend config and credentials model—HashiCorp notes they are not ideal when environments need separate credentials or strong isolation."
+    },
+    {
+      "id": 52,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "How do HCP Terraform workspaces differ from CLI workspaces?",
+      "answer": "HCP workspaces are first-class units of configuration, variables, state, runs, and permissions in an organization. They typically map to one root module deployment (e.g., app-prod). CLI workspaces are a backend feature for multiple states in one working directory. Migrating multi-CLI-workspace setups to HCP needs an explicit strategy—do not assume 1:1 naming alone is enough."
+    },
+    {
+      "id": 53,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "How should you model dev/stage/prod environments?",
+      "answer": "Preferred patterns: separate root modules or directories with separate state backends/workspaces and distinct credentials; promote the same module versions with different tfvars. Avoid one state file for all environments. Use CI to plan on PR and apply on merge to protected environment branches or HCP run triggers."
+    },
+    {
+      "id": 54,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "What collaboration features does HCP Terraform add?",
+      "answer": "Remote runs on disposable workers, shared encrypted state, VCS-driven plans, team RBAC on workspaces, variable sets, private module/provider registry, policy as code (Sentinel/OPA integrations depending on product tier), and run history with logs. This standardizes “who applied what” beyond shared S3 state alone."
+    },
+    {
+      "id": 55,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "How do teams review Terraform changes before apply?",
+      "answer": "Generate speculative plans on pull requests (CI or VCS workflows in HCP), require human approval for applies to production, and keep plans saved (-out) for automation so apply executes the reviewed plan. Re-check the final non-speculative plan because the world may have changed since an earlier PR plan."
+    },
+    {
+      "id": 56,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "What is a good Git branching strategy for Terraform roots?",
+      "answer": "Keep infrastructure code in Git with PR review; use short-lived branches. Many teams use trunk-based flow with environment promotion via separate workspaces/roots rather than long-lived env branches that diverge. Protect main, require green plan checks, and forbid direct applies from unreviewed local changes in production paths."
+    },
+    {
+      "id": 57,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "How do variable sets and workspace variables help multi-env setups?",
+      "answer": "HCP Terraform can store per-workspace variables and reusable variable sets applied across many workspaces, with permissions controlling who can view/edit sensitive values. That centralizes region, tier flags, and credentials injection without committing secrets to tfvars in Git."
+    },
+    {
+      "id": 58,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "When is terraform.workspace a poor substitute for separate environments?",
+      "answer": "When prod needs different IAM roles, stronger blast-radius isolation, or independent apply permissions—CLI workspaces share backend configuration and are easy to mis-apply. HashiCorp documents that workspaces are not for system decomposition requiring separate credentials. Use separate states and auth boundaries instead."
+    },
+    {
+      "id": 59,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "How should multiple engineers avoid stepping on each other?",
+      "answer": "Use remote state locking, small module-scoped roots, CODEOWNERS for critical paths, and serialized applies to production workspaces. Communicate in run comments/PR threads. Split blast radius so a networking change is not blocked behind an unrelated app stack in the same giant state."
+    },
+    {
+      "id": 60,
+      "section": "Workspaces, Environments & Collaboration",
+      "question": "What operational handoff exists between app CD and Terraform?",
+      "answer": "Terraform often owns cloud foundation and supporting services; app pipelines deploy artifacts onto that platform (K8s, ASGs, Functions). Contracts are outputs (cluster endpoints, bucket names, roles) consumed by CD. Avoid having both systems fight over the same resource; pick one owner per object."
+    },
+    {
+      "id": 61,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "What does terraform plan do?",
+      "answer": "Plan refreshes prior state against remote objects (unless disabled), compares configuration to state, and proposes create/update/replace/destroy actions—without applying them. Saving with -out produces an applyable plan file for automation; without -out you get a speculative plan for review only."
+    },
+    {
+      "id": 62,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "How do you read plan action symbols?",
+      "answer": "+ means create, - destroy, ~ in-place update, and -/+ replace (destroy then create). The summary line counts adds, changes, and destroys. Interviewers expect you to call out forced replacement causes (e.g., immutable AMI changes) and review replace carefully for stateful resources."
+    },
+    {
+      "id": 63,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "How does terraform apply relate to plan?",
+      "answer": "Interactive apply creates a new plan and prompts for approval by default. In automation, apply a previously saved plan file so the executed changes match what was reviewed. apply also supports planning modes like -destroy and -refresh-only. Always confirm the final plan in busy environments."
+    },
+    {
+      "id": 64,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "What is drift, and how do you detect it?",
+      "answer": "Drift is divergence between real infrastructure and what Terraform’s configuration/state expect—often from console changes or other tools. Normal plans surface drift as unexpected updates; refresh-only reconciles state. HCP Terraform health assessments can run drift detection and continuous validation on a schedule."
+    },
+    {
+      "id": 65,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "Explain create_before_destroy, prevent_destroy, and ignore_changes.",
+      "answer": "create_before_destroy builds replacements before destroying old objects (zero-downtime patterns, with naming constraints). prevent_destroy errors on plans that would destroy that object while the resource remains in config—not a substitute for removing config carefully. ignore_changes skips updates to listed attributes so external systems can manage them after create."
+    },
+    {
+      "id": 66,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "What is replace_triggered_by used for?",
+      "answer": "It forces replacement of a resource when referenced resources/attributes change, even if the resource’s own arguments did not. Useful when a dependent object must be recreated to pick up new sidecars or AMI rotations expressed elsewhere. Only managed resource addresses are allowed in the list."
+    },
+    {
+      "id": 67,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "When is -target appropriate?",
+      "answer": "Only for exceptional recovery—fixing a broken subset or working around limitations—not routine deploys. Targeting can leave undetected drift elsewhere and confuse the true desired state. Prefer splitting large configurations into separately applied roots instead of habitual targeting."
+    },
+    {
+      "id": 68,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "What are preconditions and postconditions?",
+      "answer": "lifecycle precondition checks run before a resource is created/updated; postconditions run after, gating dependents if they fail. They encode assumptions (AMI architecture, encrypted volumes, DNS present) with clear error_message strings. Failed checks appear in plan/apply diagnostics and improve self-documenting modules."
+    },
+    {
+      "id": 69,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "How do destroy and graceful teardown work?",
+      "answer": "terraform destroy (or apply -destroy) plans removal of all managed objects in the state. Dependencies reverse so dependents go first. prevent_destroy and retention rules can block teardown; for temporary environments, omitting prevent_destroy and using short-lived workspaces is common. Always review the destroy plan."
+    },
+    {
+      "id": 70,
+      "section": "Plan, Apply, Drift & Lifecycle",
+      "question": "What is the difference between update in-place and replace?",
+      "answer": "In-place updates call provider update APIs without changing the object identity. Replace destroys and creates a new object when an attribute is ForceNew or otherwise immutable—causing downtime unless create_before_destroy and dual-running are feasible. Plans annotate # forces replacement on the offending attribute."
+    },
+    {
+      "id": 71,
+      "section": "Security, Testing & Production Practices",
+      "question": "What security risks are unique to Terraform state and plans?",
+      "answer": "State and saved plan files can contain secrets in cleartext attributes; plan files also embed backend configuration. Protect them with remote encryption, tight IAM, no public Git, and careful artifact retention in CI. Prefer ephemeral variables, write-only arguments, and external secret managers over long-lived secrets in tfvars committed to repos."
+    },
+    {
+      "id": 72,
+      "section": "Security, Testing & Production Practices",
+      "question": "How should credentials be supplied to providers and backends?",
+      "answer": "Use environment variables, instance/workload identity, OIDC federation from CI to cloud roles, or dynamic secrets—not hardcoded access keys in .tf files. Backend credentials likewise should come from env/credential chains; docs warn -backend-config secrets land in .terraform and plan files in plain text."
+    },
+    {
+      "id": 73,
+      "section": "Security, Testing & Production Practices",
+      "question": "What is terraform test, and when was it introduced?",
+      "answer": "Native testing (Terraform 1.6+) uses .tftest.hcl/.tftest.json files with run blocks that plan or apply short-lived configurations and assert conditions. Default apply-style runs are integration tests against real APIs; command = plan approximates unit tests; mocking arrived in 1.7 for deeper unit tests without cloud objects."
+    },
+    {
+      "id": 74,
+      "section": "Security, Testing & Production Practices",
+      "question": "How do policy as code and CI checks complement Terraform?",
+      "answer": "OPA/Sentinel/Checkov/tfsec-style tools fail PRs on public SG rules, unencrypted disks, or forbidden instance types before apply. HCP Terraform can enforce policies on runs. Pair static checks with plan review—policy catches classes of errors; humans catch intent mismatches."
+    },
+    {
+      "id": 75,
+      "section": "Security, Testing & Production Practices",
+      "question": "What production practices harden Terraform delivery pipelines?",
+      "answer": "Plan on every PR, apply only from trusted CI/HCP with least-privilege roles, require approvals for prod, pin provider/module versions via lockfile, scan for secrets, upload plans as restricted artifacts, and tag resources with ownership. Separate plan and apply roles if your cloud supports it."
+    },
+    {
+      "id": 76,
+      "section": "Security, Testing & Production Practices",
+      "question": "How do you manage secrets for databases created by Terraform?",
+      "answer": "Generate or fetch passwords via ephemeral resources / write-only arguments when providers support them, store durable secrets in a vault/Secrets Manager resource, and mark outputs sensitive. Avoid echoing secrets in CI logs (terraform output -json can reveal sensitive values). Rotate with versioned write-only patterns where available."
+    },
+    {
+      "id": 77,
+      "section": "Security, Testing & Production Practices",
+      "question": "What testing strategy would you describe in an interview?",
+      "answer": "Layer: terraform fmt/validate and tflint locally; static security scans; terraform test for module contracts; plan against disposable accounts for integration; optional terratest or cloud-native tests for end-to-end. Keep test fixtures short-lived and auto-destroyed. Assert on outputs and expected plan behaviors, including expect_failures for validation blocks."
+    },
+    {
+      "id": 78,
+      "section": "Security, Testing & Production Practices",
+      "question": "How do you handle blast radius and blast containment?",
+      "answer": "Split states by domain and environment, limit who can apply prod, use prevent_destroy sparingly on irreplaceable data stores, and prefer blue/green or create_before_destroy for critical endpoints. Canary through non-prod workspaces first. Monitor cloud activity alongside Terraform run logs after applies."
+    },
+    {
+      "id": 79,
+      "section": "Security, Testing & Production Practices",
+      "question": "What does “pin and upgrade deliberately” mean for providers?",
+      "answer": "required_providers constraints plus committed .terraform.lock.hcl keep CI reproducible. Upgrade with terraform init -upgrade on a branch, review lockfile and plans, run tests, then merge. Surprise provider upgrades mid-incident are a common outage story—treat upgrades as planned work."
+    },
+    {
+      "id": 80,
+      "section": "Security, Testing & Production Practices",
+      "question": "Which operational metrics and audits matter for Terraform at scale?",
+      "answer": "Track apply success rate, plan-to-apply lag, time-to-remediate drift, policy failure rates, and who approved production runs. Audit state reads/writes and CI role usage. Healthy platforms make the paved road (remote runs, modules, policies) easier than risky local applies."
+    }
+  ]
+}

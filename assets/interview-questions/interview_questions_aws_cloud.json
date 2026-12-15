@@ -1,0 +1,486 @@
+{
+  "topic": "AWS Cloud",
+  "source": "interview_questions_aws_cloud_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "What is cloud computing on AWS at interview depth, and which delivery models should you distinguish?",
+      "answer": "AWS provides on-demand access to compute, storage, networking, and managed services over the internet with pay-as-you-go pricing and elastic capacity. Distinguish IaaS (you manage OS and apps on EC2), PaaS-like managed platforms (RDS, Elastic Beanstalk), and SaaS/consumed APIs (S3, DynamoDB, Lambda as serverless). Regions and Availability Zones give geographic placement and fault isolation. Interviewers want elasticity, shared responsibility, and that “cloud” is not one product but a portfolio of services."
+    },
+    {
+      "id": 2,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "Explain the AWS Shared Responsibility Model: security of the cloud vs. security in the cloud.",
+      "answer": "AWS is responsible for security of the cloud—physical facilities, hardware, networking, and the hypervisor/host layers it operates. Customers are responsible for security in the cloud—guest OS patching (on EC2), network ACLs and security groups, identity and access, application code, and data classification/encryption choices. The exact split shifts by service: more customer OS work on EC2, far less on Lambda or S3. Always map controls to the service you choose before claiming compliance."
+    },
+    {
+      "id": 3,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "How do Regions, Availability Zones (AZs), and Local Zones differ, and why place workloads carefully?",
+      "answer": "A Region is a geographic area with multiple isolated Availability Zones connected by low-latency links. An AZ is one or more discrete data centers engineered for independent failure domains. Local Zones extend select services closer to users for latency-sensitive apps. Place Multi-AZ for HA within a Region; use multi-Region only when you need disaster recovery or data residency. Latency, sovereignty, and service availability all vary by Region."
+    },
+    {
+      "id": 4,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "What is an AWS account root user, and why should it not be used for daily operations?",
+      "answer": "The root user is the account owner identity created with the account and has unrestricted access to all resources and billing. AWS strongly recommends locking it with MFA, using it only for rare account-level tasks, and doing daily work via IAM users or preferably IAM Identity Center / roles. Compromising root is a full account takeover. Prefer break-glass procedures and least-privilege roles instead."
+    },
+    {
+      "id": 5,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "Contrast CapEx vs. OpEx and explain how AWS pricing models (On-Demand, Reserved/Savings Plans, Spot) change cost tradeoffs.",
+      "answer": "Traditional CapEx buys hardware upfront; cloud OpEx bills for usage. On-Demand has no commitment and highest flexibility; Savings Plans and Reserved Instances discount steady-state compute for 1–3 year commitments; Spot uses spare capacity at deep discounts but can be interrupted. Right-sizing, shutting idle resources, and matching purchase model to workload volatility are core FinOps skills. Interviewers expect you to pick Spot for fault-tolerant batch, not for single-node stateful databases."
+    },
+    {
+      "id": 6,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "What is the AWS Well-Architected Framework, and what are its six pillars?",
+      "answer": "Well-Architected is AWS’s set of best practices and review questions for cloud workloads. The six pillars are operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability. Reviews surface risks and improvement plans rather than a pass/fail score. Use the AWS Well-Architected Tool and pillar whitepapers when preparing architecture interviews."
+    },
+    {
+      "id": 7,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "Define high availability vs. disaster recovery on AWS. How do RTO and RPO guide design?",
+      "answer": "High availability keeps a workload serving within a Region despite AZ or component failure (Multi-AZ, load balancers, health checks). Disaster recovery addresses Region-scale or catastrophic loss with backups, pilot light, warm standby, or multi-Region active designs. RTO is how long recovery can take; RPO is how much data loss is acceptable. Design backups, replication, and failover drills to meet those numbers—not slogans."
+    },
+    {
+      "id": 8,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "What is Infrastructure as Code (IaC) on AWS, and when would you choose CloudFormation vs. the AWS CDK vs. Terraform?",
+      "answer": "IaC defines infrastructure in versioned templates or code so environments are repeatable and reviewable. CloudFormation is the native service with deep AWS resource coverage; the AWS CDK generates CloudFormation from TypeScript/Python/etc.; Terraform is multi-cloud with a large provider ecosystem. Prefer what your org can review, test, and roll back safely. Never hand-build production networks without an IaC source of truth."
+    },
+    {
+      "id": 9,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "Explain edge locations and Amazon CloudFront’s role relative to Regional origins.",
+      "answer": "Edge locations and regional edge caches sit closer to end users than your origin Region. CloudFront is a CDN that caches and terminates TLS at the edge, reducing latency and origin load for static and some dynamic content. Origins are typically S3, ALB, or custom HTTP endpoints. Pair CloudFront with Origin Access Control, WAF, and HTTPS policies for secure delivery."
+    },
+    {
+      "id": 10,
+      "section": "Cloud Fundamentals & Shared Responsibility",
+      "question": "What does “loose coupling” mean in AWS architectures, and which services enable it?",
+      "answer": "Loose coupling isolates failure and scaling so producers and consumers do not share fate or require synchronous chatty calls. SQS queues, SNS topics, EventBridge buses, and Step Functions workflows buffer and fan out work. Stateless compute behind load balancers and shared data stores (S3, DynamoDB) further decouple tiers. Coupled monoliths on a single EC2 instance fail interviews when the question is about scale and resilience."
+    },
+    {
+      "id": 11,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "What is Amazon EC2, and what do instance types, AMIs, and security groups provide?",
+      "answer": "EC2 provides resizable virtual servers (instances) in the cloud. Instance types define CPU, memory, network, and accelerator balance; AMIs package OS and software templates; security groups act as stateful virtual firewalls for instance traffic. You choose placement (subnet/AZ), storage (EBS/instance store), and purchase options. EC2 is IaaS: you patch the guest OS and apps under shared responsibility."
+    },
+    {
+      "id": 12,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "Compare On-Demand, Spot, Reserved Instances, and Savings Plans for EC2 cost control.",
+      "answer": "On-Demand is flexible with no commitment. Spot offers large discounts on spare capacity but can reclaim instances with short notice—use for batch, CI, and fault-tolerant fleets. Reserved Instances commit to a specific instance family/Region configuration; Savings Plans commit to hourly spend and apply more flexibly across usage. Combine Auto Scaling with mixed On-Demand/Spot for resilient cost savings."
+    },
+    {
+      "id": 13,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "What is AWS Lambda, and when is it a better fit than long-running EC2?",
+      "answer": "Lambda runs code in response to events without you managing servers; you pay for invocations and GB-seconds (and related features). It shines for APIs, stream processing, S3/SNS/EventBridge triggers, and bursty workloads with automatic scaling. Limits include max execution duration (commonly discussed as up to 15 minutes for standard functions), package size, and cold starts. Choose EC2/containers when you need long-lived processes, custom kernels, or sustained high utilization that is cheaper always-on."
+    },
+    {
+      "id": 14,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "Explain Lambda concurrency, reserved concurrency, and provisioned concurrency.",
+      "answer": "Account and function concurrency caps how many executions run in parallel; bursting scales up to those limits. Reserved concurrency guarantees a function’s slice and can also throttle it. Provisioned concurrency pre-initializes execution environments to reduce cold starts for latency-sensitive paths. Mis-set reserved concurrency can starve other functions in the account—treat it as capacity planning."
+    },
+    {
+      "id": 15,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "Contrast Amazon ECS on EC2 vs. AWS Fargate. When do you pick each?",
+      "answer": "ECS orchestrates containers: on EC2 you manage a cluster of instances (or capacity providers) and denser packing/control; on Fargate AWS runs the capacity and you pay per task vCPU/memory. Fargate reduces ops for most microservices; EC2 launch type helps GPU, special networking, or aggressive bin-packing cost control. Both use task definitions, services, and typically awsvpc networking on Fargate."
+    },
+    {
+      "id": 16,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "When would you choose Amazon EKS over ECS?",
+      "answer": "EKS runs Kubernetes control planes as a managed service and fits teams standardized on Kubernetes APIs, Helm, and multi-cloud portability. ECS is AWS-native with less control-plane complexity and deep ELB/IAM integration. Choose EKS when Kubernetes ecosystem and skills are requirements; choose ECS/Fargate when you want simpler AWS-centric containers. Both still need you to secure images, IAM, and network policies."
+    },
+    {
+      "id": 17,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "What is an Auto Scaling group, and how do scaling policies relate to ELB health checks?",
+      "answer": "An Auto Scaling group maintains desired EC2 capacity across AZs using launch templates. Policies scale on CloudWatch metrics (CPU, custom, ALB request count) or predictive/schedule-based rules. With ELB integration, unhealthy instances can be replaced when health checks fail. Always set appropriate cooldowns and instance warm-up so you do not thrash."
+    },
+    {
+      "id": 18,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "What are placement groups, and when do cluster vs. spread vs. partition matter?",
+      "answer": "Placement groups influence EC2 packing: cluster packs instances close for low-latency HPC networking; spread places on distinct hardware for correlated-failure reduction; partition isolates groups of instances across racks for large distributed systems (Hadoop/Kafka-style). Use the wrong one and you either lose performance or concentrate risk. Document constraints in capacity planning."
+    },
+    {
+      "id": 19,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "How do IAM instance profiles / task roles differ from embedding long-term access keys on compute?",
+      "answer": "Instance profiles (EC2) and task/execution roles (ECS/Lambda) issue temporary credentials via the instance metadata service or container agent—no static keys in images. Rotating and scoping are automatic; CloudTrail attributes calls to the role. Hard-coded keys leak via AMIs, Git, and logs and are an interview red flag. Prefer roles everywhere and block IMDSv1 when possible with IMDSv2."
+    },
+    {
+      "id": 20,
+      "section": "Compute (EC2, Lambda, containers on AWS)",
+      "question": "Describe a typical blue/green or rolling deployment pattern for compute on AWS.",
+      "answer": "Rolling updates replace instances/tasks gradually behind a load balancer while health checks gate progress. Blue/green (CodeDeploy, ECS, Elastic Beanstalk, or dual target groups) shifts traffic to a new environment then retires the old one for fast rollback. Lambda versions/aliases support weighted traffic shifting. Always couple deployments with automated tests, alarms, and rollback criteria."
+    },
+    {
+      "id": 21,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "What is Amazon S3, and how do buckets, keys, and strong consistency work?",
+      "answer": "S3 is object storage: data is stored as objects (data + metadata) identified by keys inside buckets. Buckets are Regional and names must follow naming rules (historically global uniqueness in the shared namespace). S3 provides strong read-after-write consistency for PUTs and DELETEs of objects in all Regions. Use it for data lakes, backups, static sites (with CloudFront), and durable application artifacts—not as a low-latency shared POSIX filesystem."
+    },
+    {
+      "id": 22,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "Compare major S3 storage classes and when Intelligent-Tiering or Glacier classes apply.",
+      "answer": "S3 Standard suits frequent access; Standard-IA and One Zone-IA cut cost for infrequent access with retrieval fees; Glacier Instant/Flexible/Deep Archive target archival with increasing restore time and lower storage cost. Intelligent-Tiering automatically moves objects between access tiers when patterns are unknown or changing. Match class to access frequency and restore SLAs—mis-archiving hot data creates surprise latency and fees."
+    },
+    {
+      "id": 23,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "How do S3 versioning, Object Lock, and lifecycle policies protect and manage data?",
+      "answer": "Versioning retains prior object versions for recovery from overwrite/delete. Object Lock enforces WORM retention for compliance. Lifecycle rules transition objects between storage classes or expire them/delete markers over time. Combine Block Public Access, bucket policies, and encryption with these controls. Test restores—backup features unused in drills are not backups."
+    },
+    {
+      "id": 24,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "What is Amazon EBS, and how do volume types and snapshots differ from S3?",
+      "answer": "EBS provides network-attached block volumes for a single EC2 instance (with Multi-Attach on supported types for limited clustered use). Volume types (gp3, io2, etc.) trade IOPS, throughput, and price. Snapshots are incremental backups stored in S3 behind the scenes and used to restore or copy volumes across AZs/Regions. EBS is for filesystems and databases on instances; S3 is shared object storage by API."
+    },
+    {
+      "id": 25,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "What is Amazon EFS, and when is it preferable to EBS or S3?",
+      "answer": "EFS is a managed NFS (elastic) filesystem that multiple EC2 instances and ECS/EKS/Lambda (with config) can mount concurrently across AZs. Prefer EFS for shared lift-and-shift apps, content management, and home directories needing POSIX semantics. Prefer EBS for single-instance low-latency disks; prefer S3 for object/API access and massive parallel analytics. EFS has bursting/provisioned throughput modes and storage classes (Standard, IA)."
+    },
+    {
+      "id": 26,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "Explain S3 encryption options: SSE-S3, SSE-KMS, SSE-C, and client-side encryption.",
+      "answer": "SSE-S3 encrypts with keys managed by S3; SSE-KMS uses AWS KMS keys for auditability and key policies; SSE-C lets you supply keys per request; client-side encrypts before upload. Default encryption on buckets is standard practice. KMS gives CloudTrail visibility into key use but adds permissions complexity and request costs. Pick based on compliance and operational needs."
+    },
+    {
+      "id": 27,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "How does S3 Cross-Region Replication (CRR) or Same-Region Replication (SRR) help?",
+      "answer": "Replication asynchronously copies objects to another bucket in the same or different Region for compliance, latency, or DR. Versioning must be enabled; IAM roles grant S3 permission to replicate. It is not a synchronous multi-master filesystem—design for eventual replica lag. Combine with metrics and failure notifications for production."
+    },
+    {
+      "id": 28,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "What are S3 presigned URLs, and what security pitfalls should you avoid?",
+      "answer": "Presigned URLs grant time-limited access to specific S3 operations without making the object public. Scope the action (GET/PUT), expiry, and principal carefully; treat URLs as secrets while valid. Do not mint long-lived URLs or embed overly broad IAM credentials in signing. Prefer CloudFront signed URLs/cookies for large-scale content distribution."
+    },
+    {
+      "id": 29,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "Compare instance store vs. EBS for EC2 local storage.",
+      "answer": "Instance store is ephemeral physically attached NVMe/disk that vanishes on stop/hibernate/terminate (depending on type/lifecycle)—great for caches scratch space. EBS persists independently of instance lifetime (until you delete volumes). Never put sole copies of durable data only on instance store. Use RAID or application replication if you must use instance store for performance tiers."
+    },
+    {
+      "id": 30,
+      "section": "Storage (S3, EBS, EFS)",
+      "question": "How would you design durable backups for an EC2-based database using AWS storage services?",
+      "answer": "Use EBS snapshots and/or native DB dumps to S3 with lifecycle to colder classes; enable Multi-AZ RDS instead when managed fits. Cross-Region copy snapshots or S3 replication for DR; encrypt with KMS; automate via AWS Backup. Document RPO/RTO and regularly restore to a test environment. Snapshots alone without restore tests are insufficient."
+    },
+    {
+      "id": 31,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "What is an Amazon VPC, and what are subnets, route tables, and internet gateways?",
+      "answer": "A VPC is your isolated virtual network in a Region where you place AWS resources. Subnets are AZ-scoped IP ranges; route tables decide where traffic goes next; an internet gateway enables public internet connectivity for resources with public IPs/routes. Private subnets typically route egress via NAT gateways. Design CIDR carefully—overlapping ranges break peering and hybrid connectivity."
+    },
+    {
+      "id": 32,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "Contrast security groups and network ACLs (NACLs).",
+      "answer": "Security groups are stateful, instance/ENI-level allow rules; return traffic is automatically allowed. NACLs are stateless, subnet-level allow/deny rules evaluated in order, requiring explicit ephemeral port rules for return traffic. Prefer security groups as the primary control; use NACLs sparingly for subnet-wide guardrails. Overlapping deny/allow confusion is a common outage cause."
+    },
+    {
+      "id": 33,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "What is a NAT gateway vs. a NAT instance, and when do private subnets need one?",
+      "answer": "Private subnet workloads without public IPs need NAT to reach the internet for patches and APIs. NAT gateways are managed, highly available per AZ (deploy one per AZ for HA), and scale automatically; NAT instances are DIY EC2 with more ops burden. Prefer endpoints (Gateway/Interface) for S3/DynamoDB and AWS APIs to avoid NAT cost and exposure when possible."
+    },
+    {
+      "id": 34,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "Compare Application Load Balancer (ALB) and Network Load Balancer (NLB).",
+      "answer": "ALB is Layer 7 (HTTP/HTTPS/gRPC) with host/path routing, TLS termination, WAF integration, and sticky sessions options—ideal for microservices and containers. NLB is Layer 4 (TCP/UDP/TLS) for ultra-low latency, static IPs/Elastic IPs, and extreme scale—ideal for non-HTTP protocols. Gateway Load Balancer targets third-party appliances. Choose based on protocol and features, not brand familiarity."
+    },
+    {
+      "id": 35,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "What are VPC endpoints (gateway vs. interface), and why use them?",
+      "answer": "VPC endpoints give private connectivity to supported AWS services without internet/NAT. Gateway endpoints (S3, DynamoDB) are route-table based and free of hourly ENI charges; interface endpoints (PrivateLink) create ENIs in subnets and support many AWS and partner APIs. They improve security posture and often reduce data transfer complexity. Lock down endpoint policies like any network perimeter."
+    },
+    {
+      "id": 36,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "Explain VPC peering vs. AWS Transit Gateway for multi-VPC connectivity.",
+      "answer": "Peering connects two VPCs non-transitively with simple routing but does not scale well as meshes grow. Transit Gateway acts as a hub for many VPCs, VPN, and Direct Connect attachments with centralized routing. Prefer TGW for hub-and-spoke enterprise networks; peering for simple pairs. Watch CIDR overlap and inspection architectures (central egress/ingress)."
+    },
+    {
+      "id": 37,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "What is Amazon Route 53, and which routing policies should you know?",
+      "answer": "Route 53 is AWS’s authoritative DNS and health-checking service. Policies include simple, weighted, latency-based, failover, geolocation/geoproximity, and multi-value answers. Health checks drive DNS failover for DR. Alias records map apex domains to AWS resources (ALB, CloudFront, S3 websites) without extra DNS charges for the alias target lookup pattern AWS documents."
+    },
+    {
+      "id": 38,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "How do public vs. private hosted zones differ in Route 53?",
+      "answer": "Public hosted zones resolve on the internet for your domain. Private hosted zones resolve inside associated VPCs for internal names (e.g., service.local). Split-view DNS can use both. Private zones need correct VPC associations and resolver settings—misconfiguration leads to “works in one VPC only” incidents."
+    },
+    {
+      "id": 39,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "What is AWS Direct Connect vs. Site-to-Site VPN for hybrid networking?",
+      "answer": "Site-to-Site VPN is encrypted IPsec over the internet—fast to set up, variable latency. Direct Connect provides dedicated private connectivity with more consistent bandwidth/latency and often lower data transfer rates at scale. Many designs use Direct Connect plus VPN backup. Encrypt sensitive traffic even on DX when policy requires."
+    },
+    {
+      "id": 40,
+      "section": "Networking (VPC, ALB/NLB, Route 53)",
+      "question": "Describe a standard three-tier VPC layout for a web application on AWS.",
+      "answer": "Public subnets host ALBs and bastion/NAT; private app subnets host EC2/ECS/EKS tasks; private data subnets host RDS/ElastiCache with security groups only allowing app tiers. Multi-AZ across at least two AZs; route 0.0.0.0/0 from public to IGW and from private to NAT or endpoints. Lock SSH/RDP; prefer SSM Session Manager. This pattern remains the default interview whiteboard."
+    },
+    {
+      "id": 41,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "What is Amazon RDS, and which engines does it commonly support?",
+      "answer": "RDS is a managed relational database service handling provisioning, patching, backups, and Multi-AZ failover for engines such as PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, and Db2 (Aurora is related but documented separately). You still design schema, queries, and parameter groups. Prefer RDS over self-managed EC2 databases unless you need OS-level control RDS does not allow."
+    },
+    {
+      "id": 42,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "Explain RDS Multi-AZ vs. read replicas.",
+      "answer": "Multi-AZ keeps a synchronous standby in another AZ for high availability and automatic failover; the standby typically does not serve reads in classic Multi-AZ instance deployments. Read replicas are usually asynchronous copies for read scaling (and cross-Region DR patterns) and can promote on failure with potential data lag. Use Multi-AZ for HA, replicas for read throughput—often both."
+    },
+    {
+      "id": 43,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "What is Amazon Aurora at a high level, and how does it differ from standard RDS engines?",
+      "answer": "Aurora is AWS’s cloud-native relational engine compatible with MySQL/PostgreSQL protocols, with a distributed storage layer that replicates across AZs and decouples compute from storage. It often provides faster failover, storage autoscaling, and Aurora Replicas sharing the same storage. Aurora Serverless scales capacity automatically for variable workloads. Choose when you want RDS convenience with Aurora’s storage/performance model."
+    },
+    {
+      "id": 44,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "What is DynamoDB, and for which access patterns does it excel?",
+      "answer": "DynamoDB is a fully managed NoSQL key-value/document store with single-digit millisecond performance at any scale and serverless operations. It excels at known access patterns via partition and sort keys, high request rates, and global tables for multi-Region. It does not replace arbitrary SQL joins—model data by queries. Use on-demand or provisioned capacity with autoscaling."
+    },
+    {
+      "id": 45,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "Explain DynamoDB partition keys, sort keys, GSIs, and LSIs.",
+      "answer": "The partition key distributes items; a composite primary key adds a sort key for range queries within a partition. Global Secondary Indexes (GSIs) provide alternate keys projected from the base table; Local Secondary Indexes (LSIs) share the partition key with a different sort key and must be defined at table creation. Hot partitions from poor key design cause throttling—design for even access."
+    },
+    {
+      "id": 46,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "What is DynamoDB Streams, and how does it enable event-driven designs?",
+      "answer": "Streams capture time-ordered item-level changes (insert/update/delete) for consumers such as Lambda. Use them for materialized views, cross-store sync, analytics pipelines, or triggering workflows. Streams are not a multi-Region replication mechanism by themselves—global tables handle multi-Region replication. Process idempotently; at-least-once delivery semantics apply."
+    },
+    {
+      "id": 47,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "What is Amazon ElastiCache, and when do you choose Redis vs. Memcached?",
+      "answer": "ElastiCache is managed in-memory caching (and Redis data structures) to reduce database load and latency. Redis (and Redis OSS-compatible offerings) support richer structures, replication, persistence options, and clustering; Memcached is simple multi-node caching without Redis’s advanced features. Cache aside with TTLs; never treat cache as the only source of truth unless the product explicitly supports durable patterns you accept."
+    },
+    {
+      "id": 48,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "How do you decide between RDS/Aurora vs. DynamoDB for a new service?",
+      "answer": "Choose relational (RDS/Aurora) for complex queries, transactions across varied entities, and mature ORMs when access patterns are relational. Choose DynamoDB for massive scale, simple key-based access, serverless ops, and predictable low latency. Hybrid designs exist (DynamoDB for hot paths, RDS for reporting) with clear sync boundaries. Wrong choice usually shows up as expensive joins or painful schema migrations."
+    },
+    {
+      "id": 49,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "What are RDS automated backups, snapshots, and point-in-time recovery?",
+      "answer": "Automated backups enable point-in-time recovery within the retention window; manual snapshots are user-triggered and persist until deleted. Restores create a new DB instance. Encrypt backups with the same strategy as production; copy snapshots cross-Region for DR. Test restore time against RTO regularly."
+    },
+    {
+      "id": 50,
+      "section": "Databases on AWS (RDS, DynamoDB, ElastiCache)",
+      "question": "How should databases be placed in a VPC for security?",
+      "answer": "Put DB instances in private subnets with no public accessibility; allow inbound only from app-tier security groups on required ports. Use IAM DB auth or Secrets Manager rotation where supported; encrypt storage with KMS; enable Enhanced Monitoring/Performance Insights as needed. Prefer Session Manager or bastions for rare admin access—not wide-open SSH from 0.0.0.0/0."
+    },
+    {
+      "id": 51,
+      "section": "IAM, Security & Encryption",
+      "question": "What is IAM, and how do users, groups, roles, and policies relate?",
+      "answer": "IAM authenticates identities and authorizes API actions on resources. Users are long-lived identities (often avoided in favor of Identity Center); groups collect users; roles are assumable identities with temporary credentials for humans or services. Policies (identity-based or resource-based) are JSON documents granting or denying actions. Evaluation logic combines explicit deny, allow, and default deny."
+    },
+    {
+      "id": 52,
+      "section": "IAM, Security & Encryption",
+      "question": "What is the principle of least privilege, and how do you apply it with IAM?",
+      "answer": "Grant only the actions and resources required for a job, preferably with conditions (source VPC, MFA, tags). Start narrow, use Access Analyzer and CloudTrail to refine, and avoid * on Production. Prefer role-per-task over shared god roles. Periodic access reviews catch privilege creep."
+    },
+    {
+      "id": 53,
+      "section": "IAM, Security & Encryption",
+      "question": "Contrast identity-based policies vs. resource-based policies (e.g., S3 bucket policies).",
+      "answer": "Identity-based policies attach to users/groups/roles and say what that identity can do. Resource-based policies attach to resources (S3 buckets, KMS keys, SQS queues) and say who can access that resource, including cross-account principals. Cross-account access usually needs both a resource policy allowing the external principal and an identity policy allowing the action. Understand both sides in interviews."
+    },
+    {
+      "id": 54,
+      "section": "IAM, Security & Encryption",
+      "question": "How does AWS STS support temporary credentials and federation?",
+      "answer": "AWS Security Token Service issues short-lived credentials when you AssumeRole, AssumeRoleWithSAML/OIDC, or use GetSessionToken patterns. Federation lets workforce or application identities obtain roles without IAM users per person. Temporary creds limit blast radius and remove long-lived key distribution. Combine with external IdPs via IAM Identity Center or Cognito for app users."
+    },
+    {
+      "id": 55,
+      "section": "IAM, Security & Encryption",
+      "question": "What is AWS KMS, and how do CMKs/customer managed keys differ from AWS owned/managed keys?",
+      "answer": "KMS creates and controls cryptographic keys used by many AWS services for SSE. AWS owned keys are fully managed by AWS with less customer control; AWS managed keys appear in your account per service; customer managed keys give key policies, rotation control, and granular grants. Key policies plus IAM determine who can encrypt/decrypt. Never confuse deleting a key with deleting ciphertext—data becomes unrecoverable."
+    },
+    {
+      "id": 56,
+      "section": "IAM, Security & Encryption",
+      "question": "Explain encryption at rest vs. in transit with typical AWS controls.",
+      "answer": "At rest: enable SSE on S3/EBS/RDS/DynamoDB and manage keys via KMS. In transit: enforce TLS for ALB listeners, CloudFront, API Gateway, and client connections to databases; use HTTPS-only bucket policies. VPC design and PrivateLink reduce exposure on the wire. Document exceptions; “encryption enabled” without TLS to the DB is incomplete."
+    },
+    {
+      "id": 57,
+      "section": "IAM, Security & Encryption",
+      "question": "What do AWS CloudTrail and AWS Config provide for security governance?",
+      "answer": "CloudTrail records API activity for audit and incident response; organization trails centralize logs. Config records resource configuration snapshots and evaluates compliance rules over time. Together they answer who changed what and whether resources drifted from policy. Protect log buckets with SCP/IAM, encryption, and immutability patterns."
+    },
+    {
+      "id": 58,
+      "section": "IAM, Security & Encryption",
+      "question": "How do SCPs in AWS Organizations differ from IAM policies?",
+      "answer": "Service Control Policies set permission guardrails on accounts in an Organization—they cannot grant permissions, only limit the maximum available permissions. IAM still must allow actions inside those bounds. Use SCPs to deny leaving Regions, disabling CloudTrail, or creating public S3. Account-level strategy plus IAM least privilege is defense in depth."
+    },
+    {
+      "id": 59,
+      "section": "IAM, Security & Encryption",
+      "question": "What is Amazon GuardDuty, and how does it differ from Security Hub or Inspector?",
+      "answer": "GuardDuty is a threat detection service analyzing CloudTrail, VPC Flow Logs, DNS, and more for suspicious activity. Inspector focuses on vulnerability scanning of EC2/ECR/Lambda. Security Hub aggregates findings from multiple security services into a normalized posture view. They complement; none replaces secure architecture or patching."
+    },
+    {
+      "id": 60,
+      "section": "IAM, Security & Encryption",
+      "question": "How should secrets be managed on AWS instead of environment files in Git?",
+      "answer": "Use AWS Secrets Manager or Systems Manager Parameter Store (SecureString) with IAM-controlled retrieval and automatic rotation where supported. Inject at runtime into ECS/Lambda/EC2 via APIs or native integrations. Audit access with CloudTrail; encrypt with KMS. Hard-coded secrets in repos or AMIs are immediate fail criteria."
+    },
+    {
+      "id": 61,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "What is Amazon SQS, and how do standard vs. FIFO queues differ?",
+      "answer": "SQS is a managed message queue that decouples producers and consumers. Standard queues offer nearly unlimited throughput with at-least-once delivery and best-effort ordering; FIFO queues provide exactly-once processing and ordered delivery per message group with throughput limits (higher with batching/high-throughput mode). Choose FIFO when order and deduplication matter. Consumers must still be idempotent for safety."
+    },
+    {
+      "id": 62,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "Explain SQS visibility timeout, long polling, and dead-letter queues (DLQs).",
+      "answer": "After a receive, messages stay hidden for the visibility timeout while being processed; if not deleted, they reappear. Long polling waits for messages to reduce empty responses and cost. DLQs capture messages that exceed maxReceiveCount for later analysis. Tune timeout to max processing time and use heartbeats/ChangeMessageVisibility for long jobs."
+    },
+    {
+      "id": 63,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "What is Amazon SNS, and how does the pub/sub fan-out pattern work with SQS?",
+      "answer": "SNS is a pub/sub topic service: one publish can deliver to many subscriptions (SQS, Lambda, HTTP, email, mobile). Fan-out: SNS topic fans to multiple SQS queues for independent consumer pipelines. Filter policies reduce unwanted deliveries. Use SNS for broadcast notifications; SQS when a single work queue with competing consumers is enough."
+    },
+    {
+      "id": 64,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "What is Amazon EventBridge, and how do event buses and rules differ from SNS topics?",
+      "answer": "EventBridge is an event bus for application, AWS service, and SaaS events with content-based routing rules to targets (Lambda, SQS, Step Functions, HTTP). It supports schema discovery, archive/replay, and partner integrations. SNS is simpler pub/sub; EventBridge excels at many event types, filtering, and enterprise event-driven architectures. Default bus receives many AWS events automatically."
+    },
+    {
+      "id": 65,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "When would you choose EventBridge vs. SNS vs. SQS for integration?",
+      "answer": "Use SQS for durable work queues and backlog buffering. Use SNS for simple fan-out notifications to multiple endpoints. Use EventBridge for rich event routing, SaaS integrations, scheduled rules, and archive/replay. Combining them is common (EventBridge → SQS → workers). Match delivery semantics and operational tooling to the problem."
+    },
+    {
+      "id": 66,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "What is AWS Step Functions, and when does it complement queues?",
+      "answer": "Step Functions orchestrates multi-step workflows with state machines, retries, parallelism, and auditable history—better than ad-hoc chained Lambda callbacks. Queues still buffer high-volume tasks; Step Functions coordinates business processes and human approvals. Express vs. Standard workflows trade cost, duration, and execution semantics. Keep payloads small; store large data in S3."
+    },
+    {
+      "id": 67,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "How do you design idempotent consumers for at-least-once messaging?",
+      "answer": "Treat duplicate deliveries as normal: use idempotency keys, conditional writes (DynamoDB conditional updates), or deduplication tables with TTLs. Make side effects safe to retry or use transactional outbox patterns. FIFO deduplication helps but does not remove the need for consumer idempotency across all failure modes. Interviewers listen for this explicitly."
+    },
+    {
+      "id": 68,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "What are SQS delay queues and message timers used for?",
+      "answer": "Delay queues postpone delivery of all new messages for a configured interval; per-message timers delay individual messages. Use them for deferred work, simple retry backoff, or paced processing. They are not a full scheduler—EventBridge Scheduler or Step Functions may fit complex schedules better. Document delay limits when designing UX expectations."
+    },
+    {
+      "id": 69,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "How does Amazon MQ differ from SQS/SNS for legacy messaging?",
+      "answer": "Amazon MQ is a managed broker for ActiveMQ/RabbitMQ supporting classical protocols (AMQP, MQTT, JMS-style apps). Choose it when migrating existing broker-based apps with minimal code change. SQS/SNS/EventBridge are cloud-native APIs with different semantics and scaling models. Do not force MQ if a greenfield design can use SQS/EventBridge."
+    },
+    {
+      "id": 70,
+      "section": "Messaging, Events & Integration (SQS, SNS, EventBridge)",
+      "question": "Describe a reliable order-processing architecture using API Gateway, SQS, Lambda, and DynamoDB.",
+      "answer": "API Gateway accepts requests and enqueues to SQS (or writes then emits events) so spikes do not overwhelm workers. Lambda consumers process messages, write orders to DynamoDB with conditional idempotency, and publish status via EventBridge/SNS. DLQs capture poison messages; CloudWatch alarms on queue depth and age. This pattern demonstrates decoupling, durability, and observability."
+    },
+    {
+      "id": 71,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "What is Amazon CloudWatch, and how do metrics, logs, and alarms fit together?",
+      "answer": "CloudWatch collects metrics, logs, and events for AWS resources and custom applications. Metrics feed alarms that notify SNS or trigger Auto Scaling/EventBridge actions; logs (CloudWatch Logs) store and query application/system output; dashboards visualize health. Use standardized namespaces and dimensions. Without alarms on user-impacting SLIs, monitoring is vanity."
+    },
+    {
+      "id": 72,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "Explain CloudWatch Logs Insights vs. simply storing logs. Why structure logs as JSON?",
+      "answer": "Logs Insights runs interactive queries over log groups for incident response and analytics. Structured JSON fields make filtering and aggregation reliable compared to brittle regex on plaintext. Set retention, use metric filters for key events, and centralize via organizations. Balance verbosity against ingestion cost."
+    },
+    {
+      "id": 73,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "What is AWS X-Ray (and related tracing), and when do you need distributed tracing?",
+      "answer": "X-Ray traces requests across services to find latency bottlenecks and errors in microservices. Sampling controls cost; service maps show dependencies. Tracing matters when logs alone cannot reconstruct a request path across API Gateway, Lambda, ECS, and DynamoDB. Correlate trace IDs with logs for faster MTTR."
+    },
+    {
+      "id": 74,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "How do you approach cost visibility with Cost Explorer, budgets, and cost allocation tags?",
+      "answer": "Tag resources with ownership/env/application keys and activate cost allocation tags. Cost Explorer analyzes spend trends; Budgets alert on thresholds or forecasts. Separate tooling accounts and use CUR (Cost and Usage Report) for deep analysis. Untagged shared resources become unexplained spend—governance matters."
+    },
+    {
+      "id": 75,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "Name practical EC2/S3 cost optimization techniques interviewers expect.",
+      "answer": "Right-size instances, use Savings Plans/RIs for steady load, Spot for interruptible work, turn off idle nonprod, and prefer gp3 over over-provisioned io when appropriate. On S3: lifecycle to IA/Glacier, Intelligent-Tiering, compress, avoid excessive small-object request chatter, and use CloudFront to cut data transfer. Delete unused snapshots/AMIs and unattached EBS volumes."
+    },
+    {
+      "id": 76,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "Recap the six Well-Architected pillars with one concrete AWS practice each.",
+      "answer": "Operational excellence: IaC and runbooks with CloudWatch alarms. Security: least-privilege IAM and encryption with KMS. Reliability: Multi-AZ and tested backups. Performance efficiency: choose right database and caching. Cost optimization: measurement via tags and right purchase model. Sustainability: maximize utilization and managed services that improve energy efficiency. Pillars trade off—document decisions."
+    },
+    {
+      "id": 77,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "What are service quotas (limits), and how do they appear in outages?",
+      "answer": "Every account/Region has soft/hard quotas (e.g., concurrent Lambda, elastic IPs, VPCs). Hitting a quota looks like unexplained throttling or Create* API failures. Monitor usage metrics, request increases early, and design with partitioning across accounts when needed. Quotas are part of capacity planning, not afterthoughts."
+    },
+    {
+      "id": 78,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "How does AWS Trusted Advisor help operations and cost reviews?",
+      "answer": "Trusted Advisor checks accounts against best-practice categories such as cost optimization, security, fault tolerance, performance, and service limits (availability depends on support plan). It surfaces idle resources, open security groups, and quota risk. Treat it as a continuous hygiene signal, not a one-time audit. Remediate with IaC so findings stay closed."
+    },
+    {
+      "id": 79,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "What is the difference between RUM/synthetics-style monitoring and infrastructure metrics?",
+      "answer": "Infrastructure metrics (CPU, disk, 5xx from ALB) show component health; synthetic canaries and real-user monitoring validate end-user journeys and latency from real clients. Both are needed: green CPUs with broken DNS still fails customers. Define SLIs/SLOs around user experience, then alert on error budget burn."
+    },
+    {
+      "id": 80,
+      "section": "Observability, Cost & Well-Architected",
+      "question": "Outline an incident-response observability checklist for a production AWS outage.",
+      "answer": "Confirm blast radius via alarms/dashboards; check recent CloudTrail/Config/deploy changes; inspect ALB/API/Lambda/DB error metrics and queue age; use X-Ray or request IDs to locate the slow hop; mitigate (rollback, scale, failover), then write a post-incident review with action items. Preserve logs/metrics for forensics. Practice game days so the checklist is muscle memory."
+    }
+  ]
+}

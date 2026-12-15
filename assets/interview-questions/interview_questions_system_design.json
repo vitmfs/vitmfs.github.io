@@ -1,0 +1,486 @@
+{
+  "topic": "System Design",
+  "source": "interview_questions_system_design_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Foundations",
+      "question": "Define scalability, availability, latency, and throughput. How do they interact under load?",
+      "answer": "Scalability is the ability to handle growing work by adding resources (usually horizontally). Availability is the fraction of time the service successfully serves valid requests. Latency is time to complete one request; throughput is completed work per unit time (QPS, messages/sec). Under load they trade off: queues raise latency before throughput saturates; retries and timeouts can cut availability while inflating apparent traffic; adding capacity restores latency only if the bottleneck (CPU, I/O, locks, downstream) is what you scaled."
+    },
+    {
+      "id": 2,
+      "section": "Foundations",
+      "question": "What is the difference between vertical and horizontal scaling? When is each appropriate?",
+      "answer": "Vertical scaling (scale-up) gives one node more CPU, RAM, or faster disks—simple operationally but hits hardware and blast-radius limits. Horizontal scaling (scale-out) adds more nodes behind a load balancer or shard map; it is the default for stateless compute and for data once a single primary cannot hold the working set. Use vertical first for a monolith or a write-primary that is not yet shardable; prefer horizontal when you need failure isolation, linear-ish capacity, or multi-AZ redundancy. AWS and GCP reliability guidance both emphasize horizontal scale plus redundancy over hoping a bigger box never fails."
+    },
+    {
+      "id": 3,
+      "section": "Foundations",
+      "question": "Explain the CAP theorem. During a network partition, what must a distributed datastore choose between?",
+      "answer": "CAP (Brewer) says that if a partition occurs, a replicated datastore cannot be both fully consistent and 100% available: it must choose C (one value, refuse or delay some requests) or A (serve possibly stale/divergent answers). The tradeoff is forced only during partitions; in the common case you still pick latency vs. consistency (see PACELC). 100% availability is theoretical—even CP systems like Spanner aim for very high practical A by making partitions rare. In an interview, state what your product refuses or serves stale when the network splits."
+    },
+    {
+      "id": 4,
+      "section": "Foundations",
+      "question": "What is PACELC, and how does it extend CAP for the non-partition case?",
+      "answer": "Daniel Abadi's PACELC says: if there is a Partition, choose Availability vs. Consistency; Else (no partition), choose Latency vs. Consistency. CAP is silent on the happy path, yet every multi-replica system pays coordination cost (quorum, sync replication) for stronger C, or accepts stale reads for lower L. Dynamo-style AP stores often also choose L over C when healthy; Spanner/Cockroach-style systems pay WAN consensus latency for external consistency. Use PACELC to explain why you might still run async replicas even when the network is fine."
+    },
+    {
+      "id": 5,
+      "section": "Foundations",
+      "question": "Contrast strong consistency, eventual consistency, and causal consistency with a concrete product example for each.",
+      "answer": "Strong/linearizable consistency: after a write acknowledges, every subsequent read sees it or a later value—bank ledger, inventory decrement, or Spanner-backed unique email signup. Eventual consistency: replicas converge if writes stop; a social like-count or DNS record may lag seconds. Causal consistency preserves happens-before (if you saw B that depended on A, you never see B without A)—chat after sending a reply, or a user's own profile after they edited it (read-your-writes). Pick the weakest model that still preserves the user-visible invariant."
+    },
+    {
+      "id": 6,
+      "section": "Foundations",
+      "question": "What is an SLA vs. an SLO vs. an SLI? Give one example of each for a user-facing API.",
+      "answer": "Per Google SRE: an SLI is a quantitative measure of user-visible behavior; an SLO is a target on that SLI; an SLA is a customer contract with consequences if you miss. Example: SLI = share of API requests that are non-5xx and finish under 300 ms as seen at the load balancer; SLO = 99.9% of those over 28 days; SLA = 99.5% monthly availability or the customer gets service credit. Error budget is 100% minus the SLO (0.1% for 99.9%) and is how you balance reliability work vs. shipping features."
+    },
+    {
+      "id": 7,
+      "section": "Foundations",
+      "question": "Why prefer latency percentiles (p50 / p95 / p99) over averages when setting performance goals?",
+      "answer": "Averages hide the tail: a 100 ms mean can still mean 1% of requests take seconds, and those tails become the median of a page that fans out to many backends (SRE book). Percentiles describe the user experience of typical (p50) and unhappy (p95/p99) requests and match SLO wording such as \"99% under 300 ms.\" Track success and error latency separately so fast 500s do not make the service look snappy. Histograms beat a single mean for capacity and saturation signals."
+    },
+    {
+      "id": 8,
+      "section": "Foundations",
+      "question": "What is graceful degradation? Give two techniques a product can use when a dependency is unhealthy.",
+      "answer": "Graceful degradation keeps a useful subset of the product working when a dependency is slow or down, instead of failing the whole request. Examples: serve a cached or slightly stale recommendations rail; hide non-critical widgets (comments, ads, related products); switch a write path to queue-and-ack instead of synchronous enrichment; fail an optional personalization call and show a default ranking. GCP's reliability pillar lists designing for graceful degradation alongside SLOs and recovery testing. Pair it with timeouts, circuit breakers, and clear UX that the experience is reduced—not silently wrong."
+    },
+    {
+      "id": 9,
+      "section": "Foundations",
+      "question": "Explain the difference between fault tolerance and high availability. Can you have one without the other?",
+      "answer": "Fault tolerance is continuing correct operation despite component failures (redundancy, failover, retries). High availability is a measured uptime/success-rate outcome over a period. You can be fault-tolerant but not highly available if failover is slow or error-prone (long MTTR). You can look highly available without deep fault tolerance if failures are rare and you get lucky—until the first disk or AZ dies. Production systems need both: survive faults and recover fast enough to stay inside the SLO."
+    },
+    {
+      "id": 10,
+      "section": "Foundations",
+      "question": "What is back-pressure in a distributed system, and why does unbounded buffering often make outages worse?",
+      "answer": "Back-pressure is a signal from a slower consumer to producers to slow or shed load so queues stay bounded. Unbounded buffers absorb a spike, then hold a huge backlog: memory blows up, messages go stale, recovery replay lasts hours, and retries amplify the original incident. Prefer bounded queues, load shedding, admission control, and timeout/deadline propagation so the system fails fast and recovers cleanly. Queue-based load leveling is useful only with a known drain rate and overflow policy (reject, DLQ, degrade)."
+    },
+    {
+      "id": 11,
+      "section": "Networking & APIs",
+      "question": "Compare REST and gRPC for internal service-to-service calls. Latency, typing, streaming, and tooling tradeoffs?",
+      "answer": "REST/JSON over HTTP is ubiquitous, cacheable, browser-friendly, and easy to debug; contracts are looser unless you enforce OpenAPI. gRPC uses HTTP/2 plus Protobuf: smaller payloads, strict schemas, codegen, deadlines/cancellation, and unary or bidirectional streaming—better for chatty internal RPCs. Tradeoffs: gRPC is weaker in browsers without a proxy, harder to curl, and needs load balancers that understand HTTP/2; REST wins at public edges and CDN caching. Google's API guidance: REST/OpenAPI at the edge, gRPC inside the mesh when throughput and typing matter."
+    },
+    {
+      "id": 12,
+      "section": "Networking & APIs",
+      "question": "When would you choose synchronous HTTP/RPC vs. asynchronous messaging between services?",
+      "answer": "Use sync RPC when the caller needs the result to finish the user request (authz check, price quote, read-your-writes) and latency is small and bounded. Use async messaging when work can finish later (email, search index, billing), you must absorb spikes, or you want temporal decoupling so a down consumer does not fail the write. Mixing both is normal: the API writes to its DB and emits an event (outbox), while the request path stays sync for the user's critical path. If a sync call graph is deep, convert non-critical hops to events to cut tail latency and blast radius."
+    },
+    {
+      "id": 13,
+      "section": "Networking & APIs",
+      "question": "Explain L4 vs. L7 load balancing. What decisions can an L7 balancer make that L4 cannot?",
+      "answer": "L4 (TCP/UDP) balances connections by IP/port; it is fast, protocol-agnostic, and cannot read HTTP paths or headers. L7 (HTTP/gRPC) terminates the application protocol and can route on host, path, header, cookie, or method; it can do TLS termination, header rewrites, authn, WAF, retries, and per-route timeouts. Use L4 for raw throughput, databases, or when you want end-to-end TLS to the app. Use L7 for microservices ingress, canaries, and sticky sessions based on cookies. Many stacks combine them (NLB in front of an L7 proxy)."
+    },
+    {
+      "id": 14,
+      "section": "Networking & APIs",
+      "question": "How do health checks interact with load balancers? Contrast liveness vs. readiness probes in container orchestration.",
+      "answer": "Load balancers remove instances that fail active or passive health checks so traffic only hits healthy backends; draining waits for in-flight requests. Kubernetes liveness asks \"should this process be killed?\"—a failing liveness restarts the container. Readiness asks \"should it receive traffic?\"—a failing readiness pulls the pod from Service endpoints without killing it. Put cheap self-checks on liveness; put dependency and warmup checks on readiness so a booting or overloaded pod is not restarted in a loop. Health checks that synchronously call a sick dependency can cascade and take the whole fleet out of rotation—keep them local or cached."
+    },
+    {
+      "id": 15,
+      "section": "Networking & APIs",
+      "question": "What problem does a CDN solve? Which content types benefit most, and what are cache-invalidation challenges?",
+      "answer": "A CDN caches and serves content from edge PoPs close to users, cutting origin load, latency, and bandwidth. Static assets (JS/CSS/images), video segments, and cacheable public API GETs benefit most; personalized HTML and authenticated APIs benefit only with careful Cache-Control and key design. Invalidation is the hard part: purge APIs are eventual and expensive; prefer versioned URLs (content hashes) so objects are immutable and you never need a global purge. Use short TTLs plus stale-while-revalidate, origin shield, and surrogate keys when content must change in place."
+    },
+    {
+      "id": 16,
+      "section": "Networking & APIs",
+      "question": "Describe idempotent HTTP methods and why PUT/DELETE are safer to retry than non-idempotent POST without care.",
+      "answer": "An idempotent method can be retried with the same effect as one success: GET/HEAD/PUT/DELETE (and usually OPTIONS) are specified that way; POST is not, so a timeout after a successful create can duplicate orders. Timeouts hide whether the server committed, so clients retry. Prefer PUT/DELETE with a client-chosen key, or POST plus an Idempotency-Key that the server stores. Safe (read-only) is stronger than idempotent: GET should not change state even once. Design write APIs so the network can fail without corrupting business state."
+    },
+    {
+      "id": 17,
+      "section": "Networking & APIs",
+      "question": "How would you design API versioning (URL path vs. header) and deprecation without breaking clients?",
+      "answer": "Path versions (/v1/) are explicit and easy to route; header/media-type versions (Accept) keep URLs stable but are harder to discover. Either way, only break contracts on a new version; make additive, optional fields the default evolution. Deprecate with dates, Sunset/Deprecation headers, metrics on old-version traffic, and a compatibility window long enough for mobile clients. Prefer additive protobuf/JSON evolution (optional fields, defaults) so most changes never need a version bump. Run old and new side by side until usage is near zero, then remove."
+    },
+    {
+      "id": 18,
+      "section": "Networking & APIs",
+      "question": "What is an API gateway? Name three cross-cutting concerns often offloaded to it (per Azure gateway patterns).",
+      "answer": "An API gateway is a single entry point that fronts many backend services. Azure describes three complementary patterns: Gateway Routing (L7 route to the right service), Gateway Aggregation (collapse many backend calls into one client response), and Gateway Offloading (centralize TLS, authn/authz, rate limiting, caching, logging, WAF). Offloading keeps microservices smaller but the gateway becomes critical path—keep it stateless, multi-AZ, and thin. Do not hide a distributed monolith behind a god-aggregation that fans out synchronously to ten services on every click."
+    },
+    {
+      "id": 19,
+      "section": "Networking & APIs",
+      "question": "Explain connection pooling, keep-alive, and why chatty microservice call graphs amplify latency.",
+      "answer": "Keep-alive reuses TCP/TLS sessions so you do not pay handshake RTT per request; pools cap concurrent connections to each backend and reuse them. Chatty graphs (many sequential RPCs per user click) add each hop's p99 plus queueing; a 10-hop chain turns 20 ms backends into 200 ms+ tails. Mitigate with coarser APIs, parallel calls within a deadline, BFF aggregation, caching, and fewer network hops (sometimes a modular monolith). Connection storms at deploy or after a timeout reset are a classic outage mode—size pools and use jittered reconnects."
+    },
+    {
+      "id": 20,
+      "section": "Networking & APIs",
+      "question": "How do you protect public APIs against abuse: authentication, quotas, and rate limiting at the edge?",
+      "answer": "Authenticate first (API keys, OAuth/OIDC, mTLS for partners), then authorize, then apply per-identity and per-IP quotas at the edge so unauthenticated junk dies cheaply. Rate limit with token bucket or sliding window in a shared store (Redis) plus local limits for defense in depth; return 429 and Retry-After. Combine WAF/bot rules, request-size limits, and cost-based throttles (expensive search vs. cheap GET). Azure's Rate Limiting pattern stresses protecting backend capacity, not just fairness. Always isolate tenants so one noisy customer cannot starve others (see multi-tenant bulkheads)."
+    },
+    {
+      "id": 21,
+      "section": "Data Storage",
+      "question": "When would you choose a relational (SQL) database vs. a document/key-value/wide-column (NoSQL) store?",
+      "answer": "Choose SQL when you need ACID transactions, rich queries/joins, and a stable relational schema—billing, inventory, identity. Choose a document/KV/wide-column store when access is key-centric, the schema evolves rapidly, or you must scale writes/reads beyond a single primary (session store, event log, time-series, product catalog). Many NoSQL systems lean AP (availability and partition tolerance) with tunable quorums; NewSQL/Spanner-like systems offer SQL plus global consistency at higher latency/cost. GCP scalable-app guidance: pick the model that matches access patterns, then plan sharding and consistency explicitly. Polyglot persistence is fine if you accept dual-write and join pain."
+    },
+    {
+      "id": 22,
+      "section": "Data Storage",
+      "question": "Explain primary keys, secondary indexes, and covering indexes. How can an index hurt write performance?",
+      "answer": "A primary key uniquely identifies a row and usually defines clustered/storage order. A secondary index is another access path (email, status+created_at) maintained on every write. A covering index includes all columns a query needs so the engine never visits the heap/base row. Each extra index adds write amplification, storage, and slower ingest; hot secondary indexes (e.g., status='NEW') become new bottlenecks. Index for the actual query mix, drop unused ones, and remember unique secondary indexes also enforce constraints that can fail distributed writes."
+    },
+    {
+      "id": 23,
+      "section": "Data Storage",
+      "question": "What is sharding (horizontal partitioning)? Name common shard keys and the hotspot problem.",
+      "answer": "Sharding splits a dataset across nodes by a key so no single machine holds all rows or all write QPS. Common keys: user_id/hash (even load), tenant_id (isolation), time range (easy expiry, easy hotspots), and geo. A hotspot is a shard that receives disproportionate traffic—celebrities, a sequential ID, or \"today's\" date partition. Mitigate with hash/salted keys, consistent hashing plus virtual nodes, isolating hot keys, or splitting ranges. Resharding and cross-shard transactions are the long-term costs you buy with this scale."
+    },
+    {
+      "id": 24,
+      "section": "Data Storage",
+      "question": "Compare leader-follower (primary-replica) replication with multi-leader and leaderless designs. Failure modes?",
+      "answer": "Leader-follower: one primary takes writes, replicas serve reads; failover is well understood, but the primary is a write bottleneck and async replicas can lose acknowledged-to-client data if you lied about durability. Multi-leader: writes in several regions, low write latency, but conflict resolution (LWW, CRDTs, app merge) is hard and users can see forks. Leaderless (Dynamo-style): any node accepts writes, quorums (R+W>N) provide tunable consistency; sloppy quorums, hinted handoff, and read repair handle partitions, at the cost of more client logic. Split-brain after a false failover is the classic leader-based outage."
+    },
+    {
+      "id": 25,
+      "section": "Data Storage",
+      "question": "What is the difference between synchronous and asynchronous replication for durability and latency?",
+      "answer": "Synchronous replication acknowledges a write only after replicas (or a quorum) persist it—higher durability and stronger consistency, higher write latency and availability coupling. Asynchronous replication acknowledges after the primary's WAL/disk, then ships the log—low latency, but a primary crash can lose recent \"successful\" writes and replicas are stale. Semi-sync and quorum (wait for a majority) sit in between. State the RPO you are buying: async RPO is \"milliseconds to seconds of data\"; sync RPO approaches zero at the cost of cross-AZ/region RTT."
+    },
+    {
+      "id": 26,
+      "section": "Data Storage",
+      "question": "Explain ACID transactions. Why are distributed multi-database ACID transactions often avoided in microservices?",
+      "answer": "ACID: Atomicity (all or nothing), Consistency (constraints hold), Isolation (concurrency looks serial-ish), Durability (committed data survives crashes, usually via WAL). Across two independently owned databases, 2PC/XA couples availability (any participant down blocks the commit) and is operationally brittle. Microservices therefore prefer local ACID plus sagas, outbox, and eventual consistency for cross-service invariants. Use a single database transaction when the invariant is money-critical and the data can live together; do not 2PC just to keep service boundaries pretty."
+    },
+    {
+      "id": 27,
+      "section": "Data Storage",
+      "question": "What is the Saga pattern? Contrast choreography vs. orchestration and compensating transactions.",
+      "answer": "A saga is a sequence of local transactions where each step publishes a message/event and failures run compensating transactions to undo prior work (Azure Saga). Choreography: each service reacts to events—simple and no central SPOF, but the flow is hard to see and can cycle. Orchestration: a coordinator tells participants what to do—clearer for complex flows, extra component to HA. Compensations must be idempotent; they are not DB rollbacks and can themselves fail, so you need visibility, retries, and sometimes manual repair. Sagas give eventual consistency, not isolation: dirty/fuzzy reads between steps are expected unless you add locks or a pessimistic order."
+    },
+    {
+      "id": 28,
+      "section": "Data Storage",
+      "question": "Define CQRS and Event Sourcing at a high level. When do the operational costs outweigh the benefits?",
+      "answer": "CQRS splits the write model (commands, invariants) from read models (queries, denormalized views). Event Sourcing stores the log of state-changing events as the source of truth and builds current state by fold/snapshot. Together they shine for audit, complex domains, and independently scaled read paths. Costs: eventual read lag, dual pipelines, replay/versioning, and debugging \"why is this projection wrong?\" Skip them for CRUD that a SQL view or cache would handle. Do not Event Source a table just to look distributed."
+    },
+    {
+      "id": 29,
+      "section": "Data Storage",
+      "question": "How do you choose between read replicas, materialized views, and caching to scale read-heavy workloads?",
+      "answer": "Read replicas scale the same query model with replication lag—good for reporting-ish reads that tolerate seconds of delay. Materialized views/precomputed tables fix expensive joins and aggregations at write or refresh time. Caches (Redis, CDN) win for hot keys with high reuse and a clear TTL/invalidation story. Start with indexes and replicas; add a cache when the working set is hot and the origin is the bottleneck; add materialized/CQRS views when the query shape differs from the write model. Measure hit ratio and staleness SLOs so you do not cache your way around a missing index."
+    },
+    {
+      "id": 30,
+      "section": "Data Storage",
+      "question": "What consistency model does a globally distributed SQL system like Spanner aim for, and how does CAP classify it in practice?",
+      "answer": "Spanner provides external consistency (a strong, globally ordered transactional model) using TrueTime and consensus, so committed writes have real-time timestamps and snapshot reads are consistent without locking the world. Eric Brewer: technically CP—during a partition it chooses C and forfeits A—but partitions are rare on Google's private WAN, so users can treat it as effectively CA with five-nines-class availability. You still pay commit latency for cross-region quorums. Interview takeaway: CAP is not \"pick two forever\"; engineering can make the partition case vanishingly rare while remaining CP when it happens."
+    },
+    {
+      "id": 31,
+      "section": "Caching & Performance",
+      "question": "Explain the Cache-Aside (lazy loading) pattern. Order of update: data store first or cache first—and why?",
+      "answer": "Cache-aside: the app reads the cache; on miss it loads the store, populates the cache, and returns the value. On write, Azure's guidance is update the data store first, then invalidate (delete) the cache key. If you evict first, a concurrent reader can miss, load the old row, and repopulate the cache with stale data. Invalidation-on-write plus TTL bounds staleness; writing the new value into the cache (write-through) is a different pattern with tighter read-after-write. Always treat the store as source of truth."
+    },
+    {
+      "id": 32,
+      "section": "Caching & Performance",
+      "question": "Compare cache-aside, read-through, write-through, and write-behind. Staleness and durability tradeoffs?",
+      "answer": "Cache-aside keeps cache logic in the app (flexible, easy invalidation). Read-through hides loads inside the cache library. Write-through updates store and cache in the same write so readers immediately see the new value, at higher write latency. Write-behind (write-back) acknowledges after the cache and flushes later—fast writes, durability risk if the cache node dies, and harder consistency. Use write-through/aside for user-visible correctness; write-behind only for telemetry or data you can rebuild. Staleness is a product SLO, not just a TTL number."
+    },
+    {
+      "id": 33,
+      "section": "Caching & Performance",
+      "question": "What eviction policies (LRU, LFU, TTL) would you pick for session data vs. product catalog pages?",
+      "answer": "Sessions: short TTL aligned with idle timeout, plus LRU so expired/idle sessions leave memory; never serve a session past its auth lifetime. Catalog pages: longer TTL, LFU or TinyLFU-style policies that keep globally popular items, plus versioned URLs or pub/sub invalidation on price/inventory edits. TTL alone is enough for slowly changing public content; LRU alone can evict a still-valid hot key under scan traffic. Combine a hard TTL (correctness) with size-based eviction (memory safety)."
+    },
+    {
+      "id": 34,
+      "section": "Caching & Performance",
+      "question": "How do you avoid cache stampedes / thundering herds when popular keys expire?",
+      "answer": "When a hot key expires, many requests miss together and stampede the origin. Mitigations: singleflight/request coalescing (one loader per key), probabilistic early expiration (XFetch) so clients refresh before TTL hits zero, lock/lease on miss, serve stale while one task refreshes (stale-while-revalidate), and jittered TTLs so keys do not expire in lockstep. Also keep a small in-process cache in front of Redis for the hottest keys. Measure origin QPS at expiry, not just hit ratio."
+    },
+    {
+      "id": 35,
+      "section": "Caching & Performance",
+      "question": "Local in-process cache vs. distributed cache (e.g. Redis): consistency, fan-out, and failure domains?",
+      "answer": "In-process cache is microseconds-fast and has no network, but each instance has its own copy—invalidation must fan out or you accept divergence, and a deploy flushes everything (thundering herd). Redis/Memcached is a shared, larger working set with one consistency story, but it is a new failure domain: a cache outage should fall back to the store, not 500 the site. Use local as an L1 for tiny hot keys and distributed as L2. Never put data you cannot rebuild solely in an ephemeral cache."
+    },
+    {
+      "id": 36,
+      "section": "Caching & Performance",
+      "question": "Where would you place caches in a typical web stack (CDN, edge, app, DB query cache)? What each layer filters.",
+      "answer": "CDN/edge: public, highly reusable bytes (assets, cacheable GETs)—filters global traffic from origin. App/BFF: computed responses and session-adjacent data. Distributed cache: shared hot entities and query results. DB buffer pool/query cache: pages you already decided to store relationally. Each layer should have a smaller, hotter working set than the one below. Caching the same object in four places without a coherency plan (hash URLs, TTL, invalidation events) creates mystery staleness. Start at the outside (CDN) for static, then add app caches for personalized hot paths."
+    },
+    {
+      "id": 37,
+      "section": "Caching & Performance",
+      "question": "How do you measure cache effectiveness (hit ratio, latency saved) and know when caching is the wrong fix?",
+      "answer": "Track hit ratio (requests and bytes), origin QPS, p99 with/without cache, error rate on cache miss, and memory eviction rate. A high hit ratio on tiny keys can still lose if misses are huge or the cache adds failure modes. Caching is the wrong fix for write-heavy data with no reuse, unbounded unique keys (user-specific uncacheable HTML), missing indexes, or correctness that cannot tolerate staleness. If the working set does not fit and hits stay low, buy a better query path (index, replica, materialized view) instead of a bigger Redis."
+    },
+    {
+      "id": 38,
+      "section": "Caching & Performance",
+      "question": "What is queue-based load leveling, and how does it protect a downstream database during traffic spikes?",
+      "answer": "Azure's Queue-Based Load Leveling puts a queue between bursty producers and a worker that drains at a safe rate, so the database sees smooth write QPS instead of a thundering herd. The user-facing API enqueues and returns quickly (or 202); workers scale out with competing consumers up to a concurrency cap. You must bound the queue, define overflow (shed, degrade, DLQ), and tell the user the work is async. It trades freshness and complexity for survival under spikes—not a substitute for capacity planning."
+    },
+    {
+      "id": 39,
+      "section": "Caching & Performance",
+      "question": "How do HTTP Cache-Control, ETags, and CDN TTLs interact with application-level caches?",
+      "answer": "Cache-Control (max-age, s-maxage, private/public, stale-while-revalidate) tells browsers and CDNs what they may store; ETag/If-None-Match enables cheap 304 revalidation when the body is unchanged. App caches (Redis) are orthogonal: they do not honor HTTP headers unless you program that. A common design: hashed static URLs with long CDN TTL; API GETs with short s-maxage plus ETag; Redis for personalized fragments that must never be public (Cache-Control: private). Mismatched TTLs (CDN 24h, Redis 30s) make bugs you cannot reproduce in one layer."
+    },
+    {
+      "id": 40,
+      "section": "Caching & Performance",
+      "question": "When is caching the wrong fix, and what alternatives should you consider first?",
+      "answer": "Skip a cache when reuse is low, writes dominate, keys are unique per request, or the real bug is an N+1 query or missing index. Prefer a covering index, a read replica, a materialized view, or a CQRS read model that is updated on write. Caching a wrong query multiplies the wrongness and adds invalidation debt. Interview signal: name the access pattern and the staleness you can tolerate before you draw a Redis box."
+    },
+    {
+      "id": 41,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "Compare message queues (competing consumers) with pub/sub. When does each fit?",
+      "answer": "A queue delivers each message to one consumer in a group (work distribution, Azure Competing Consumers)—use it for jobs: send email, transcode, charge a card. Pub/sub fans each message out to many independent subscribers (Azure Publisher-Subscriber)—use it for events many systems must see: \"order placed\" to inventory, email, and analytics. Many brokers offer both (SNS+SQS, Kafka consumer groups vs. multiple groups). Choose queue when work must happen once; pub/sub when each bounded context reacts independently. Do not use a shared queue as an implicit event bus of record."
+    },
+    {
+      "id": 42,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "What is at-most-once, at-least-once, and exactly-once delivery? What do most systems actually guarantee?",
+      "answer": "At-most-once: fire and forget—may lose messages, never duplicates. At-least-once: retry until ack—no loss if the producer and broker are durable, but duplicates after crashes/timeouts. Exactly-once is usually \"effectively once\": at-least-once plus idempotent consumers and/or broker transactions (Kafka EOS) so side effects apply once. Most production queues are at-least-once; claiming true exactly-once across email providers or HTTP APIs is a lie unless you have idempotency keys end to end. Design consumers as if every message can arrive twice."
+    },
+    {
+      "id": 43,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "Why must consumers be idempotent when using at-least-once delivery? Sketch an idempotent consumer approach.",
+      "answer": "At-least-once means the same message (or a retry with the same business key) can be processed after a crash between side effect and ack. Azure Idempotent Consumer: record a dedupe key (message id or natural business id) in a processed-message store in the same local transaction as the side effect, or use a unique constraint so the second apply is a no-op. Make handlers put-if-absent, not increment-blindly. Without this, retries double-charge cards and double-ship orders. Idempotency is part of the contract, not an optimization."
+    },
+    {
+      "id": 44,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "Explain poison messages and dead-letter queues. Operational playbook when DLQ depth grows.",
+      "answer": "A poison message fails repeatedly (bad payload, missing field, persistent downstream 400) and would block a partition or retry forever. After N attempts, move it to a DLQ so the main pipeline proceeds. When DLQ depth grows: alert, inspect a sample, classify (bug vs. contract vs. dependency), fix code or data, then replay or discard with an audit trail. Never auto-delete a DLQ you have not characterized. Growing DLQ is a product incident if those messages represent money or user-visible work."
+    },
+    {
+      "id": 45,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "How do you design for ordered processing without blocking unrelated message groups (e.g. sequential convoy)?",
+      "answer": "Global FIFO is a scalability trap: one slow/poison message stalls everything (sequential convoy). Instead, order only where the domain needs it—per user, order, or session—via Kafka partitions, SQS FIFO message-group IDs, or an ordering key. Unrelated groups proceed in parallel. Accept that keys hashing to one partition can still hotspot; split hot keys if needed. If you do not need order, do not pay for it."
+    },
+    {
+      "id": 46,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "What is the Competing Consumers pattern, and how does it enable horizontal scale of workers?",
+      "answer": "Multiple worker instances pull from the same queue; the broker gives each message to one consumer, so adding workers increases drain rate (Azure Competing Consumers). Scale on lag/age/CPU up to a safe cap that the database and downstream APIs can take. Need idempotency, visibility timeouts, and prefetch limits so a dying worker's in-flight messages redeliver. This is how you absorb spikes without sizing the HTTP tier for the worst-case write amplification."
+    },
+    {
+      "id": 47,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "When would you use a claim-check pattern for large payloads on a message bus?",
+      "answer": "Brokers have size limits and large messages hurt fan-out, memory, and retries. Claim-check (Azure): store the blob in object storage, put a reference (claim) on the bus, and let consumers fetch the payload. Use it for video, email attachments, or multi-megabyte documents. Secure the claim (signed URL, expiry), handle orphan blobs with lifecycle rules, and do not put secrets only in the object without authz. The bus stays fast and cheap; the object store holds bulk bytes."
+    },
+    {
+      "id": 48,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "How do retries with exponential backoff and jitter reduce retry storms compared to synchronized immediate retries?",
+      "answer": "Immediate synchronized retries (every client waits 1s, then 2s, together) recreate a thundering herd after a blip. Exponential backoff spreads attempts; AWS's \"Exponential Backoff And Jitter\" shows that adding randomness (full jitter: sleep = random(0, min(cap, base*2^attempt))) avoids aligned waves and cuts peak load. Combine with retry budgets, idempotency, and a circuit breaker so you stop retrying a clearly down dependency. Timeouts without jittered retries are a self-DDoS kit."
+    },
+    {
+      "id": 49,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "Outline an event-driven workflow that replaces a long synchronous request with Async Request-Reply.",
+      "answer": "Client POSTs work; API writes a job, returns 202 Accepted plus a status URL or correlation id (Azure Asynchronous Request-Reply). A worker completes the job and updates status or callbacks/webhooks the client. The user polls, subscribes over WebSocket, or follows a redirect when done. This keeps HTTP request timeouts out of 30-second transcodes and lets you retry workers independently. Document the status resource, idempotency of create, and how failures appear to the client."
+    },
+    {
+      "id": 50,
+      "section": "Messaging, Queues & Async Processing",
+      "question": "What observability do you need on a messaging pipeline (lag, age, throughput, error rate)?",
+      "answer": "Minimum: produce/consume throughput, consumer lag (or oldest-message age), in-flight/visibility count, error rate, DLQ depth, and handler latency. Lag says you are behind; age says the user is waiting; errors vs. retries distinguish poison from overload. Alert on age/SLO and DLQ, not only \"queue length > N\" (length without consume rate is ambiguous). Trace ids on messages plus a processing span make a failed order reconstructable. Partition skew (one hot key) shows up as one consumer at 100% while others idle."
+    },
+    {
+      "id": 51,
+      "section": "Reliability, Observability & Operations",
+      "question": "Explain the Circuit Breaker pattern: Closed, Open, and Half-Open states. How does it differ from Retry?",
+      "answer": "Closed: calls flow, failures increment a windowed count. Open: after a threshold, fail fast for a timeout so the dependency can recover and you do not pile threads. Half-open: allow a probe; success closes, failure re-opens (Azure Circuit Breaker). Retry assumes a transient fault will succeed soon; a breaker assumes a persistent fault and sheds load. Use retries with jitter for blips, a breaker for sustained 5xx/timeouts, and a fallback (cache, default, degrade). Retrying through an open dependency is how you cascade."
+    },
+    {
+      "id": 52,
+      "section": "Reliability, Observability & Operations",
+      "question": "What is the Bulkhead pattern, and how does it limit blast radius?",
+      "answer": "Bulkheads isolate resources—thread pools, connection pools, queues, or even clusters—so a failure or overload in one dependency cannot consume the whole process (Azure Bulkhead, ship-compartment metaphor). Example: separate HTTP pools for payments vs. recommendations so a stuck payment host does not exhaust the only executor. Combine with timeouts so isolated pools actually free up. Multi-tenant systems apply the same idea per tenant (quotas, reserved concurrency). Isolation costs efficiency; apply it on the paths that can take the site down."
+    },
+    {
+      "id": 53,
+      "section": "Reliability, Observability & Operations",
+      "question": "Define the \"four golden signals\" commonly used for user-facing systems (latency, traffic, errors, saturation).",
+      "answer": "Google SRE: if you can only measure four things on a user-facing service, measure latency, traffic, errors, and saturation. Latency is time to serve (split success vs. failure—fast 500s lie). Traffic is demand (QPS, sessions). Errors are failed requests (explicit 5xx, implicit wrong 200s, or SLO-policy \"too slow\"). Saturation is how full the constrained resource is (CPU, IO, queue depth), often with a utilization target below 100%. Page on symptoms in these four; use white-box metrics to debug causes."
+    },
+    {
+      "id": 54,
+      "section": "Reliability, Observability & Operations",
+      "question": "What is observability per OpenTelemetry's primer? How do traces, metrics, and logs complement each other?",
+      "answer": "OTel: observability lets you ask \"why is this happening?\" about unknown-unknowns from the outside, if the app emits enough signals. Traces/spans show one request's path across services; metrics aggregate rates, histograms, and SLIs cheaply; logs capture discrete events and error detail. Together: metrics page you, traces show which hop, logs explain the exception. Instrument once with context propagation (trace id) so the three correlate. An app is \"properly instrumented\" when you rarely need a new log line to debug production."
+    },
+    {
+      "id": 55,
+      "section": "Reliability, Observability & Operations",
+      "question": "How would you set an availability SLO and compute the monthly error budget for 99.9%?",
+      "answer": "Pick a user-centric SLI (e.g., successful non-5xx requests at the LB, or probe success). Set SLO = 99.9% over a 28- or 30-day window. Error budget = 100% - 99.9% = 0.1%. In 30 days that is about 43.2 minutes of full downtime, or 0.1% of requests (SRE workbook: 3M requests => 3,000 error budget). Track burn rate; if a single incident spends half the budget, freeze risky launches and fix reliability. Do not set 99.99% unless the product and cost model justify ~4 minutes/month."
+    },
+    {
+      "id": 56,
+      "section": "Reliability, Observability & Operations",
+      "question": "Why might an SRE intentionally induce controlled unavailability if a dependency is \"too reliable\"?",
+      "answer": "If a dependency is so reliable that callers never exercise timeouts, retries, or fallbacks, those paths rot—then a real outage becomes a cascade. SRE and GCP reliability guidance: test recovery, and do not depend on luck. Controlled fault injection (chaos, game days, DiRT-style drills) spends a little error budget to prove graceful degradation. Also, an internal SLO much tighter than what users need wastes engineering; you may even loosen an SLO to regain innovation budget. The point is practiced failure, not vandalism."
+    },
+    {
+      "id": 57,
+      "section": "Reliability, Observability & Operations",
+      "question": "What is chaos / failure testing, and how does it relate to Google Cloud's \"test recovery from failures\" principle?",
+      "answer": "Chaos/failure testing deliberately injects faults (kill instances, add latency, drop a zone, expire certs) in a controlled way to see if detection, failover, and playbooks work. GCP's Well-Architected reliability pillar lists performing tests for recovery from failures and from data loss as core principles—backups you never restore are fiction. Start with game days in staging, then limited production experiments with abort criteria and an error-budget cap. Automate the boring faults; reserve humans for novel ones."
+    },
+    {
+      "id": 58,
+      "section": "Reliability, Observability & Operations",
+      "question": "Describe health-endpoint monitoring and why dependency checks belong (carefully) on readiness, not always liveness.",
+      "answer": "A health endpoint is a cheap probe the platform polls. Liveness failures restart the process—so a liveness check that calls a down database will crash-loop the whole fleet. Readiness failures only remove the instance from LB rotation, which is the right place for \"I am warmed up and my critical deps look OK\"—and even then, cache the dep check and fail open/closed deliberately. Many teams keep liveness as \"process event loop is alive\" and use black-box probes for user-visible symptoms. Health checks that are too clever become outage amplifiers."
+    },
+    {
+      "id": 59,
+      "section": "Reliability, Observability & Operations",
+      "question": "How do timeouts, retries, and deadlines propagate across a microservice call chain to avoid retry amplification?",
+      "answer": "Set a remaining deadline on the inbound request and pass it downstream so each hop knows how long it may work (deadline propagation). Retries without a shared budget multiply traffic: 3 retries across 4 hops is 3^4 worst-case. Use a retry budget, idempotency, jitter, and do not retry when the deadline is already expired or the breaker is open. Hedged/speculative retries help tails only if the extra load is capped. Interview phrase: \"timeouts are not optional; unbounded waits hold bulkheads open.\""
+    },
+    {
+      "id": 60,
+      "section": "Reliability, Observability & Operations",
+      "question": "What belongs in a blameless postmortem after a production incident?",
+      "answer": "A blameless postmortem records timeline, user impact, detection/mitigation/resolution, contributing factors, what went well, and concrete follow-ups with owners—without naming villains (Google SRE culture). Include graphs, how the error budget was spent, and why guards failed (missing SLO, no pager, bad rollout). Action items should prevent the class of failure (test restore, add a breaker), not \"try harder.\" Share widely so other teams learn. If people fear blame, you will get silence instead of root causes."
+    },
+    {
+      "id": 61,
+      "section": "Classic Design Problems",
+      "question": "Design a URL shortener. How do you generate unique short codes at scale, and where are the write/read bottlenecks?",
+      "answer": "Clarify: custom aliases, expiry, analytics, read:write ratio (usually huge). Generation: allocate a monotonic ID (Snowflake/DB sequence) and encode Base62, or hash the URL and resolve collisions with a suffix. Writes hit the mapping store (shard by short code) and optionally an async analytics pipeline; reads are cache/CDN-heavy—301 for permanent redirects caches at the edge, 302 if you need click counts. Bottlenecks: ID allocator, unique-index contention, hot keys for viral links, and cache stampedes. System Design Primer-style path: API + cache + sharded KV/SQL + async counters."
+    },
+    {
+      "id": 62,
+      "section": "Classic Design Problems",
+      "question": "Design a news feed / timeline. Fan-out on write vs. fan-out on read—tradeoffs for celebrities vs. normal users?",
+      "answer": "Fan-out on write: on post, push the item into each follower's precomputed inbox (fast reads, huge write amplification, celebrity nightmare). Fan-out on read: store posts per author and merge at read time (cheap writes, slow/complex reads). Hybrid: precompute for normal users; for celebrities, fan-out on read or push only to online/active followers. Rank with a mix of recency and a scoring model; cache the first pages. Interview: state feed size, fan-out ratio, consistency (must I see my own post immediately?), and how you bound celebrity cost."
+    },
+    {
+      "id": 63,
+      "section": "Classic Design Problems",
+      "question": "Design a rate limiter for an API gateway. Token bucket vs. sliding window; where to store counters; distributed consistency?",
+      "answer": "Token bucket allows short bursts then steady rate; sliding window (or sliding log) is smoother and fairer than a fixed window's boundary burst. Store counters in Redis with Lua/INCR+EXPIRE or a local limiter plus a global one; local-only is racy across replicas. Exact global consistency is rarely required—eventual over-allow of a few requests is OK if you protect the origin. Azure Rate Limiting: apply at the edge by identity and cost. Return 429, isolate tenants, and use separate buckets for expensive endpoints."
+    },
+    {
+      "id": 64,
+      "section": "Classic Design Problems",
+      "question": "Design a chat / messaging system. How do you deliver messages in near-real-time and store conversation history?",
+      "answer": "Online delivery: connection gateways (WebSocket/HTTP/2) hold user sessions; a pub/sub or partitioned log routes messages to the gateway that owns the socket. History: append-only store keyed by conversation id (Cassandra/Dynamo/SQL shard), with pagination and optional search index. Presence and typing are ephemeral (Redis + TTL). Group chat is fan-out to members (or to a channel topic); 1:1 can be a single inbox pair. Guarantee at-least-once plus idempotent message ids; unread/receipts are a separate write path. Scale gateways independently from storage."
+    },
+    {
+      "id": 65,
+      "section": "Classic Design Problems",
+      "question": "Design a search autocomplete service. Trie / prefix index placement, freshness, and ranking under high QPS.",
+      "answer": "Autocomplete is an extremely hot, read-mostly prefix lookup. Keep a trie, radix tree, or prefix-partitioned inverted index in memory (per shard by first characters), returning top-k by frequency/CTR with a personalization boost. Update asynchronously from query logs so freshness is minutes, not milliseconds. Cache the hottest prefixes at CDN/edge (they are public and tiny). Cap result size, debounce on the client, and degrade to a smaller k if the shard is saturated. Watch unique-prefix cardinality so memory does not explode."
+    },
+    {
+      "id": 66,
+      "section": "Classic Design Problems",
+      "question": "Design a video streaming platform's upload-to-playback path. Transcoding pipeline, CDN, adaptive bitrate—bottlenecks?",
+      "answer": "Upload to object storage (pre-signed URL), then an async transcoding pipeline produces an ABR ladder (HLS/DASH segments + manifest). Playback hits a CDN; the player switches bitrates from buffer/bandwidth. Bottlenecks: transcode CPU/GPU, origin egress if the CDN misses, storage of many renditions, and DRM/auth for licensed content. Use origin shield, packager caches, and claim-check messages between upload and workers. Measure startup time, rebuffer rate, and error rate—not only upload success."
+    },
+    {
+      "id": 67,
+      "section": "Classic Design Problems",
+      "question": "Design a distributed web crawler. Politeness, frontier queue, deduplication, and storage of the web graph.",
+      "answer": "Frontier queue of URLs, sharded by host so you can enforce politeness (per-domain QPS, robots.txt, crawl-delay). Normalize URLs and dedupe with a Bloom filter plus a durable seen-set to avoid recrawling. Fetchers write raw content to object storage and emit links back to the frontier; store the web graph (edges) separately for PageRank-like jobs. Handle traps (calendars, session IDs), crawler ethics, and backoff on 429/5xx. Scale fetchers horizontally; the seen-set and per-host queues are the hard state."
+    },
+    {
+      "id": 68,
+      "section": "Classic Design Problems",
+      "question": "Design a ride-matching or nearby-drivers service. Geospatial indexes, location update rates, and matching latency.",
+      "answer": "Drivers stream locations; you throttle updates (seconds) and write into a geo index (geohash/S2/H3 cells, Redis GEO, or a spatial DB). Matching queries nearby cells, filters ETA/constraints, and assigns with a short lease to prevent double-match. Hot downtown cells need finer geohashes and more compute; idle rural cells are cheap. Consistency: an assigned ride must be unique (compare-and-set on driver state). Optimize matching latency (low hundreds of ms) separately from location freshness (a few seconds is OK)."
+    },
+    {
+      "id": 69,
+      "section": "Classic Design Problems",
+      "question": "Design a notification system (email/push/SMS). Fan-out, preference/unsubscribe, and provider failover.",
+      "answer": "Ingest events, check user preferences/unsubscribe/quiet hours, then fan-out to channel workers (email/SMS/push) via queues. Templates + idempotency keys prevent duplicate sends on retry. Provider failover: primary ESP/SMS with a secondary, plus per-provider circuit breakers and rate limits. Store delivery status for support and compliance (CAN-SPAM/TCPA-style consent). Scale with competing consumers and claim-check for large email bodies. Never synchronously send SMS on the user request path."
+    },
+    {
+      "id": 70,
+      "section": "Classic Design Problems",
+      "question": "Walk through how you would estimate capacity (QPS, storage, bandwidth) before drawing boxes—what numbers do interviewers expect?",
+      "answer": "Clarify functional and non-functional requirements, then do back-of-envelope: DAU, requests/user/day, peak/average ratio (often 2–5x) => QPS; object size * writes * retention * replicas => storage; response size * QPS => egress. State assumptions out loud (1 M DAU, 10 reads/user, 0.1 writes...). Then draw a simple path (LB, app, cache, DB, queue) and deep-dive the bottleneck you just quantified. Interviewers want order-of-magnitude sanity and explicit peak/headroom, not fake precision. Revisit numbers when you add fan-out or transcoding."
+    },
+    {
+      "id": 71,
+      "section": "Modern Distributed Systems",
+      "question": "Monolith vs. microservices: what organizational and technical conditions justify the split?",
+      "answer": "Split when independent deploy/scale/failure domains pay for the network and consistency tax—and when teams own clear bounded contexts (Conway's law). A modular monolith is often better until you have multiple teams, uneven scale, or a technology constraint (e.g., a CPU-heavy worker). Microservices without org boundaries become a distributed monolith: sync call graphs, shared DBs, and coupled releases. Justify with a concrete pain (deploy lock, scaling a hot module, compliance isolation), not fashion. You can extract one service via Strangler Fig instead of a big-bang rewrite."
+    },
+    {
+      "id": 72,
+      "section": "Modern Distributed Systems",
+      "question": "What problems does a service mesh (e.g. Istio) address without changing application code?",
+      "answer": "A service mesh is an infrastructure layer that adds traffic management, security, and observability to service-to-service calls via proxies (Istio/CNCF). Typical wins: mTLS and identity, retries/timeouts/outlier detection, canary and percentage routing, and consistent metrics/traces—without each app reimplementing them. Cost: extra hop, YAML complexity, and a control plane you must run. Istio supports sidecar or ambient data planes. Use a mesh when you have many services and uneven library discipline; skip it for two services and a load balancer."
+    },
+    {
+      "id": 73,
+      "section": "Modern Distributed Systems",
+      "question": "Explain the Sidecar pattern and how it relates to service-mesh data planes.",
+      "answer": "Sidecar (Azure): a helper container/process colocated with the app, sharing fate and network namespace—logs shipper, proxy, or secrets agent. Mesh data planes historically inject an Envoy sidecar next to each pod to intercept traffic. Ambient/sidecar-less modes move some of that to a shared node proxy plus optional waypoints, reducing per-pod cost. Sidecars isolate upgrades of platform concerns from app code but add memory and a failure mode (proxy crash = app unreachable). Keep sidecars boring and resource-capped."
+    },
+    {
+      "id": 74,
+      "section": "Modern Distributed Systems",
+      "question": "How do you approach multi-region active-active vs. active-passive? What consistency and failover costs appear?",
+      "answer": "Active-passive: one region takes writes; the other is standby (pilot light to hot). Failover is DNS/LB plus data replication lag (RPO) and runbook time (RTO). Active-active: both regions serve; you need a data strategy—regional primaries, CRDTs, or a globally consistent DB (Spanner-like) that costs commit latency. Conflicts, sticky sessions, and \"which region owns this user\" become product issues. Active-active buys lower user latency and faster regional evacuation at the price of consistency engineering. State RPO/RTO before choosing."
+    },
+    {
+      "id": 75,
+      "section": "Modern Distributed Systems",
+      "question": "What is the Strangler Fig pattern for migrating off a legacy monolith?",
+      "answer": "Strangler Fig (Azure): put a facade (gateway/proxy) in front of the legacy system and incrementally route slices of traffic to new services until nothing remains, then retire the old tree. You migrate by capability (checkout, login), not by layer, and keep a rollback path. Combine with the anti-corruption layer so new models are not infected by legacy schemas. Works well with feature flags and dual-write/CDC during the overlap. Avoid a multi-year \"new monolith\" beside the old one with no strangling plan."
+    },
+    {
+      "id": 76,
+      "section": "Modern Distributed Systems",
+      "question": "How do you implement multi-tenant rate limiting and isolation so one noisy tenant cannot starve others?",
+      "answer": "Give each tenant a quota (token bucket) and, for noisy-neighbor risk, reserved concurrency or separate bulkheads (queues, compute pools, even clusters for enterprise). Fairness: weighted limits, priority lanes for paid SKUs, and cost-based units (search is more expensive than GET). Enforce at the edge and again at the data plane. Isolation is a spectrum: shared process with per-tenant keys, to dedicated shards, to dedicated accounts. Measure per-tenant saturation, not only global QPS, or one customer will hide in the average."
+    },
+    {
+      "id": 77,
+      "section": "Modern Distributed Systems",
+      "question": "Describe eventual-consistency patterns you would use across microservices (outbox, saga, CQRS) and their failure modes.",
+      "answer": "Transactional outbox: write business row and outbox event in one local ACID transaction, then publish—avoids dual-write loss. Saga: multi-step business flow with compensations (see Data Storage). CQRS: async projections for reads. Failure modes: publisher lag, lost messages without at-least-once+idempotency, dual-write if someone \"just emits after commit,\" saga compensations that fail, and read models that never catch up. CDC from the WAL is a robust outbox alternative. Always show how you detect and repair stuck workflows."
+    },
+    {
+      "id": 78,
+      "section": "Modern Distributed Systems",
+      "question": "What is static stability (pre-provisioning capacity for failover) vs. reactive autoscaling during a regional event?",
+      "answer": "AWS (REL11-BP05 and the Builders' Library): static stability means the remaining AZs already have capacity to take the load without calling the control plane or waiting for scale-out—avoid bimodal \"works only when autoscaling succeeds.\" Reactive autoscaling is cheaper in the happy path but can fail when the control plane is impaired or cold starts are slow. Pattern: N+1 or N+2 pre-provisioned, scale slowly for organic growth, and do not depend on launching instances during an AZ loss. Interview: \"we overprovision 50% across three AZs so one AZ can disappear.\""
+    },
+    {
+      "id": 79,
+      "section": "Modern Distributed Systems",
+      "question": "How would you design feature flags and progressive delivery (canary / percentage rollout) safely?",
+      "answer": "Flags decouple deploy from release: ship dark, enable for staff, then a percentage canary, then 100%, with a kill switch. Progressive delivery (mesh or ingress weights, or flag evaluations) needs SLOs on the canary slice, fast rollback, and sticky assignment so a user does not flip every request. Guard flags with defaults that fail safe, audit logs, and expiry so the flag catalog does not become a second codebase. Never combine a risky schema migration with a flag you cannot reverse. Observe both variants (A/B metrics) before you delete the old path."
+    },
+    {
+      "id": 80,
+      "section": "Modern Distributed Systems",
+      "question": "Summarize a Well-Architected reliability checklist you would apply before declaring a system \"production ready.\"",
+      "answer": "From AWS/GCP reliability pillars: user-centric SLOs and an error budget; redundancy and horizontal scale (no SPOF); static stability for AZ loss; observability (golden signals + traces); timeouts/retries/breakers and graceful degradation; backups with tested restore (RPO/RTO); change management (canaries, rollbacks); and practiced failure recovery plus blameless postmortems. Also: dependency SLOs, capacity headroom, and security basics (authn, secrets, TLS). \"Production ready\" means you can detect, mitigate, and restore—not that the happy path demoed once."
+    }
+  ]
+}

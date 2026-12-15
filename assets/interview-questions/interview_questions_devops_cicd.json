@@ -1,0 +1,486 @@
+{
+  "topic": "DevOps & CI/CD",
+  "source": "interview_questions_devops_cicd_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "DevOps Culture & Principles",
+      "question": "What is DevOps, and how does it differ from simply buying CI tools?",
+      "answer": "DevOps is a cultural and organizational approach that unites development and operations around shared ownership of delivery, reliability, and feedback—not a single product. Tools (CI servers, IaC, containers) enable the practice, but without collaboration, automation of the path to production, and learning from incidents, tooling alone recreates silos. Interview answers should emphasize shared goals, small batches, and continuous improvement over tool names."
+    },
+    {
+      "id": 2,
+      "section": "DevOps Culture & Principles",
+      "question": "Explain Continuous Integration vs Continuous Delivery vs Continuous Deployment.",
+      "answer": "Continuous Integration (CI) means every developer integrates to a shared mainline at least daily, verified by an automated build and tests so integration errors surface quickly. Continuous Delivery keeps the mainline always releasable so going to production is a business decision via an automated pipeline. Continuous Deployment goes further: every green mainline change is automatically released to production. CI is the foundation; CD/Deploy extend the pipeline past the team’s integration environment."
+    },
+    {
+      "id": 3,
+      "section": "DevOps Culture & Principles",
+      "question": "What are the core practices of Continuous Integration according to Fowler’s guidance?",
+      "answer": "Key practices include: everything in a version-controlled mainline; an automated, self-testing build; everyone pushing to mainline at least daily; every push triggering a build; fixing broken builds immediately; keeping the commit build fast; hiding unfinished work (feature flags/keystones); testing in production-like environments; visible build status; and automating deployment. Semi-integration (only pulling mainline into long-lived feature branches) is not full CI."
+    },
+    {
+      "id": 4,
+      "section": "DevOps Culture & Principles",
+      "question": "How do CALMS / Three Ways framing help explain DevOps in interviews?",
+      "answer": "CALMS (Culture, Automation, Lean, Measurement, Sharing) stresses that tools sit inside culture and feedback. The Three Ways emphasize flow (left-to-right delivery), feedback (right-to-left signals from prod), and continual learning/experimentation. Use them to structure answers about reducing batch size, amplifying feedback loops, and blameless improvement rather than listing vendors."
+    },
+    {
+      "id": 5,
+      "section": "DevOps Culture & Principles",
+      "question": "What is “shift left,” and how does it apply beyond security?",
+      "answer": "Shift left means moving quality, security, testing, and operability concerns earlier in the lifecycle—into design, local checks, and CI—rather than discovering them only in staging or production. Examples: lint/SAST in PRs, contract tests before merge, IaC policy checks before apply, and production readiness reviews during design. It shortens feedback and lowers the cost of defects."
+    },
+    {
+      "id": 6,
+      "section": "DevOps Culture & Principles",
+      "question": "Contrast trunk-based development with long-lived feature branches for DevOps teams.",
+      "answer": "Trunk-based / true CI keeps branches short (hours) and integrates frequently to main, using flags or incremental design to hide WIP. Long-lived feature branches delay full integration, inflate merge risk, and weaken refactoring. DORA-aligned research associates fewer active branches and daily merges to main with higher performance. Pull-request builds on isolated branches alone are not Continuous Integration."
+    },
+    {
+      "id": 7,
+      "section": "DevOps Culture & Principles",
+      "question": "What does “you build it, you run it” imply for on-call and ownership?",
+      "answer": "Teams that ship a service share operational responsibility: monitoring, runbooks, on-call, and post-incident learning—not a separate ops team absorbing all production pain. That feedback improves design (SLIs, graceful degradation, safer releases). It does not mean every developer pages alone without platform support; good DevOps pairs product ownership with platform/SRE enablement."
+    },
+    {
+      "id": 8,
+      "section": "DevOps Culture & Principles",
+      "question": "How should a DevOps team use DORA metrics without gaming them?",
+      "answer": "Track deployment frequency, lead time for changes, change fail rate, and time to restore as signals of delivery health—not individual scorecards. Pair them with customer outcomes and reliability (SLOs). Optimize flow and quality together; forcing frequency without tests or rollback raises fail rate. Use trends and qualitative retros, not vanity dashboards."
+    },
+    {
+      "id": 9,
+      "section": "DevOps Culture & Principles",
+      "question": "What is Platform Engineering’s relationship to DevOps?",
+      "answer": "Platform teams provide self-service paved roads (CI templates, environments, observability, golden paths) so product teams can deliver safely without reinventing pipelines. Done well, this scales DevOps practices; done poorly, it becomes a new ticket-driven bottleneck. Interview answers should stress product thinking for the platform and clear interfaces (APIs, docs, SLAs)."
+    },
+    {
+      "id": 10,
+      "section": "DevOps Culture & Principles",
+      "question": "Describe a healthy blameless postmortem culture and why it matters for delivery.",
+      "answer": "Blameless postmortems examine system and process contributors to failure, capture timelines and contributing factors, and produce actionable follow-ups—without punishing honest mistakes. Psychological safety increases reporting and learning; blame drives hiding and slower recovery. Close the loop by tying remediations to pipeline, IaC, tests, or runbooks so incidents improve the delivery system."
+    },
+    {
+      "id": 11,
+      "section": "CI Pipelines & Build Systems",
+      "question": "What are the main components of a GitHub Actions workflow?",
+      "answer": "A workflow is a YAML automation under .github/workflows, triggered by events (push, pull_request, schedule, workflow_dispatch, etc.). It contains one or more jobs that run on runners (GitHub-hosted or self-hosted); jobs are parallel by default or ordered via needs. Each job has ordered steps that run scripts or reusable actions. Matrices fan out the same job across OS/language versions."
+    },
+    {
+      "id": 12,
+      "section": "CI Pipelines & Build Systems",
+      "question": "How does GitLab CI structure pipelines with stages, jobs, and needs?",
+      "answer": "GitLab pipelines are defined in .gitlab-ci.yml. Jobs are the units runners execute; stages group jobs so stages run sequentially while jobs in a stage run in parallel by default. The needs keyword creates a directed dependency graph so jobs can start as soon as their dependencies finish, often faster than strict stage barriers. Branch, merge-request, parent-child, and multi-project pipelines are common patterns."
+    },
+    {
+      "id": 13,
+      "section": "CI Pipelines & Build Systems",
+      "question": "Compare Declarative vs Scripted Jenkins Pipeline and why Jenkinsfile-in-SCM matters.",
+      "answer": "Declarative Pipeline uses a structured pipeline { } DSL aimed at readability and common CD patterns; Scripted Pipeline is more imperative Groovy inside node blocks. Both share many steps (sh, junit, etc.). Checking a Jenkinsfile into SCM gives Pipeline-as-code: reviewable history, branch/PR automation, and a single source of truth versus UI-only freestyle jobs."
+    },
+    {
+      "id": 14,
+      "section": "CI Pipelines & Build Systems",
+      "question": "What is a commit build vs a deployment pipeline (staged build)?",
+      "answer": "The commit (or pre-merge) build must be fast—compile, unit tests, light checks—so developers get feedback within minutes (often a ~10-minute target). A deployment pipeline stages slower verification afterward: integration tests, security scans, performance, progressive deploy. Failures in later stages should feed stronger tests back into the commit stage when possible."
+    },
+    {
+      "id": 15,
+      "section": "CI Pipelines & Build Systems",
+      "question": "How do you keep CI builds fast without sacrificing signal?",
+      "answer": "Cache dependencies carefully, parallelize independent jobs/tests, use test doubles for slow externals in the commit stage, shard tests, and fail fast on lint/typecheck. Prefer incremental builds and remote cache where available. Avoid serializing unrelated work behind a single agent; use ephemeral, sized runners. Measure p50/p95 pipeline duration and treat regressions as defects."
+    },
+    {
+      "id": 16,
+      "section": "CI Pipelines & Build Systems",
+      "question": "What should be cached in CI, and what are the risks?",
+      "answer": "Cache language package managers, build tool outputs, and sometimes Docker layers—keyed by lockfiles or content hashes so invalidation is correct. Never cache secrets or mutable “latest” artifacts as truth. Stale caches cause flaky “works in CI” ghosts; prefer hermetic, reproducible inputs and explicit cache keys. Publish immutable build artifacts separately from caches."
+    },
+    {
+      "id": 17,
+      "section": "CI Pipelines & Build Systems",
+      "question": "Explain artifact management: what leaves CI and what stays ephemeral?",
+      "answer": "CI workspaces and agents are disposable; promote versioned, immutable artifacts (binaries, container images, SBOMs, test reports) to a registry or artifact store. Tag by commit SHA/build ID, not floating latest for production. Downstream CD should deploy those exact digests. Discard intermediate build directories; retain audit logs and provenance with the artifact."
+    },
+    {
+      "id": 18,
+      "section": "CI Pipelines & Build Systems",
+      "question": "How do matrix builds and fan-in/fan-out jobs help CI?",
+      "answer": "Matrices (GitHub Actions strategy.matrix, similar patterns elsewhere) run the same job across OS, runtime, or browser combinations for coverage. Fan-out builds packages in parallel; a fan-in packaging or gate job waits on needs/dependencies so release only proceeds if all variants pass. This models real CD graphs better than one monolithic job."
+    },
+    {
+      "id": 19,
+      "section": "CI Pipelines & Build Systems",
+      "question": "What is Pipeline-as-Code, and why prefer it over UI-configured jobs?",
+      "answer": "Pipeline-as-code stores workflow definitions beside the app (Jenkinsfile, Actions YAML, .gitlab-ci.yml), enabling review, rollback, and consistency across branches. UI-only jobs drift, lack audit trails, and resist reuse. Shared libraries/reusable workflows further reduce copy-paste while keeping versioned interfaces."
+    },
+    {
+      "id": 20,
+      "section": "CI Pipelines & Build Systems",
+      "question": "How should teams handle flaky tests in CI?",
+      "answer": "Treat flakes as first-class defects: quarantine with visibility, track flake rate, and fix root causes (time, order, shared state, external I/O). Blind retries hide signal and slow pipelines. Prefer deterministic seeds, test isolation, and contract fakes. Gate merges on green non-flaky suites; never normalize “retry until green” as process."
+    },
+    {
+      "id": 21,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "What makes an environment progression (dev → staging → prod) safe?",
+      "answer": "Environments should be as similar as practical (parity of config shape, data patterns, networking), provisioned from the same IaC, and receive the same immutable artifact digests. Differences should be intentional (scale, secrets, feature flags), not snowflake manual tweaks. Promote by artifact and config change, not by rebuilding from a different commit."
+    },
+    {
+      "id": 22,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "Explain blue-green deployment and its rollback story.",
+      "answer": "Blue-green keeps two production-like environments; one (blue) serves live traffic while green receives the new version and final validation. A router/load balancer cutover switches traffic to green; if issues appear, switch back to blue for fast rollback. Schema changes need expand/contract discipline so both colors can coexist briefly. It also exercises standby/DR switching regularly."
+    },
+    {
+      "id": 23,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "How does a canary release differ from blue-green?",
+      "answer": "A canary sends a small fraction of traffic (or users) to the new version while monitoring error rate, latency, and business KPIs before widening. Blast radius is smaller than an all-at-once cutover; rollback means shifting traffic back. Needs good metrics, automated analysis, and sticky/session awareness. Often combined with feature flags for finer control."
+    },
+    {
+      "id": 24,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "What is a rolling update, and when is it enough vs progressive delivery?",
+      "answer": "Rolling updates replace instances gradually (e.g., Kubernetes Deployment maxUnavailable/maxSurge) so capacity remains during rollout. Suitable for many stateless services with backward-compatible changes. Prefer canary/blue-green when you need tighter blast-radius control, automated metric gates, or instant environment-level rollback for high-risk changes."
+    },
+    {
+      "id": 25,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "How do feature flags support Continuous Delivery?",
+      "answer": "Flags decouple deploy from release: code can reach production dark while unfinished, then enable for cohorts or all users. They support A/B tests, kill switches, and safer rollbacks without redeploying. Manage flag lifecycle—remove stale flags—and protect flag evaluation config like other production config. Pair with monitoring so bad flags trip alerts quickly."
+    },
+    {
+      "id": 26,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "What is GitOps, and how does it change CD?",
+      "answer": "GitOps uses Git as the desired-state source of truth; a reconciler (e.g., Argo CD, Flux) continuously syncs clusters to declared manifests/Helm/Kustomize. CD becomes “merge to the ops repo / path,” with audit via Git history, drift detection, and self-heal. CI still builds/signs images; GitOps owns runtime apply. Manual kubectl drift is treated as a defect."
+    },
+    {
+      "id": 27,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "How do you handle database changes in continuous delivery?",
+      "answer": "Use evolutionary/expand-contract migrations: additive changes first, dual-write or backfill, switch reads, then remove old structures—each step reversible. Keep migration scripts versioned with app code; run them as automated pipeline steps with backups/locks as needed. Avoid expand-and-break deploys that require downtime or one-way schema cuts without rollback."
+    },
+    {
+      "id": 28,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "What are deployment freezes and why do high performers often avoid long ones?",
+      "answer": "Long freezes batch risk and atrophy release muscle; when the freeze lifts, large changes collide. Prefer always-releasable mainlines, smaller batches, and progressive delivery so holidays/events use tighter change management (extra review, canaries) instead of stopping the pipeline. Emergency hotfixes still need a rehearsed path."
+    },
+    {
+      "id": 29,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "Explain environment protection rules (approvals, wait timers, protected branches).",
+      "answer": "CD platforms gate prod with required reviewers, wait timers, and environment-scoped secrets (e.g., GitHub Environments). Protected branches and protected runners/variables (GitLab) limit who can deploy and which credentials jobs see. Manual jobs for production are common; automate everything before the human gate so approval is a decision, not a checklist of shell steps."
+    },
+    {
+      "id": 30,
+      "section": "CD, Deploy Strategies & Environments",
+      "question": "What is the difference between redeploying a previous artifact and “fix forward”?",
+      "answer": "Rollback redeploys a known-good artifact/config quickly when the new version is unsafe. Fix-forward ships a corrective commit when rollback is hard (irreversible data migration, incomplete dual-write). Prefer designs that keep rollback viable; when fix-forward is chosen, keep MTTR low with strong CI and small changes. Document which path applies per service."
+    },
+    {
+      "id": 31,
+      "section": "Infrastructure as Code",
+      "question": "What is Infrastructure as Code, and why prefer declarative tools?",
+      "answer": "IaC defines compute, network, and platform resources in versioned code so environments are reproducible, reviewable, and automatable. Declarative tools (Terraform/OpenTofu, cloud templates, Kubernetes manifests) describe desired end state; the engine plans and applies dependency-aware changes. That beats click-ops snowflakes and undocumented scripts for long-lived cloud estates."
+    },
+    {
+      "id": 32,
+      "section": "Infrastructure as Code",
+      "question": "Describe Terraform’s write → plan → apply workflow and the role of state.",
+      "answer": "Write configuration for providers/resources; terraform plan diffs desired config against state (and refreshed real infrastructure) to show creates/updates/deletes; apply executes the approved plan. State maps config addresses to real resource IDs and attributes—the source of truth for subsequent plans. Remote state with locking is essential for teams."
+    },
+    {
+      "id": 33,
+      "section": "Infrastructure as Code",
+      "question": "How do Terraform modules and providers support scale?",
+      "answer": "Providers implement APIs for platforms (AWS, Azure, GCP, Kubernetes, etc.). Modules package reusable sets of resources with inputs/outputs, encouraging consistent patterns (network, cluster, app stack). Publish internal modules with version constraints; avoid copy-pasting raw resource blocks across environments. Composition keeps root modules thin."
+    },
+    {
+      "id": 34,
+      "section": "Infrastructure as Code",
+      "question": "What problems does remote state locking solve?",
+      "answer": "Concurrent applies can corrupt state or double-create resources. Remote backends (e.g., S3+DynamoDB, Terraform Cloud/HCP, similar OpenTofu backends) store shared state and acquire locks for applies. Also control who can read state (it may contain sensitive attributes) and enable state versioning for recovery."
+    },
+    {
+      "id": 35,
+      "section": "Infrastructure as Code",
+      "question": "Contrast Terraform/OpenTofu with Ansible for configuration management.",
+      "answer": "Terraform/OpenTofu excel at provisioning cloud resources via providers and state-driven plans (immutable leaning). Ansible is agentless YAML automation: playbooks of plays/tasks calling modules to reach desired OS/app configuration, often idempotent. Many teams Terraform the foundation and use Ansible (or images/cloud-init) for in-guest config—or bake images and minimize SSH config drift."
+    },
+    {
+      "id": 36,
+      "section": "Infrastructure as Code",
+      "question": "What does Ansible mean by idempotency and check mode?",
+      "answer": "Most Ansible modules check whether the desired state already exists and no-op if so, so re-running a playbook converges safely. Not every module/playbook is perfectly idempotent—test in sandboxes. Check mode (--check) predicts changes without applying; combine with diff for safer reviews. Prefer declarative module parameters over raw shell when possible."
+    },
+    {
+      "id": 37,
+      "section": "Infrastructure as Code",
+      "question": "How should secrets be handled in IaC repositories?",
+      "answer": "Never commit plaintext secrets. Use secret managers, CI OIDC short-lived credentials, Ansible Vault for encrypted vars, or sealed/encrypted mechanisms with clear rotation. Mark Terraform sensitive values; restrict state access. Prefer generating secrets in the manager and injecting at runtime (CSI drivers, env from vault) over baking into images or tfvars in Git."
+    },
+    {
+      "id": 38,
+      "section": "Infrastructure as Code",
+      "question": "What is drift, and how do you detect and remediate it?",
+      "answer": "Drift is live infrastructure differing from declared IaC (manual console changes, out-of-band scripts). Detect via regular plans, Terraform refresh/drift tools, or GitOps reconcilers that self-heal cluster objects. Remediate by either importing intentional changes into code or reverting the live system to the declared state—then prevent recurrence with IAM limits and policy."
+    },
+    {
+      "id": 39,
+      "section": "Infrastructure as Code",
+      "question": "How do you structure IaC for multiple environments?",
+      "answer": "Reuse modules with per-env variable files or workspaces/stacks; keep env differences data, not forked code. Separate state per environment/account. Pipeline: validate/fmt → plan on PR → apply on merge to the right env with approvals for prod. Mirror the same promotion discipline as app artifacts."
+    },
+    {
+      "id": 40,
+      "section": "Infrastructure as Code",
+      "question": "What is Policy as Code for infrastructure?",
+      "answer": "Policy as Code (OPA/Conftest, Sentinel, Kyverno, cloud native policy) automatically evaluates IaC plans or cluster admission against rules—e.g., no public S3, required tags, banned :latest images. It encodes guardrails in CI before apply and at admission time. Policies should be versioned, tested, and owned like product code."
+    },
+    {
+      "id": 41,
+      "section": "Containers in Delivery Pipelines",
+      "question": "Why are containers useful in CI/CD pipelines?",
+      "answer": "Containers package app and dependencies into portable, immutable units that run the same in CI agents, local dev, and production schedulers. Pipelines build once, scan/sign, push to a registry, and deploy by digest. They simplify dependency isolation for build tools and ephemeral test environments without full VMs for every job."
+    },
+    {
+      "id": 42,
+      "section": "Containers in Delivery Pipelines",
+      "question": "Explain multi-stage Docker builds and why they matter for delivery.",
+      "answer": "Multi-stage Dockerfiles use multiple FROM stages—e.g., a SDK stage to compile, then a minimal runtime stage that COPY --from=build only the artifact. Final images omit compilers and caches, shrinking attack surface and pull time. Name stages (AS build) and use --target for debug vs production stages."
+    },
+    {
+      "id": 43,
+      "section": "Containers in Delivery Pipelines",
+      "question": "How should image tags and digests be used in production CD?",
+      "answer": "Prefer immutable tags tied to git SHA/build ID, and deploy by digest (repo@sha256:…) so the exact bits cannot move under you. Avoid :latest in production—mutable and non-reproducible. Retention policies garbage-collect old tags while keeping rollback candidates. Record image digests in release metadata."
+    },
+    {
+      "id": 44,
+      "section": "Containers in Delivery Pipelines",
+      "question": "What is BuildKit layer caching, and how do you use it in CI?",
+      "answer": "BuildKit caches filesystem layers and can use remote cache exporters so CI rebuilds skip unchanged stages. Order Dockerfile instructions from least to most frequently changing; copy lockfiles before full source for better cache hits. Inline/registry cache helps ephemeral runners. Still invalidate on base-image or dependency changes."
+    },
+    {
+      "id": 45,
+      "section": "Containers in Delivery Pipelines",
+      "question": "How do you run tests inside containers vs against containers?",
+      "answer": "Unit tests often run in a build stage or CI job using the language toolchain image. Integration tests may docker compose the app plus dependencies and run test clients against exposed ports. Prefer the same image digest you will ship for smoke/e2e when validating deployability. Clean up networks/volumes to avoid flake."
+    },
+    {
+      "id": 46,
+      "section": "Containers in Delivery Pipelines",
+      "question": "What security checks belong in a container build pipeline?",
+      "answer": "Pin base images by digest, run non-root, drop capabilities, scan OS/app CVEs (e.g., Trivy), generate SBOMs, sign images (Cosign/Sigstore), and fail on severity policy. Don’t embed secrets in layers; use build secrets mounts. Admission or CD gates verify signatures before cluster deploy."
+    },
+    {
+      "id": 47,
+      "section": "Containers in Delivery Pipelines",
+      "question": "How do ephemeral CI runners relate to containers and Kubernetes?",
+      "answer": "Many CI systems spin ephemeral VMs or Kubernetes pods as job executors—clean, scalable, and isolated. Jobs pull tool images or build product images inside DinD/Kaniko/BuildKit cautiously (privileged DinD has tradeoffs). Ephemeral runners reduce long-lived agent drift and credential residue."
+    },
+    {
+      "id": 48,
+      "section": "Containers in Delivery Pipelines",
+      "question": "Compare building in CI then deploying to Kubernetes vs building on the cluster.",
+      "answer": "Standard pattern: CI builds/pushes signed images; CD/GitOps only changes manifests to new digests. In-cluster builds can reduce registry hops but complicate security boundaries and provenance. Prefer hermetic CI with verifiable provenance (SLSA-oriented) unless you have a strong cluster-native build platform."
+    },
+    {
+      "id": 49,
+      "section": "Containers in Delivery Pipelines",
+      "question": "What operational metadata should every released image carry?",
+      "answer": "Labels/annotations for source repo, commit SHA, build URL, SBOM pointer, and base image IDs; runtime /version or metric labels matching the same build ID. This ties incidents and metrics back to exact code. Without it, “what’s on prod?” becomes archaeology."
+    },
+    {
+      "id": 50,
+      "section": "Containers in Delivery Pipelines",
+      "question": "How do you handle multi-architecture images in CD?",
+      "answer": "Build amd64/arm64 (etc.) with Buildx, push a manifest list, and let nodes pull the matching platform. Test at least one arch in CI; beware native vs QEMU performance. Deploy the same multi-arch reference so mixed node pools stay consistent. Document required platforms in the service contract."
+    },
+    {
+      "id": 51,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "How should the test pyramid guide what runs in CI?",
+      "answer": "Many fast unit tests at the base, fewer integration tests in the middle, and a thin e2e/UI layer at the top. Overloading CI with only slow e2e yields flaky, late feedback. Put unit tests in the commit build; stage broader tests in the pipeline. Optimize for minutes-to-signal on every push."
+    },
+    {
+      "id": 52,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "What makes a good unit test in a CI commit build?",
+      "answer": "Deterministic, isolated from real network/DB/time, fast, and behavior-focused. Use doubles for external systems. Fail with clear assertions. Unit tests should not require Docker Compose. They encode developer intent and enable safe refactoring—the backbone of self-testing code for CI."
+    },
+    {
+      "id": 53,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "Define integration tests in a service-oriented pipeline.",
+      "answer": "Integration tests exercise multiple real components together—app + database, message broker, or HTTP peers—often in containers. They catch wiring and SQL/schema issues unit tests miss. Keep them hermetic with fixed schemas and disposable data. Gate merges or post-merge pipelines on them depending on runtime cost."
+    },
+    {
+      "id": 54,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "Where do contract tests fit between consumers and providers?",
+      "answer": "Consumer-driven contracts verify that a provider still meets consumer expectations without full e2e. Publish contracts in CI; providers verify on their pipeline. This scales microservice testing better than combinatorial e2e. Breakages fail the provider build before production surprises."
+    },
+    {
+      "id": 55,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "What are end-to-end tests’ strengths and failure modes in CI?",
+      "answer": "E2E validates critical user journeys in an environment close to production. They are slower, more brittle (timing, selectors, env drift), and expensive to maintain. Keep a small curated suite; run on main/nightly or post-deploy smoke; quarantine flakes; prefer API-level e2e when UI isn’t the risk."
+    },
+    {
+      "id": 56,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "How do you test infrastructure and pipelines themselves?",
+      "answer": "Validate IaC (fmt, validate, tflint, policy), use terratest or kitchen-style modules tests in sandboxes, ansible-lint/check mode, and pipeline smoke jobs that deploy a canary app. Treat pipeline templates as versioned products with their own CI. Broken CI is a sev-level productivity incident."
+    },
+    {
+      "id": 57,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "Explain smoke vs regression vs acceptance tests in release gates.",
+      "answer": "Smoke tests are shallow post-deploy checks (health, login, one write path). Regression suites guard known bugs and core behaviors. Acceptance/BDD may encode stakeholder criteria. Use smoke as automatic CD gates; deeper suites earlier or parallel. Align naming so on-call knows what failed."
+    },
+    {
+      "id": 58,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "How should test data and secrets be managed in CI test jobs?",
+      "answer": "Prefer synthetic data and factories; avoid production snapshots with PII unless scrubbed and legally approved. Secrets for test envs come from CI secret stores with least privilege and short TTL. Isolate schemas/namespaces per job to prevent cross-talk. Reset state between tests for determinism."
+    },
+    {
+      "id": 59,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "What is test impact analysis / selective testing, and its caveat?",
+      "answer": "Selective testing runs only tests mapped to changed code to save time. It speeds CI but risks missing cross-module breakage if the graph is wrong. Use it as an optimization atop a regularly scheduled full suite on main, not as the sole quality bar for releases."
+    },
+    {
+      "id": 60,
+      "section": "Testing in CI (unit, integration, e2e)",
+      "question": "How do quality gates combine coverage, lint, and security scans?",
+      "answer": "Gates fail the pipeline on policy thresholds: coverage floors on changed lines, lint/type errors, high CVE severity, secret scanning hits. Avoid vanity 100% coverage mandates that encourage weak tests. Make gate config code-reviewed and consistent across repos via shared workflows."
+    },
+    {
+      "id": 61,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "How should secrets be provided to GitHub Actions (and similar CI)?",
+      "answer": "Store secrets at repo, environment, or org level; reference via the secrets context—not in logs or plaintext YAML. Prefer environment-scoped secrets for production deploys. Mask sensitive output. For cloud access, prefer OIDC federation over long-lived access keys so workflows get short-lived tokens."
+    },
+    {
+      "id": 62,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "Why is OIDC/workload identity better than static cloud keys in CI?",
+      "answer": "OIDC lets the CI platform prove job identity to the cloud IdP, minting temporary credentials with tight audience/subject claims (repo, branch, environment). Stolen long-lived keys are a common breach path; short-lived, scoped tokens reduce blast radius and remove rotation toil. Bind trust conditions narrowly."
+    },
+    {
+      "id": 63,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "What is software supply chain security in a DevOps interview answer?",
+      "answer": "Protect how source becomes the artifact users run: secure builds, dependency hygiene, provenance, signing, and verification at deploy. Threats include compromised CI, dependency typosquatting, and tampered artifacts. Controls include pinned dependencies, lockfiles, private registries, signed provenance, and admission policies."
+    },
+    {
+      "id": 64,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "Summarize SLSA Build levels L1–L3 at a practical level.",
+      "answer": "SLSA Build L1: provenance exists describing how an artifact was built. L2: hosted build platform generates/signs provenance so post-build tampering is harder. L3: hardened platform isolates builds and keeps signing keys away from user steps, resisting tampering during the build. Higher levels increase trustworthiness of “built from this source.”"
+    },
+    {
+      "id": 65,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "What are SBOMs and image signing (Sigstore/Cosign) used for?",
+      "answer": "An SBOM inventories components/licenses/versions for vulnerability and compliance response. Signing (Cosign/Sigstore, often keyless via OIDC) attests who built an image; verifiers and policy engines reject unsigned or untrusted digests. Together they support “only scanned, signed artifacts deploy.”"
+    },
+    {
+      "id": 66,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "How do you prevent secret leakage via CI logs and PRs?",
+      "answer": "Use platform secret stores, mask outputs, avoid echoing env, and block PRs from forks from receiving secrets (GitHub’s default). Scan for accidental commits (gitleaks/trufflehog). Rotate immediately on exposure. Review third-party actions before passing secrets; pin actions to commit SHAs."
+    },
+    {
+      "id": 67,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "What is the risk of third-party CI actions/plugins, and mitigations?",
+      "answer": "Actions and Jenkins plugins run with job privileges and can exfiltrate secrets or alter builds. Mitigate by pinning to full commit SHAs, preferring verified publishers, reviewing permissions (least privilege GITHUB_TOKEN), isolating sensitive jobs, and mirroring critical actions internally. Audit updates like dependency upgrades."
+    },
+    {
+      "id": 68,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "Where do SAST, DAST, and dependency scanning fit in the pipeline?",
+      "answer": "SAST and dependency/CVE scans run early on every PR (shift left). Container/IaC scanners run on build artifacts. DAST/dynamic tests hit running apps in later stages or scheduled jobs—slower but finds runtime issues. Fail builds on policy; triage false positives with ownership, not silent ignores."
+    },
+    {
+      "id": 69,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "How do protected branches and protected runners harden delivery?",
+      "answer": "Protected branches restrict who merges/pushes and which checks must pass. Protected runners/variables (e.g., GitLab) ensure sensitive jobs only run on trusted executors for protected refs—so untrusted branch code cannot harvest prod credentials. Combine with required reviews and signed commits where appropriate."
+    },
+    {
+      "id": 70,
+      "section": "Secrets, Security & Supply Chain",
+      "question": "What is least privilege for deploy credentials?",
+      "answer": "Deploy identities should only push to the intended registry/namespaces, assume only needed cloud roles, and be scoped by environment. Separate plan vs apply roles for IaC; separate build vs deploy identities. Break-glass accounts are monitored and rare. Regularly review unused permissions."
+    },
+    {
+      "id": 71,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "What should you monitor during and after a release?",
+      "answer": "Watch golden signals / SLIs: latency, traffic, errors, saturation—plus business KPIs tied to the change. Compare canary vs baseline. Track deploy markers on dashboards so regressions correlate with versions. Alert on symptoms users feel, not only low-level host metrics."
+    },
+    {
+      "id": 72,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "How do SLIs, SLOs, and error budgets guide release decisions?",
+      "answer": "SLIs measure user-visible reliability; SLOs set targets; error budgets quantify allowed unreliability. When budget is healthy, ship faster; when exhausted, freeze risky changes and prioritize reliability work. This connects DevOps velocity to SRE-style risk management instead of infinite feature pressure."
+    },
+    {
+      "id": 73,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "What is Prometheus’s guidance on good alerting?",
+      "answer": "Alert on symptoms tied to user pain, keep pages actionable, allow slack for blips, and provide consoles to diagnose causes. Prefer fewer high-quality alerts over paging on every cause. Include metamonitoring so silent monitoring failure is detected. Name alerts clearly (often CamelCase by convention)."
+    },
+    {
+      "id": 74,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "How do deploy markers and observability backends close the loop?",
+      "answer": "Emit deploy events (version, actor, change URL) into metrics/logs/traces systems and annotate Grafana dashboards. On-call can instantly see “what changed.” Tie OpenTelemetry resource attributes to build IDs. Without markers, every incident starts with archaeology across chat and CI."
+    },
+    {
+      "id": 75,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "Describe automated rollback based on metrics.",
+      "answer": "Progressive delivery tools watch canary SLIs; if error rate or latency exceeds thresholds versus control, they halt promotion and shift traffic back. Requires trustworthy metrics, enough traffic for significance, and predeclared abort criteria. Pair with health probes and synthetic checks for low-traffic services."
+    },
+    {
+      "id": 76,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "What belongs in a runbook linked from an alert?",
+      "answer": "Impact summary, triage steps, dashboards/queries, recent deploy checks, mitigation (rollback/flag off/scale), escalation path, and links to owning service catalog. Alerts without runbooks train people to ignore pages. Keep runbooks next to code and update them in the same PRs that change ops behavior."
+    },
+    {
+      "id": 77,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "How should incidents feed back into the CI/CD system?",
+      "answer": "Every meaningful incident should produce backlog items: new tests, stronger gates, IaC fixes, alert tuning, or feature-flag defaults. Track remediation completion. The delivery system improves when production lessons become automated checks—not only wiki prose. Rehearse game days to validate the loop."
+    },
+    {
+      "id": 78,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "Contrast logging, metrics, and traces for release diagnosis.",
+      "answer": "Metrics show aggregate health and drive alerts; logs give event detail; traces show request paths across services. Use all three with correlated release versions. Over-logging without sampling/cost controls can hide signal. Prefer structured logs and exemplars linking metrics to traces."
+    },
+    {
+      "id": 79,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "What are synthetic checks / blackbox probes in a delivery context?",
+      "answer": "Synthetics continuously exercise critical journeys from outside (or from probe networks), catching DNS, cert, and multi-region failures whitebox metrics might miss. Run them pre-promote and continuously in prod. They complement—not replace—whitebox SLIs. Alert on probe failure with clear customer impact wording."
+    },
+    {
+      "id": 80,
+      "section": "Monitoring Releases & Incident Feedback Loops",
+      "question": "How do you measure and improve MTTR after bad releases?",
+      "answer": "Track time from detection to mitigation (rollback/fix). Improve with faster detection (alerts, synthetics), one-click rollback, feature flags, clear ownership, and practiced incident command. Postmortems should ask why detection or rollback was slow and automate the gap. MTTR trends validate DevOps investment."
+    }
+  ]
+}

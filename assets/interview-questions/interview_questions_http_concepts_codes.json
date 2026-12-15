@@ -1,0 +1,486 @@
+{
+  "topic": "HTTP Concepts & Codes",
+  "source": "interview_questions_http_concepts_codes_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "What is HTTP, and what does it mean that HTTP is stateless?",
+      "answer": "HTTP is a stateless application-level request/response protocol for transferring representations of resources identified by URIs. Stateless means each request carries the semantics needed to interpret it in isolation: the server does not need prior requests on the same connection to understand the next one. Sessions are an application concern layered on top (cookies, tokens), not a property of the core protocol. Interviewers want this split: HTTP itself is stateless; applications add state."
+    },
+    {
+      "id": 2,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "What did HTTP/1.0 add over HTTP/0.9, and why was that a turning point?",
+      "answer": "HTTP/0.9 was a one-line GET that returned only a body (no status line, no headers). HTTP/1.0 (RFC 1945) added a versioned request line, a status line, headers, and Content-Type so non-HTML payloads could be transferred. Those headers made the protocol extensible (caching, authentication, language). The cost was a new TCP connection per request by default, which HTTP/1.1 later fixed with persistence."
+    },
+    {
+      "id": 3,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "Name the HTTP/1.1 features interviewers expect you to list, and why Host is mandatory.",
+      "answer": "HTTP/1.1 (now RFC 9112 for messaging, RFC 9110 for semantics) added persistent connections, chunked transfer coding, improved caching, content negotiation, and the required Host header. Host lets many virtual hosts share one IP and port—name-based virtual hosting. Without Host, a server cannot tell which origin the request targeted. Pipelining was also defined but proved brittle; HTTP/2 multiplexing replaced it."
+    },
+    {
+      "id": 4,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "What is head-of-line blocking in HTTP/1.1, and how did browsers work around it?",
+      "answer": "On one HTTP/1.1 connection, responses must come back in request order. A slow first response blocks later ones already sent (HOL blocking at the HTTP layer). Pipelining made this worse in practice with intermediaries. Browsers opened about six parallel TCP connections per origin as a workaround, which wastes sockets and hurts congestion control. HTTP/2 multiplexes many streams on one connection so a delayed stream does not stall the others at the HTTP layer."
+    },
+    {
+      "id": 5,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "How does HTTP/2 change the wire format without changing HTTP semantics?",
+      "answer": "RFC 9113 keeps RFC 9110 semantics but replaces text messages with a binary framed session. Requests and responses are streams multiplexed on one TCP connection; headers are compressed with HPACK. Control data becomes pseudo-headers such as :method, :path, :scheme, and :authority. You still have GET, 200, and Cache-Control—the meaning is unchanged; only framing, concurrency, and header overhead change."
+    },
+    {
+      "id": 6,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "What problem does HTTP/3 solve that HTTP/2 still has?",
+      "answer": "HTTP/2 multiplexes over one TCP connection, so a lost packet stalls the TCP receive window and every stream waits (transport HOL blocking). HTTP/3 (RFC 9114) runs over QUIC on UDP: each stream has independent loss recovery, so one lost packet delays only streams that needed those bytes. QUIC also folds TLS 1.3-equivalent security into the handshake, cutting connection setup round trips. Semantics stay HTTP; the transport changes."
+    },
+    {
+      "id": 7,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "How do clients and servers negotiate HTTP/2 or HTTP/3?",
+      "answer": "On HTTPS, ALPN in the TLS handshake advertises h2 or http/1.1 so the peers pick a version without an extra HTTP Upgrade. HTTP/3 is typically discovered via the Alt-Svc header or the HTTPS DNS record pointing at a UDP/QUIC endpoint; the first visit may still use TCP HTTP/2. Cleartext h2c exists but is rare on the public Web. Strong answers mention ALPN for HTTP/2 and Alt-Svc/HTTPS records for HTTP/3."
+    },
+    {
+      "id": 8,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "Sketch an HTTP request and response: what are the required pieces?",
+      "answer": "A request has a method, a target (path/URI), a protocol version (or HTTP/2 pseudo-headers), header fields, and optional content. A response has a version, a three-digit status code, optional reason phrase (HTTP/1.x only; not authoritative), headers, and optional content. HTTP/2 and HTTP/3 wrap the same fields in frames/streams. Interviewers often ask you to write a raw GET with Host and a 200 with Content-Type and Content-Length."
+    },
+    {
+      "id": 9,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "What is a resource versus a representation in RFC 9110?",
+      "answer": "A resource is the abstract target of a request—anything a URI identifies. A representation is a concrete snapshot of that resource's state (bytes plus metadata such as Content-Type). GET retrieves a selected representation; PUT replaces the resource with the enclosed representation. Content negotiation can yield several representations of one resource (languages, encodings, media types). This is the REST vocabulary HTTP actually standardizes."
+    },
+    {
+      "id": 10,
+      "section": "HTTP Fundamentals & Versions (1.0/1.1/2/3)",
+      "question": "What are intermediaries in HTTP, and how do proxy, gateway, and tunnel differ?",
+      "answer": "Intermediaries sit on the request path. A proxy is chosen by the client and forwards requests (forward proxy, often for cache or policy). A gateway/reverse proxy presents itself as the origin and forwards inbound (load balancers, API gateways, CDNs). A tunnel blindly relays bytes after CONNECT (typical for HTTPS through a forward proxy). Caches may live in any of these except a tunnel. RFC 9110 treats these roles as the core architecture."
+    },
+    {
+      "id": 11,
+      "section": "Requests, Methods & Idempotency",
+      "question": "Define safe, idempotent, and cacheable methods, and list which standard methods qualify.",
+      "answer": "Safe methods are read-only: they should not change server state (GET, HEAD, OPTIONS, TRACE). Idempotent methods can be issued N times with the same effect as once (the safe methods plus PUT and DELETE). Cacheable by default are GET and HEAD; POST and PATCH are cacheable only with explicit freshness information and a matching Content-Location. CONNECT, POST, and PATCH are not idempotent. Interviewers use this table constantly—memorize it."
+    },
+    {
+      "id": 12,
+      "section": "Requests, Methods & Idempotency",
+      "question": "GET versus HEAD: when do you use each, and what must stay the same?",
+      "answer": "GET requests a representation of the target resource and should not have a request body. HEAD asks for the same response headers GET would send, but no body—used for metadata, existence checks, and pre-download size. Header fields on HEAD should match GET (Content-Length, ETag, Last-Modified). Using GET for side effects (logging that changes state is fine; mutating a cart is not) is a classic interview red flag."
+    },
+    {
+      "id": 13,
+      "section": "Requests, Methods & Idempotency",
+      "question": "Contrast POST, PUT, and PATCH for an API create or update.",
+      "answer": "POST submits data to be processed by the target resource; it often creates a subordinate (201 plus Location) but is not required to be idempotent. PUT replaces the entire target representation: sending the same PUT twice leaves the same state (idempotent). PATCH applies a partial update and is not idempotent unless the patch format is (JSON Merge Patch often is; JSON Patch ops may not be). Prefer PUT when the client knows the URI and full document; PATCH when sending a delta."
+    },
+    {
+      "id": 14,
+      "section": "Requests, Methods & Idempotency",
+      "question": "What does DELETE mean, and which status codes are typical?",
+      "answer": "DELETE asks the origin to remove the association between the target URI and its current function. It is idempotent: deleting an already-gone resource should not create a new error on retry—many APIs return 204 or 200 after success and 404 only if you want to signal it never existed. A 202 is appropriate if deletion is queued. DELETE should not require a body; any confirmation belongs in headers or the response."
+    },
+    {
+      "id": 15,
+      "section": "Requests, Methods & Idempotency",
+      "question": "What are OPTIONS and TRACE used for?",
+      "answer": "OPTIONS asks what communication options the target (or server, with *) supports; CORS preflights are OPTIONS with Access-Control-Request-* headers. TRACE asks the server to echo the received request for loop-back diagnostics; many production servers disable it because it can leak cookies (cross-site tracing). Neither is cacheable. Mention Allow on OPTIONS responses when listing permitted methods."
+    },
+    {
+      "id": 16,
+      "section": "Requests, Methods & Idempotency",
+      "question": "What does CONNECT do, and where do you see it in production?",
+      "answer": "CONNECT asks an intermediary to establish a tunnel to the target (host:port), after which the connection is opaque bytes—used so a forward proxy can carry TLS to an origin (HTTPS browsing through an HTTP proxy). A 2xx response switches the connection to tunnel mode; there is no HTTP body after that. It is neither safe nor idempotent. HTTP/2 and HTTP/3 also define CONNECT for bootstrapping other protocols, including WebSockets."
+    },
+    {
+      "id": 17,
+      "section": "Requests, Methods & Idempotency",
+      "question": "Why can a client automatically retry GET but not a raw POST after a connection drop?",
+      "answer": "RFC 9110 says clients may automatically retry idempotent requests when the connection fails before a non-informational response. GET, PUT, and DELETE are idempotent, so a replay should not double-charge or double-create. POST is not idempotent: the first attempt may have succeeded after the client saw a drop. Production APIs add an Idempotency-Key (or a client-generated resource id used with PUT) so POST-like creates become safe to retry."
+    },
+    {
+      "id": 18,
+      "section": "Requests, Methods & Idempotency",
+      "question": "How do you design an idempotent create in a public API?",
+      "answer": "Two common patterns: PUT to a client-chosen URI (PUT /orders/{client-id}) so repeats overwrite the same resource, or POST with an Idempotency-Key header stored server-side for a TTL and replayed with the original status and body. Return 201 on first apply and the same 201 or 200 on replay—not a 409 unless the key is reused with a different body. Document the window and that keys are scoped per credential."
+    },
+    {
+      "id": 19,
+      "section": "Requests, Methods & Idempotency",
+      "question": "HTML forms only natively support GET and POST. Why does that matter for APIs?",
+      "answer": "Browsers can submit GET (query string) or POST (body). PUT, PATCH, and DELETE require fetch/XHR or a hidden method override that the server interprets—never assume a form can send DELETE. This is why many older web apps overload POST and why CSRF tokens matter on cookie-authenticated POST. For JSON APIs consumed by fetch(), use the real method and CORS preflight will follow."
+    },
+    {
+      "id": 20,
+      "section": "Requests, Methods & Idempotency",
+      "question": "What should a 405 response include, and how is it different from 501?",
+      "answer": "405 Method Not Allowed means the origin understands the method but the target resource does not allow it (GET-only collection, no DELETE). RFC 9110 requires an Allow header listing the permitted methods. 501 Not Implemented means the server does not support the method at all (a custom method, or TRACE disabled globally). GET and HEAD must not produce 501. Interviewers listen for Allow on 405."
+    },
+    {
+      "id": 21,
+      "section": "Headers, Cookies & Caching",
+      "question": "What are HTTP fields (headers), and which ones do interviewers expect you to name first?",
+      "answer": "Fields are extensible name/value pairs in the header or trailer section. Names are case-insensitive; values follow each field's grammar. Common request fields: Host (or :authority), User-Agent, Accept, Accept-Encoding, Authorization, Cookie, If-None-Match, Origin. Common response fields: Date, Content-Type, Content-Length, Cache-Control, ETag, Set-Cookie, Location, WWW-Authenticate. Connection-specific fields (Connection, Keep-Alive, Upgrade, Transfer-Encoding) must not be forwarded as hop-by-hop."
+    },
+    {
+      "id": 22,
+      "section": "Headers, Cookies & Caching",
+      "question": "How does content negotiation work with Accept, Accept-Language, and Accept-Encoding?",
+      "answer": "Proactive negotiation: the client advertises preferences (media types, languages, encodings) with q-values; the server picks a representation and should send Vary listing the request headers that affected the choice. Content-Type describes what was actually sent; Content-Encoding (gzip, br) is a coding applied to the representation bytes. If nothing matches, 406 Not Acceptable is allowed but many servers still send a default. Always pair negotiated responses with Vary so caches do not mix variants."
+    },
+    {
+      "id": 23,
+      "section": "Headers, Cookies & Caching",
+      "question": "Explain cookies: how they are set, sent, and scoped.",
+      "answer": "A server sends Set-Cookie; the user agent stores the cookie and returns it in Cookie on later requests to a matching host and path. Scope is Domain (omit it to keep the cookie host-only; setting Domain=example.com shares it with subdomains) and Path (prefix match). Lifetime is Max-Age (preferred) or Expires; session cookies die when the browser session ends. Cookie is not a security boundary by itself—pair with Secure, HttpOnly, and SameSite."
+    },
+    {
+      "id": 24,
+      "section": "Headers, Cookies & Caching",
+      "question": "What do Secure, HttpOnly, and SameSite do on cookies?",
+      "answer": "Secure sends the cookie only over HTTPS (plus localhost exceptions). HttpOnly hides it from document.cookie and XSS-exfiltrating scripts. SameSite=Strict withholds the cookie on all cross-site requests; Lax sends it on top-level GET navigations; None sends it cross-site but requires Secure. Modern browsers default unspecified SameSite to Lax. Session cookies for auth should be Secure; HttpOnly; SameSite=Lax or Strict."
+    },
+    {
+      "id": 25,
+      "section": "Headers, Cookies & Caching",
+      "question": "What is the difference between Cache-Control no-cache, no-store, private, and public?",
+      "answer": "no-store forbids storing the response. no-cache allows storing but requires revalidation before reuse (it does not mean do not cache). private limits storage to a single user agent; public explicitly allows shared caches even when Authorization is present. max-age=N sets freshness lifetime in seconds; must-revalidate forbids using a stale copy without checking the origin. Prefer explicit Cache-Control on every response rather than heuristic caching."
+    },
+    {
+      "id": 26,
+      "section": "Headers, Cookies & Caching",
+      "question": "How do ETag and Last-Modified enable 304 Not Modified?",
+      "answer": "The origin sends ETag (opaque validator, strong or weak) and/or Last-Modified. A cache or browser later sends If-None-Match and/or If-Modified-Since. If the representation is unchanged, the server returns 304 with no body; the client reuses its stored copy and may refresh freshness. If both validators are present, If-None-Match wins (RFC 9110). Weak ETags (W/ prefix) compare semantic equivalence, not byte identity."
+    },
+    {
+      "id": 27,
+      "section": "Headers, Cookies & Caching",
+      "question": "What does the Vary header do, and what goes wrong if you omit it?",
+      "answer": "Vary lists request headers that selected the representation, so a cache keys on URL plus those values. Vary: Accept-Encoding is required if you gzip some clients and not others; Vary: Origin is required when ACAO echoes a specific origin. Omitting Vary lets a cache serve a gzip body to a client that cannot decode it, or leak a personalized page. Do not Vary on User-Agent unless you must—it explodes cache cardinality."
+    },
+    {
+      "id": 28,
+      "section": "Headers, Cookies & Caching",
+      "question": "Describe cache busting versus no-cache for HTML in a production frontend.",
+      "answer": "Immutable hashed assets (app.a1b2c3.js) get Cache-Control: public, max-age=31536000, immutable because the URL changes when content changes. The HTML document that points at those URLs should be Cache-Control: no-cache (and private if personalized) so browsers revalidate and pick up new hashes. no-store on HTML throws away bfcache and 304 benefits. CDNs can purge HTML on deploy if you cache it at the edge."
+    },
+    {
+      "id": 29,
+      "section": "Headers, Cookies & Caching",
+      "question": "What is heuristic caching, and why should APIs avoid relying on it?",
+      "answer": "If a 200 has no Cache-Control or Expires, caches may guess a freshness lifetime—RFC 9111 suggests on the order of 10 percent of the age since Last-Modified. That silently caches API JSON you expected to be live. Always send Cache-Control: no-store or no-cache, private on authenticated JSON, and explicit max-age on public GETs. Heuristics exist for backward compatibility, not as a design tool."
+    },
+    {
+      "id": 30,
+      "section": "Headers, Cookies & Caching",
+      "question": "What are cookie prefixes __Host- and __Secure-?",
+      "answer": "Browsers reject cookies whose names start with those prefixes unless extra constraints hold. __Secure- must be set with Secure from an HTTPS page. __Host- must be Secure, Path=/, and must not have a Domain attribute—so it is locked to the exact host. Servers must look up the full name including the prefix. They defend against a sibling subdomain planting a session cookie (session fixation)."
+    },
+    {
+      "id": 31,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "What are the five HTTP status-code classes, and who owns the registry?",
+      "answer": "1xx informational (interim), 2xx success, 3xx redirection, 4xx client error, 5xx server error. The code is a three-digit integer; the reason phrase in HTTP/1.x is optional and not authoritative—clients must use the numeric code. IANA's HTTP Status Code Registry (RFC 9110 Section 16.2.1) is the official list; unlisted codes are non-standard. Interviewers want the class meaning, not every historic code."
+    },
+    {
+      "id": 32,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "When is 100 Continue used?",
+      "answer": "100 Continue is an interim response to Expect: 100-continue. The client may send a large body only after the server says it will accept the request (headers look fine). If the server will reject (401, 413, 415), it can do so before the body is uploaded. Servers that do not understand Expect must still accept the body. This is about wasting bandwidth, not about REST resource creation."
+    },
+    {
+      "id": 33,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "What does 101 Switching Protocols mean, and where do you see it?",
+      "answer": "101 is the successful response to an HTTP/1.1 Upgrade request: the server is switching protocols on this connection. The main production use is bootstrapping WebSockets (Upgrade: websocket) after the Sec-WebSocket-* handshake. HTTP/2 explicitly disallows this Upgrade mechanism; h2 is negotiated with ALPN instead. Right after 101, both sides speak the new protocol."
+    },
+    {
+      "id": 34,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "What is 103 Early Hints for?",
+      "answer": "103 Early Hints (RFC 8297) is an interim response, usually with Link: rel=preload or preconnect, so the browser can start fetching critical CSS/fonts while the origin is still computing the final HTML. It is not a success code and must be followed by a final status. CDNs and some origin stacks emit it to cut LCP. It is informational; caches treat the later 200 as the result."
+    },
+    {
+      "id": 35,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "What does 200 OK mean for GET, HEAD, POST, and PUT?",
+      "answer": "200 means the request succeeded; the body meaning depends on the method. GET: representation of the target. HEAD: same headers, no body. POST: a representation of the action result (not necessarily the new resource). PUT: a representation of the current state after replacement, or of the action result. Prefer 201 when a new resource is created and 204 when there is nothing useful to return."
+    },
+    {
+      "id": 36,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "When should an API return 201 Created?",
+      "answer": "201 means a new resource was created as a result of the request—typical for successful POST (or PUT to a new URI). Send Location with the URI of the created resource, and often a body describing it. Do not use 201 for updates of an existing resource (use 200 or 204). Clients and logs treat 201 as create-succeeded, which matters for idempotent replay and metrics."
+    },
+    {
+      "id": 37,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "What is 202 Accepted used for?",
+      "answer": "202 means the request was understood and queued, but processing is not finished—and HTTP has no later callback channel. Return a body or Location pointing at a status resource the client can poll. Use it for batch jobs, async deletes, and anything that will run out of band. It is success, not an error; do not use 202 to hide a failure you already know about."
+    },
+    {
+      "id": 38,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "When is 204 No Content the right success code?",
+      "answer": "204 means success with no response content (and therefore no Content-Type body). User agents may update cached headers. Classic uses: successful DELETE, PUT/PATCH when you do not return the new document, and CORS preflight success. Do not use 204 if you need to return JSON; use 200. 204 must not include a body; intermediaries may strip one."
+    },
+    {
+      "id": 39,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "Explain 206 Partial Content and range requests.",
+      "answer": "A client sends Range: bytes=start-end (or multiple ranges). If the server supports it (Accept-Ranges: bytes), it returns 206 with Content-Range and the requested slice—used for resumable downloads, video seeking, and PDFs. 416 Range Not Satisfiable means the range is outside the resource. Partial PUT exists but is uncommon; most APIs still replace whole documents."
+    },
+    {
+      "id": 40,
+      "section": "Status Codes — 1xx & 2xx",
+      "question": "How do you choose among 200, 201, and 204 in a REST create/update/delete API?",
+      "answer": "Create: 201 plus Location (and a body if the client needs server-assigned fields). Update that returns the new resource: 200; update with no body: 204. Delete with no body: 204; delete that returns a receipt: 200. List/get: 200. Async accepted: 202. Consistency beats cleverness—pick one convention, document it, and keep it stable so clients and OpenAPI stay honest."
+    },
+    {
+      "id": 41,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "How does an HTTP redirect work, and what header is required?",
+      "answer": "A 3xx response tells the user agent to continue at another URI. The new URI is in Location (absolute or relative). Browsers automatically follow most redirects; APIs and fetch() may not unless redirect: follow. Each hop costs a round trip, so keep chains short. Search engines and caches treat permanent versus temporary codes differently—choose the code, not just Location."
+    },
+    {
+      "id": 42,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "301 Moved Permanently versus 308 Permanent Redirect?",
+      "answer": "Both say the target URI has a new permanent home; caches and crawlers should update bookmarks. 301 historically allowed user agents to change POST to GET (and drop the body) even though the spec did not intend a method change. 308 (now in RFC 9110) forbids changing the method or body. Use 308 when a non-GET operation must stay POST/PUT after the move; 301 is still common for GET-only site moves and HTTPS upgrades."
+    },
+    {
+      "id": 43,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "302 Found versus 307 Temporary Redirect?",
+      "answer": "Both are temporary: do not update bookmarks; reuse the original URI later. 302 has the same historic method-rewrite problem as 301 (many clients turn POST into GET). 307 requires the same method and body on the follow-up request. Prefer 307 for temporary relocation of a POST endpoint; 302 remains widely used for short-lived GET redirects (A/B tests, maintenance bounce)."
+    },
+    {
+      "id": 44,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "What is 303 See Other, and how does it implement Post/Redirect/Get?",
+      "answer": "303 tells the client to retrieve the result with GET at Location, regardless of the original method. After a POST that creates or updates state, 303 to a result page means reload will GET that page instead of replaying the POST. That is the PRG pattern. Use 303 for the 'see the receipt' hop; do not use 302 if you need a guaranteed method change to GET."
+    },
+    {
+      "id": 45,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "Is 304 Not Modified really a redirect?",
+      "answer": "304 is grouped with 3xx but it does not send you to a new URI. It answers a conditional GET/HEAD: the cached representation is still valid, so there is no body. The client keeps using its stored copy and may update freshness from the 304 headers. Location is not used. Treat 304 as a cache revalidation success, not as a URL move."
+    },
+    {
+      "id": 46,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "When would you use 300 Multiple Choices?",
+      "answer": "300 offers several representations and asks the user agent or user to pick one; there is no standard automatic selection algorithm, so it is rare. Alternatives can be listed in the body and as Link: rel=alternate. Most sites use server-driven content negotiation (Accept-*) or distinct URLs instead. Mention it so you show you know the class, then say you would not design a public API around it."
+    },
+    {
+      "id": 47,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "What happened to 305 Use Proxy and 306?",
+      "answer": "305 was defined to force a client through a named proxy; it is deprecated because in-band proxy configuration is a security hazard (easy to hijack). 306 is reserved/unused from an old HTTP/1.1 draft. Never emit either. If you need a proxy, configure it out of band (PAC, enterprise policy), not with a status code."
+    },
+    {
+      "id": 48,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "What causes a redirect loop, and which status do servers sometimes emit?",
+      "answer": "A loop is a cycle of Location targets (A to B to A), mixed HTTP and HTML meta refresh, or www/HTTPS/trailing-slash rules that fight each other. Browsers stop after a small hop limit and show an error. If one server can detect its own cycle it may return 500; multi-hop loops across CDNs often are not detected server-side. Fix by making one canonical host and one hop (http to https, apex to www)."
+    },
+    {
+      "id": 49,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "How do 301 and 302 differ for SEO and caching?",
+      "answer": "Crawlers treat 301/308 as a durable signal to index the new URL and transfer ranking signals; 302/307 keep the original URL as canonical unless they persist for a long time. Shared caches may store a 301 mapping longer than a 302. For a domain migration or HTTP-to-HTTPS cutover, use 301 or 308. For a temporary campaign URL, use 302 or 307 so you can reuse the short path later."
+    },
+    {
+      "id": 50,
+      "section": "Status Codes — 3xx Redirects",
+      "question": "How should you force HTTPS with redirects, and how does HSTS relate?",
+      "answer": "Serve http:// with a single 301/308 to the exact https:// URL (preserve path and query). Then send Strict-Transport-Security on the HTTPS response so browsers skip the insecure hop next time (preload list makes the first visit safe too). Do not chain http to https-www to https-apex as three hops. HSTS is not a redirect code; it is a header that prevents future http:// requests."
+    },
+    {
+      "id": 51,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "What does 400 Bad Request mean, and when is it the right code?",
+      "answer": "400 means the server will not process the request because it is a client error: malformed syntax, invalid framing, or deceptive routing. Use it for unparseable JSON, missing required Host, or a broken HTTP message. Do not use 400 for 'business rule failed' when a more specific code exists (422 for well-formed but semantically invalid content, 409 for state conflict). Keep 400 bodies generic enough not to help attackers probe parsers."
+    },
+    {
+      "id": 52,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "401 Unauthorized versus 403 Forbidden—why is the naming confusing?",
+      "answer": "401 means unauthenticated: send credentials. It must include WWW-Authenticate with at least one challenge; the client may retry with Authorization. Semantically it is 'unauthenticated,' not 'unauthorized.' 403 means the server understood the request and the identity (or lack of a useful identity) is not allowed to access this resource—retrying the same credentials will not help. Prefer 404 over 403 when you do not want to reveal that a resource exists."
+    },
+    {
+      "id": 53,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "404 Not Found versus 410 Gone?",
+      "answer": "404 means the origin has no current representation for the target and is not telling you whether that is temporary. 410 means the resource is gone permanently and clients should drop links and caches. Use 410 after a deliberate, permanent removal (retired API version, taken-down page) when you want crawlers to stop. APIs often use 404 for 'id does not exist' even after delete; that is acceptable if documented."
+    },
+    {
+      "id": 54,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "What must accompany 405 Method Not Allowed?",
+      "answer": "405 means the method is known to the server but not allowed on this target (DELETE on a read-only resource). RFC 9110 requires Allow: listing the methods that are allowed (for example Allow: GET, HEAD, OPTIONS). Clients and CORS layers use Allow. Contrast 501 (method not implemented by this server at all). A good interview answer names Allow without being prompted."
+    },
+    {
+      "id": 55,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "When do you return 409 Conflict?",
+      "answer": "409 means the request conflicts with the current resource state and the client might be able to resolve it and retry. Typical cases: editing a record that another writer changed, creating a username that is taken, or a Git-style merge conflict. Include enough body for the client to rebase. Do not use 409 for validation of a single field (422) or for missing auth (401). Optimistic concurrency often pairs If-Match with 412 or 409."
+    },
+    {
+      "id": 56,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "412 Precondition Failed versus 428 Precondition Required?",
+      "answer": "412 means the client sent If-Match / If-Unmodified-Since (or similar) and the validator did not match—lost-update protection fired. 428 (RFC 6585) means the origin requires a conditional request and the client sent none; it teaches clients to send If-Match. Use 412 when they tried and lost; 428 when they forgot. Both beat silent last-write-wins on concurrent PUTs."
+    },
+    {
+      "id": 57,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "415 Unsupported Media Type versus 422 Unprocessable Content?",
+      "answer": "415 means the Content-Type (or Content-Encoding) is not one the resource can accept—you sent XML to a JSON-only endpoint, or an unknown charset. 422 (RFC 9110: Unprocessable Content) means the request is well-formed and the type is understood, but semantic validation failed (schema errors, invalid enum, broken references). Interviewers like: 400 syntax, 415 type, 422 meaning, 409 state."
+    },
+    {
+      "id": 58,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "What does 429 Too Many Requests signal, and what header should you send?",
+      "answer": "429 (RFC 6585) is rate limiting: this client sent too many requests in a window. It is a 4xx—the server is healthy; the client must slow down. Send Retry-After (seconds or HTTP-date) and, in APIs, RateLimit-* or IETF RateLimit headers if you have them. Backends should distinguish 429 from 503 (you are overloaded) so clients and SLOs react differently."
+    },
+    {
+      "id": 59,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "How do 413, 414, and 431 differ?",
+      "answer": "413 Content Too Large (RFC 9110 name; formerly Payload Too Large) means the body exceeds the server limit. 414 URI Too Long means the target URI is too long (common with giant GET query strings). 431 Request Header Fields Too Large (RFC 6585) means cookies or other headers blew a limit. All are 'make the request smaller.' 413 may include Retry-After if the limit is temporary."
+    },
+    {
+      "id": 60,
+      "section": "Status Codes — 4xx Client Errors",
+      "question": "Name a few other 4xx codes worth knowing in interviews (406, 408, 416, 418, 421, 425, 426, 451).",
+      "answer": "406: no acceptable representation after content negotiation. 408: server closed an idle connection. 416: Range not satisfiable. 418 is unused in RFC 9110 (the teapot joke is not a real API). 421 Misdirected Request: this connection/SNI cannot serve that authority (HTTP/2 reuse). 425 Too Early: refuse a request that might be a TLS 0-RTT replay. 426 Upgrade Required. 451 Unavailable For Legal Reasons (RFC 7725)."
+    },
+    {
+      "id": 61,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "What does 500 Internal Server Error mean, and what should the response contain in production?",
+      "answer": "500 is the generic 'the server failed and we have no better 5xx.' It usually means an unhandled exception or invariant violation after the request was accepted as valid. In production, log the stack internally with a correlation id and return a short public body plus that id—never dump traces or SQL to clients. Prefer a more specific 5xx when you know the class of failure (502/503/504). Track 500s as availability bugs, not client mistakes."
+    },
+    {
+      "id": 62,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "501 Not Implemented versus 405 Method Not Allowed?",
+      "answer": "501 means this server does not implement the requested method at all (or a required extension). RFC 9110 says servers must support GET and HEAD, so those must not return 501. 405 means the method is implemented but not allowed on this resource, and Allow lists what is. A toy server that never coded PATCH might 501; a blog that forbids DELETE should 405. Clients treat 501 as 'do not retry this method here.'"
+    },
+    {
+      "id": 63,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "What does 502 Bad Gateway mean?",
+      "answer": "502 means this server, acting as a gateway or proxy, received an invalid response from an inbound server. Typical causes: origin crashed mid-response, TLS handshake to origin failed after connect, empty reply, or an upstream protocol error. The proxy itself is up—the hop behind it is not speaking valid HTTP. Distinguish from 504 (upstream too slow) and 503 (this hop or pool refuses work). Check origin logs and proxy error codes (nginx 502, ALB 502)."
+    },
+    {
+      "id": 64,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "When should you return 503 Service Unavailable?",
+      "answer": "503 means the server is temporarily unable to handle the request—overload, deploy drain, or planned maintenance. It is the correct 'please retry later' 5xx. Send Retry-After when you can estimate recovery, and do not cache 503 as a long-lived success. Load balancers and Kubernetes readiness probes often map 'not ready' to 503. Do not use 503 for a missing route (404) or a bad client body (400)."
+    },
+    {
+      "id": 65,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "What does 504 Gateway Timeout mean?",
+      "answer": "504 means this server, acting as a gateway or proxy, did not get a timely response from an upstream. The origin may still be computing, deadlocked, or stuck on a dependency. Tune proxy idle/read timeouts and origin handler timeouts together—if the proxy is 60s and the app is 120s, clients see 504 while work continues. Unlike 502, the upstream connection may have been valid; it just did not finish."
+    },
+    {
+      "id": 66,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "What is 505 HTTP Version Not Supported?",
+      "answer": "505 means the server refuses the major HTTP version in the request (for example a broken client sending HTTP/0.9 or an unsupported HTTP/2 preface). It is rare on public sites because stacks speak 1.1 and negotiate 2/3. A 505 body can list supported versions. Do not confuse it with 426 Upgrade Required, which invites a protocol switch on the same connection."
+    },
+    {
+      "id": 67,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "How do you distinguish 500, 502, 503, and 504 while paging on-call?",
+      "answer": "500: your app handled the TCP/HTTP request and then crashed or threw—read app logs and exceptions. 502: the proxy got a bad/empty upstream response—origin down, crash, or protocol mismatch. 503: deliberate refusal or pool exhaustion (deploy, overload, failing readiness). 504: proxy waited and gave up—slow query, outbound lock, timeout mismatch. Same user-facing 'error page' can hide all four; the code and proxy error field tell you where to look."
+    },
+    {
+      "id": 68,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "How should clients retry 5xx, and what is Retry-After?",
+      "answer": "Retry-After on 503 (and sometimes 429/413) gives seconds or an HTTP-date to wait. Idempotent methods may be retried with exponential backoff and jitter; POST without an idempotency key must not be blindly replayed. Treat 500/502/504 as possibly transient; treat 501/505 as not retryable with the same request. Cap attempts and propagate a deadline so retries do not amplify an outage (retry storm)."
+    },
+    {
+      "id": 69,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "Should 5xx responses be cached?",
+      "answer": "Generally no: a temporary origin failure must not become a long-lived cached error. RFC 9111 allows caching some error responses only with explicit freshness; default heuristic caching of 5xx is a footgun. Send Cache-Control: no-store on 500/502/503/504 unless you intentionally serve a short stale-if-error page. CDNs often have special negative-caching TTLs—set them to seconds, not hours."
+    },
+    {
+      "id": 70,
+      "section": "Status Codes — 5xx Server Errors",
+      "question": "Which less-common 5xx codes are worth a one-line mention?",
+      "answer": "506 Variant Also Negotiates: a content-negotiation config loop. 507 Insufficient Storage (WebDAV): cannot persist the representation. 508 Loop Detected (WebDAV bindings). 511 Network Authentication Required (RFC 6585): captive portal—the client must authenticate to the network, not to your API. 510 Not Extended is historic/obsolete. Knowing 511 prevents treating hotel-Wi-Fi interstitial pages as your origin 500."
+    },
+    {
+      "id": 71,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "What does HTTPS actually protect, and what does it not protect?",
+      "answer": "HTTPS is HTTP over a TLS-secured connection: confidentiality, integrity, and server authentication (the certificate matches the origin). It does not make an application safe—XSS, CSRF, IDOR, and broken auth still work. It also does not hide the destination IP, SNI (unless encrypted SNI/ECH is in use), or URL path from the endpoints. http and https origins are distinct; cookies and storage do not automatically transfer."
+    },
+    {
+      "id": 72,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "TLS 1.2 versus TLS 1.3: what should you say in an interview in 2026?",
+      "answer": "TLS 1.3 (originally RFC 8446; revised as RFC 9846 in July 2026 without changing the version number) encrypts the handshake earlier, drops legacy ciphers and compression, and typically finishes in one RTT (0-RTT resumption exists with replay caveats—see 425). TLS 1.2 is still widely deployed but needs careful cipher and extension config. Prefer TLS 1.3, disable SSL/TLS 1.0/1.1, and turn on modern AEAD ciphers only. HTTP/3's QUIC embeds TLS 1.3-equivalent crypto."
+    },
+    {
+      "id": 73,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "How does a client decide a TLS certificate is valid for an https origin?",
+      "answer": "The client builds a reference identity from the URI host and matches it to SAN DNS names (or IP SANs) on a certificate chain that chains to a trust anchor. CN-only matching is obsolete. SNI tells the server which certificate to present when many hosts share an IP. Expired, name-mismatched, or untrusted certs must fail the connection (or prompt a human). mTLS additionally authenticates the client certificate."
+    },
+    {
+      "id": 74,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "What is HSTS and why is a redirect alone not enough?",
+      "answer": "Strict-Transport-Security tells the browser to speak only HTTPS to this host for max-age seconds (includeSubDomains and preload optional). A 301 from http to https still allows a first-visit SSL-strip MITM. Preloading HSTS in the browser list closes that window. Send HSTS only on HTTPS responses. HSTS does not replace certificates; it only prevents downgrade to cleartext HTTP."
+    },
+    {
+      "id": 75,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "Explain CORS in a few sentences: simple request, preflight, and credentials.",
+      "answer": "Browsers enforce same-origin policy on scripted fetches; CORS lets a server opt in via Access-Control-Allow-Origin. GET/HEAD/POST with safelisted Content-Type may skip preflight; other methods or custom headers trigger OPTIONS with Access-Control-Request-Method/Headers. Credentialed requests (cookies) require an explicit origin (not *), Access-Control-Allow-Credentials: true, and Vary: Origin. CORS is a browser policy; curl ignores it."
+    },
+    {
+      "id": 76,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "How do you mitigate CSRF on a cookie-authenticated app?",
+      "answer": "CSRF exploits the browser attaching cookies on cross-site requests. Defenses: SameSite=Lax or Strict session cookies, anti-CSRF tokens on state-changing requests, and checking Origin/Referer. Prefer POST/PUT/DELETE for mutations (GET must stay safe). CORS ACAO does not by itself stop form-POST CSRF. Token-in-header APIs (Authorization: Bearer) are not automatically cookie-CSRF-vulnerable if they do not also accept the session cookie."
+    },
+    {
+      "id": 77,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "What does Content-Security-Policy do, and why pair it with other headers?",
+      "answer": "CSP tells the browser which sources may load scripts, styles, images, and connect-src endpoints, mitigating XSS and injection. A strict policy uses nonces or hashes instead of 'unsafe-inline'. Complement it with X-Content-Type-Options: nosniff, a frame-ancestors (or X-Frame-Options) policy against clickjacking, Referrer-Policy, and Permissions-Policy. CSP is defense in depth; it does not replace output encoding."
+    },
+    {
+      "id": 78,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "What is mixed content, and how do browsers treat it?",
+      "answer": "Mixed content is an https page loading http subresources. Active mixed content (scripts, XHR, stylesheets, iframes) is blocked; passive mixed content (images, media) is increasingly blocked or upgraded. fix: serve all subresources over HTTPS, use upgrade-insecure-requests in CSP, and HSTS. A single http:// API call from an https SPA will fail in modern browsers."
+    },
+    {
+      "id": 79,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "Which security-related HTTP headers should a production site send by default?",
+      "answer": "Strict-Transport-Security; Content-Security-Policy (or Report-Only while tuning); X-Content-Type-Options: nosniff; Referrer-Policy: strict-origin-when-cross-origin (or stricter); Permissions-Policy as needed; Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy when isolating windows. Session cookies: Secure; HttpOnly; SameSite=Lax; Path=/; prefer __Host- prefix. Do not leak Server/X-Powered-By versions if policy forbids it."
+    },
+    {
+      "id": 80,
+      "section": "Security, HTTPS/TLS & Production Practices",
+      "question": "List production HTTP practices interviewers expect beyond headers.",
+      "answer": "Terminate TLS at a maintained edge (modern ciphers, OCSP stapling, redirect HTTP to HTTPS). Normalize Host and reject 421-worthy misdirected requests. Bound header and body sizes (431/413). Rate-limit to 429; shed load with 503 plus Retry-After. Never cache authenticated responses in shared caches (private or no-store). Log status classes and latency; do not put secrets in URLs (they leak via Referer and logs). Disable TRACE; restrict CORS to known origins."
+    }
+  ]
+}

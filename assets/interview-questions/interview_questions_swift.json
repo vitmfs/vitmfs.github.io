@@ -1,0 +1,486 @@
+{
+  "topic": "Swift",
+  "source": "interview_questions_swift_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Language Fundamentals",
+      "question": "What is the difference between let and var in Swift?",
+      "answer": "let declares a constant whose value cannot be changed after it is set; var declares a variable you can reassign. The Swift book says to declare with let whenever the stored value will not change, and to use var only when the value must change. A let binding can still hold a reference to a mutable class instance, so immutability of the binding is not the same as immutability of the object. Prefer let for clearer intent and safer code."
+    },
+    {
+      "id": 2,
+      "section": "Language Fundamentals",
+      "question": "How does Swift type inference and type safety work?",
+      "answer": "Swift is statically typed and type-safe: if a API expects a String, you cannot pass an Int by mistake. The compiler often infers types from initial values (for example let answer = 42 becomes Int), but you can write explicit annotations when clarity or an ambiguous context requires them. Type safety catches many mistakes at compile time; memory safety and concurrency checks catch other invalid uses of data. Public APIs should usually declare types so the published contract is clear."
+    },
+    {
+      "id": 3,
+      "section": "Language Fundamentals",
+      "question": "What are tuples, and how do they differ from structures?",
+      "answer": "A tuple groups multiple values into a single compound value, such as (404, \"Not Found\") or (code: 404, message: \"Not Found\"). You can return a tuple from a function to hand back several related values without defining a named type. Structures are named types with properties, methods, initializers, and protocol conformances; tuples are lightweight and unnamed (aside from element labels). Prefer a struct when the grouping is part of your domain model and will be reused."
+    },
+    {
+      "id": 4,
+      "section": "Language Fundamentals",
+      "question": "Contrast value types and reference types in Swift.",
+      "answer": "Structures, enumerations, and tuples are value types: assignment and argument passing copy the value (with copy-on-write optimizations for collections). Classes and actors are reference types: multiple variables can refer to the same instance, and mutations are visible through every reference. Prefer structures for most custom types because they are easier to reason about; use classes when you need identity, inheritance, or shared mutable state with ARC. Actors add isolation on top of reference semantics."
+    },
+    {
+      "id": 5,
+      "section": "Language Fundamentals",
+      "question": "Explain Swift's basic types: Int, Double, Bool, String, and Character.",
+      "answer": "Int is the default integer type sized for the platform; Double is the preferred floating-point type; Float is available when you need lower precision. Bool is true or false only—Swift does not treat nonzero numbers as true. String is a Unicode-correct text type bridged to Foundation's NSString; Character represents an extended grapheme cluster. Prefer Double over Float unless you have a measured reason, and use string interpolation rather than manual concatenation for readability."
+    },
+    {
+      "id": 6,
+      "section": "Language Fundamentals",
+      "question": "How do if, guard, switch, and for-in work as control flow?",
+      "answer": "if and switch can bind optionals and use where clauses; switch must be exhaustive and does not fall through by default (use fallthrough only when intentional). guard requires that a condition hold, otherwise you must exit the current scope (return, throw, break, continue), which keeps the happy path unindented. for-in iterates sequences, ranges, and collections; while and repeat-while cover condition-driven loops. Prefer switch on enums and guard for early validation in functions."
+    },
+    {
+      "id": 7,
+      "section": "Language Fundamentals",
+      "question": "What are functions, argument labels, and inout parameters?",
+      "answer": "Functions have external argument labels and internal parameter names; you can hide a label with _ or customize it for call-site clarity. Default parameter values reduce overloads. inout parameters let a function modify the caller's variable (pass with &), which is how swap-style APIs work. Functions are first-class: you can assign them to variables, pass them as parameters, and return them. Prefer clear labels that read like English at the call site."
+    },
+    {
+      "id": 8,
+      "section": "Language Fundamentals",
+      "question": "What is a closure, and how do trailing closures and capture lists work?",
+      "answer": "Closures are self-contained blocks of functionality; functions are named closures. Shorthand forms omit types, use $0/$1, and allow trailing-closure syntax when the last argument is a closure. Closures capture enclosing constants and variables; for class instances, a capture list such as [weak self] or [unowned self] breaks strong reference cycles between the object and the closure. Prefer trailing closures for map/filter-style APIs and always consider capture strength when storing closures on objects."
+    },
+    {
+      "id": 9,
+      "section": "Language Fundamentals",
+      "question": "What is the current Swift language line as of 2026?",
+      "answer": "As of September 2026 the Swift language book documents Swift 6.4 (revision dated 2026-07-06), following 6.3 and the Swift 6 language mode introduced in 2024. Swift 6 emphasizes compile-time data-race safety through isolation, Sendable checking, and actors. Interviewers expect async/await, actors, and Sendable answers—not only GCD or completion-handler patterns. Confirm the toolchain your team uses (Xcode or Swift.org toolchain) because language mode and concurrency checking can be configured per target."
+    },
+    {
+      "id": 10,
+      "section": "Language Fundamentals",
+      "question": "How do access control levels work in Swift?",
+      "answer": "Swift provides open, public, package, internal (default), fileprivate, and private. open allows subclassing and overriding outside the module; public allows use but not subclassing outside the defining module for classes. package limits visibility to the Swift package; internal is module-wide; fileprivate is the source file; private is the enclosing declaration (and extensions in the same file for many cases). Choose the narrowest level that still supports your API surface."
+    },
+    {
+      "id": 11,
+      "section": "Optionals, Types & Generics",
+      "question": "What is an optional, and why does Swift use Optional?",
+      "answer": "An optional represents either a value or the absence of a value: String? is either a String or nil. Non-optional types are guaranteed never to be missing, which eliminates a large class of null-pointer bugs at compile time. Optionals are first-class types (Optional<Wrapped>), not mere annotations. Use them when a value may legitimately be missing; prefer non-optional types when absence is not part of the domain."
+    },
+    {
+      "id": 12,
+      "section": "Optionals, Types & Generics",
+      "question": "Contrast if let, guard let, ??, ?, and ! for unwrapping.",
+      "answer": "if let and guard let safely bind a non-nil value into a new constant for a scope; guard let keeps the rest of the function in the non-nil path. The nil-coalescing operator ?? supplies a default when the optional is nil. Optional chaining (?) queries members only when the receiver is non-nil and yields an optional result. Force unwrap (!) crashes if the value is nil—use it only when you can prove non-nil and prefer safer forms otherwise."
+    },
+    {
+      "id": 13,
+      "section": "Optionals, Types & Generics",
+      "question": "What is optional chaining, and how does it differ from forced unwrapping?",
+      "answer": "Optional chaining places ? after an optional receiver so property, method, or subscript access succeeds only if the value is non-nil; otherwise the whole chain evaluates to nil. Forced unwrapping with ! traps at runtime if the optional is nil. The result of optional chaining is always optional, even if the underlying member type is non-optional. Chain multiple links (a?.b?.c) so any nil link fails gracefully."
+    },
+    {
+      "id": 14,
+      "section": "Optionals, Types & Generics",
+      "question": "What are implicitly unwrapped optionals (Type!)?",
+      "answer": "An implicitly unwrapped optional is still an optional, but Swift automatically unwraps it when used as a non-optional value. They are useful when a value is nil during initialization but is known to exist afterward (classic IBOutlet patterns). Accessing a nil IUO traps like force unwrap. Prefer ordinary optionals and safe unwrapping unless the API contract truly justifies IUOs."
+    },
+    {
+      "id": 15,
+      "section": "Optionals, Types & Generics",
+      "question": "How do generics work, and what are type constraints?",
+      "answer": "Generics let you write functions and types parameterized by type placeholders, such as func swapTwoValues<T>(_ a: inout T, _ b: inout T). Constraints limit T with protocols or superclasses (T: Equatable) or with where clauses on associated types. Array and Dictionary in the standard library are generic. Prefer generics over Any when you need type-safe reuse without losing static checking."
+    },
+    {
+      "id": 16,
+      "section": "Optionals, Types & Generics",
+      "question": "What are opaque types (some) versus boxed protocol types (any)?",
+      "answer": "Returning some Protocol hides the concrete type from clients while preserving a single, fixed underlying type identity known to the compiler (common with SwiftUI's some View). any Protocol is an existential (boxed) type that can hold any conforming value and may change at runtime, erasing identity. Opaque results keep optimizations and associated-type relationships; existentials are more flexible but heavier and more limited with Self/associated types. Prefer some at module boundaries when one concrete type is enough."
+    },
+    {
+      "id": 17,
+      "section": "Optionals, Types & Generics",
+      "question": "Explain associated types and Self requirements in protocols.",
+      "answer": "Protocols can declare associatedtype placeholders that conforming types fill in (for example IteratorProtocol.Element). Requirements that use Self or associated types make the protocol harder to use as an existential any P without constraints. Opaque return types and primary associated types (Protocol<Element>) help. When interviewers ask why you cannot write var x: any Equatable easily for heterogeneous storage, associate it with Self-constrained protocols."
+    },
+    {
+      "id": 18,
+      "section": "Optionals, Types & Generics",
+      "question": "How does type casting work with is, as?, and as!?",
+      "answer": "is checks type at runtime without casting. as? performs a conditional downcast and returns an optional; as! force-casts and traps on failure. as is used for upcasts or bridging when the compiler can prove success. Prefer as? with if let/guard let; reserve as! for cases you have already proven. Type casting is especially relevant for class hierarchies and Any/AnyObject bridging."
+    },
+    {
+      "id": 19,
+      "section": "Optionals, Types & Generics",
+      "question": "What are Any and AnyObject, and when should you avoid them?",
+      "answer": "Any can represent an instance of any type, including function types and structs. AnyObject can represent an instance of any class type (and is used heavily with Objective-C interoperability). Overusing them throws away static type information and pushes checking to runtime. Prefer generics, enums with associated values, or protocols for heterogeneous data."
+    },
+    {
+      "id": 20,
+      "section": "Optionals, Types & Generics",
+      "question": "How do enums with associated values and raw values differ?",
+      "answer": "Raw-value enums map cases to a raw type such as String or Int and can be constructed from rawValue. Associated-value enums attach arbitrary payload per case (Result-like modeling, network events, parsing AST nodes). Exhaustive switch over associated-value enums is a core Swift idiom. Prefer associated values when cases carry different data shapes; use raw values for simple serialized identifiers."
+    },
+    {
+      "id": 21,
+      "section": "OOP, Protocols & Extensions",
+      "question": "When do you choose struct versus class versus actor?",
+      "answer": "Prefer struct (and enum) for most models: value semantics, no ARC identity costs, and safer copying. Choose class when you need reference identity, Objective-C interoperability, inheritance, or deinitializers tied to shared lifetime. Choose actor when you need a reference type that isolates mutable state for concurrency. Apple's guidance and the language book both emphasize preferring structures unless class or actor capabilities are required."
+    },
+    {
+      "id": 22,
+      "section": "OOP, Protocols & Extensions",
+      "question": "What can protocols require, and how does protocol inheritance work?",
+      "answer": "Protocols define blueprints of methods, properties ({ get } / { get set }), initializers, and associated types. A type conforms by implementing the requirements; classes list superclass before protocols. Protocols can inherit other protocols to form richer contracts (Equatable & Codable style compositions). Property requirements do not specify stored versus computed—only the name, type, and access."
+    },
+    {
+      "id": 23,
+      "section": "OOP, Protocols & Extensions",
+      "question": "What are protocol extensions, and how do they enable protocol-oriented design?",
+      "answer": "You can extend a protocol to provide default method implementations and additional APIs for all conforming types. Conditional extensions (extension Array where Element: Equatable) specialize behavior. This is the basis of protocol-oriented programming: define behavior around protocols instead of deep class hierarchies. Extensions cannot override existing concrete implementations on a type—only supply defaults for protocol requirements or new APIs."
+    },
+    {
+      "id": 24,
+      "section": "OOP, Protocols & Extensions",
+      "question": "What can Swift extensions add to a type?",
+      "answer": "Extensions can add computed properties, methods, new initializers, subscripts, nested types, and protocol conformances—even for types you do not own (retroactive modeling). They cannot add stored properties or override existing functionality. Functionality added by an extension is available on all instances, including ones created before the extension existed. Use extensions to keep types organized by feature and to adopt protocols cleanly."
+    },
+    {
+      "id": 25,
+      "section": "OOP, Protocols & Extensions",
+      "question": "Explain inheritance, override, final, and required initializers.",
+      "answer": "Only classes support inheritance. Subclasses override methods and properties with override; mark members final to prevent overriding, or mark a class final to prevent subclassing. required initializers must be implemented by every subclass. Designated and convenience initializers follow two-phase initialization rules so every stored property is initialized safely. Prefer composition and protocols over deep inheritance trees."
+    },
+    {
+      "id": 26,
+      "section": "OOP, Protocols & Extensions",
+      "question": "What are stored, computed, lazy, and property observers?",
+      "answer": "Stored properties hold values; computed properties calculate get (and optionally set) without dedicated storage. lazy var initializes on first access and must be var. willSet/didSet observers run when a stored property changes (except during initialization from the same type's init in certain cases). Use lazy for expensive setup; use observers for side effects tied to property changes; prefer computed properties for derived data."
+    },
+    {
+      "id": 27,
+      "section": "OOP, Protocols & Extensions",
+      "question": "How do mutating methods work on value types?",
+      "answer": "Methods on structs and enums that modify self must be marked mutating. Calling a mutating method on a let instance is a compile-time error because the value is immutable. Classes do not need mutating because they use reference semantics. This distinction is a frequent interview check for understanding value types."
+    },
+    {
+      "id": 28,
+      "section": "OOP, Protocols & Extensions",
+      "question": "What is Equatable / Hashable / Codable synthesis?",
+      "answer": "For many structs and enums, the compiler can synthesize Equatable and Hashable if all stored properties conform. Codable synthesis encodes/decodes properties automatically when types conform to Codable (Encodable & Decodable). You can customize CodingKeys or implement encode/decode manually for special formats. Relying on synthesis keeps models small and correct—override only when the default is insufficient."
+    },
+    {
+      "id": 29,
+      "section": "OOP, Protocols & Extensions",
+      "question": "How does identity comparison differ from equality?",
+      "answer": "=== and !== test whether two class (reference) instances are the exact same object. == tests value equality via Equatable. Value types do not use === for identity in the same way; compare fields with ==. Never use === for String or struct content comparison. When modeling entities with identity (for example database rows), you may combine an ID field with Equatable separately from class identity."
+    },
+    {
+      "id": 30,
+      "section": "OOP, Protocols & Extensions",
+      "question": "What are convenience initializers and failable initializers?",
+      "answer": "Designated initializers fully initialize a type; convenience initializers call another initializer in the same type (ultimately a designated one) to provide shortcuts. Failable initializers (init?) or init! can return nil when construction fails, such as URL(string:) style parsing. Prefer failable or throwing initializers over partially constructed invalid objects. Two-phase initialization ensures superclass properties are ready before subclass customization."
+    },
+    {
+      "id": 31,
+      "section": "Memory Management (ARC)",
+      "question": "How does Automatic Reference Counting (ARC) work?",
+      "answer": "ARC tracks how many strong references point to each class instance. When you assign an instance to a property, constant, or variable, that binding creates a strong reference. As long as at least one strong reference remains, ARC keeps the instance alive; when the count drops to zero, ARC deallocates it and runs deinit. ARC applies only to class (and actor) instances—structs and enums are value types and are not reference-counted."
+    },
+    {
+      "id": 32,
+      "section": "Memory Management (ARC)",
+      "question": "What is a strong reference cycle, and how do you find one?",
+      "answer": "A cycle occurs when two or more class instances hold strong references to each other so their retain counts never reach zero. Common cases are parent-child links both strong, or an object storing a closure that captures self strongly. Symptoms include growing memory and deinit never logging. Instruments (Leaks/Allocations) and temporary print statements in deinit help confirm. Break cycles with weak or unowned relationships or closure capture lists."
+    },
+    {
+      "id": 33,
+      "section": "Memory Management (ARC)",
+      "question": "When do you use weak versus unowned references?",
+      "answer": "weak does not keep the instance alive and is always an optional var; ARC sets it to nil when the referenced instance deallocates. Use weak when the other instance may have a shorter lifetime (for example apartment.tenant). unowned also does not keep the instance alive but is non-optional and must not outlive the referenced object; use it when lifetimes are tied (credit card's customer). Accessing an invalid unowned reference traps."
+    },
+    {
+      "id": 34,
+      "section": "Memory Management (ARC)",
+      "question": "How do closure capture lists prevent retain cycles?",
+      "answer": "Closures are reference types. If a class stores a closure that captures self strongly, the object and closure keep each other alive. A capture list such as [weak self] or [unowned self] changes how self is captured. Use weak when self may become nil during the closure's life (then guard let self else { return }); use unowned when self and the closure share lifetime. Place the capture list before parameters or before in."
+    },
+    {
+      "id": 35,
+      "section": "Memory Management (ARC)",
+      "question": "What is deinit, and what should you do there?",
+      "answer": "deinit runs immediately before a class instance is deallocated. Use it to release non-memory resources such as unregistering notifications, cancelling tasks, or closing file handles. You cannot call deinit yourself, and it is not available on structs. Keep deinit short and safe—avoid assuming other objects in a graph are still fully usable if teardown order is complex."
+    },
+    {
+      "id": 36,
+      "section": "Memory Management (ARC)",
+      "question": "Do value types participate in ARC?",
+      "answer": "Structures and enumerations are not reference-counted; copies are independent values (collections use copy-on-write under the hood). However, if a struct stores a class instance property, that property is still an ARC-managed reference. Copying the struct increments/retains the shared class reference unless you deep-copy intentionally. Interviewers often ask this to see if you understand mixed value/reference graphs."
+    },
+    {
+      "id": 37,
+      "section": "Memory Management (ARC)",
+      "question": "How does ARC interact with Objective-C / Foundation objects?",
+      "answer": "Swift ARC interoperates with Objective-C ARC for bridged objects. Autorelease pools still matter for tight loops creating many temporary Foundation objects (autoreleasepool { }). CF types may need Unmanaged or explicit retain/release when crossing unmanaged C APIs. Prefer Swift-native types and automatic bridging, and be careful with unsafe pointers and Unmanaged.takeRetainedValue() vs takeUnretainedValue()."
+    },
+    {
+      "id": 38,
+      "section": "Memory Management (ARC)",
+      "question": "What are unowned optional references?",
+      "answer": "Swift allows unowned references that are optional (unowned var x: Type?). Unlike weak, ARC does not automatically nil them on deallocation of the referent—you must ensure lifetime rules yourself. They are a specialized tool for certain graph relationships described in the ARC chapter. Prefer ordinary weak optionals unless you have a clear lifetime model that matches unowned optional semantics."
+    },
+    {
+      "id": 39,
+      "section": "Memory Management (ARC)",
+      "question": "How can delegates avoid retain cycles?",
+      "answer": "The classic Cocoa pattern is a weak delegate: the child holds weak var delegate: SomeDelegate? so the parent (often the owner) is not retained by the child. Protocols used only by classes can be marked AnyObject (historically class) so delegate properties can be weak. With closures as callbacks, apply capture lists the same way. Strong delegates are a frequent production leak."
+    },
+    {
+      "id": 40,
+      "section": "Memory Management (ARC)",
+      "question": "What memory-safety guarantees does Swift emphasize?",
+      "answer": "Swift aims to prevent use of uninitialized memory, dangling accesses, and conflicting overlapping access to the same storage (exclusive access to memory). Many checks are compile-time; some conflicting accesses are detected at runtime. Concurrency isolation and Sendable checking extend safety across threads. UnsafePointer and similar APIs opt out of these guarantees and should be rare and carefully reviewed."
+    },
+    {
+      "id": 41,
+      "section": "Concurrency (async/await, actors)",
+      "question": "What problem do async and await solve compared with completion handlers?",
+      "answer": "Asynchronous functions can suspend mid-execution at await points and resume later without blocking a thread. Completion-handler style nests callbacks and complicates error propagation and cancellation. async/await linearizes asynchronous code so it reads like synchronous code while still allowing the runtime to reuse threads during suspension. The Swift book notes that suspended functions do not guarantee resuming on the same thread."
+    },
+    {
+      "id": 42,
+      "section": "Concurrency (async/await, actors)",
+      "question": "What is the difference between asynchronous and parallel code?",
+      "answer": "Asynchronous code suspends while waiting (for example network I/O) so other work can proceed. Parallel code runs multiple pieces of work at the same time on multiple cores. Swift's concurrency features cover both, and the language book uses \"concurrency\" for the combination. Structured task APIs help you create parallel child tasks safely with clear lifetimes."
+    },
+    {
+      "id": 43,
+      "section": "Concurrency (async/await, actors)",
+      "question": "Explain tasks, task groups, and structured concurrency.",
+      "answer": "A task is a unit of asynchronous work. Structured concurrency ties child tasks to a parent scope (async let or withTaskGroup) so cancellation and error propagation are hierarchical and lifetimes are clear. Task groups let you create a dynamic number of child tasks and collect results. Prefer structured tasks over unstructured Task { } when the work belongs to a scope that should complete together."
+    },
+    {
+      "id": 44,
+      "section": "Concurrency (async/await, actors)",
+      "question": "How does cooperative task cancellation work?",
+      "answer": "Cancellation is cooperative: tasks should check Task.isCancelled or call Task.checkCancellation() (which throws) at safe points. Parents cancel children when using structured concurrency. Respond by stopping work, cleaning up, and propagating CancellationError when appropriate. Long downloads should check cancellation rather than ignoring it until completion."
+    },
+    {
+      "id": 45,
+      "section": "Concurrency (async/await, actors)",
+      "question": "What is an actor, and how do you interact with one?",
+      "answer": "An actor is a reference type that protects its mutable state by allowing only one task at a time to access that state. Declare with actor, keep mutable data inside, and call its methods/properties from outside with await because access may suspend while waiting for isolation. Actors prevent data races on their isolated state at compile time under Swift 6 checking. Prefer actors over ad-hoc locks for shared mutable models."
+    },
+    {
+      "id": 46,
+      "section": "Concurrency (async/await, actors)",
+      "question": "What is the main actor, and when do you use @MainActor?",
+      "answer": "The main actor is a global actor that serializes UI-related work. Mark types or functions with @MainActor to require main-actor isolation; calling them from elsewhere needs await. In app UI, update UIKit/SwiftUI state on the main actor and move heavy work off it. Before adopting concurrency, code effectively runs on the main actor; migrate long-running work carefully."
+    },
+    {
+      "id": 47,
+      "section": "Concurrency (async/await, actors)",
+      "question": "What does Sendable mean?",
+      "answer": "Sendable types can be safely shared across concurrency domains without data races. Many value types are implicitly Sendable when their members are; classes need careful design (final, immutable state) or explicit unchecked conformances when necessary. The compiler enforces Sendable constraints when values cross isolation boundaries in the Swift 6 language mode. Prefer sending values or actor-isolated references over sharing mutable non-Sendable classes."
+    },
+    {
+      "id": 48,
+      "section": "Concurrency (async/await, actors)",
+      "question": "Contrast async let, TaskGroup, and unstructured Task { }.",
+      "answer": "async let starts child tasks when you know a fixed set of concurrent operations. TaskGroup handles dynamic fan-out. Unstructured Task { } or Task.detached starts work that is not tied to the current structured scope—useful for fire-and-forget from synchronous contexts, but you must manage cancellation and lifetime yourself. Prefer structured forms unless you explicitly need unstructured concurrency."
+    },
+    {
+      "id": 49,
+      "section": "Concurrency (async/await, actors)",
+      "question": "What are global actors besides the main actor?",
+      "answer": "A global actor is a singleton actor identified by type, declared with @globalActor, providing a shared isolation domain you can annotate across your codebase. MainActor is the standard example. Custom global actors can serialize access to a subsystem (for example a database layer) without passing a specific actor instance everywhere. Use them sparingly to avoid over-serializing unrelated work."
+    },
+    {
+      "id": 50,
+      "section": "Concurrency (async/await, actors)",
+      "question": "How do asynchronous sequences work?",
+      "answer": "AsyncSequence lets you for await values as they become available over time (for example notification streams or chunked reads). AsyncIteratorProtocol defines next() async throws -> Element?. They compose with cancellation: breaking out of for await cancels iteration appropriately in well-behaved sequences. Prefer AsyncSequence over callback streams when integrating with Swift concurrency."
+    },
+    {
+      "id": 51,
+      "section": "Error Handling & Result",
+      "question": "How are errors represented in Swift?",
+      "answer": "Errors are values conforming to the Error protocol (often enums with associated values). You throw errors with throw and mark functions that can fail as throws. Unlike Objective-C exceptions, Swift error handling does not unwind the stack for performance; throwing is designed for routine recoverable failures. Model distinct failure reasons as enum cases so callers can switch exhaustively."
+    },
+    {
+      "id": 52,
+      "section": "Error Handling & Result",
+      "question": "What are the four ways to handle thrown errors?",
+      "answer": "You can propagate with throws to the caller, handle with do/catch, convert to an optional with try?, or assert success with try! (which traps on error). Always write try (or try?/try!) at the call site of a throwing function. Prefer propagation or do/catch for recoverable errors; reserve try! for truly impossible failures in controlled contexts."
+    },
+    {
+      "id": 53,
+      "section": "Error Handling & Result",
+      "question": "How does do/catch pattern matching work?",
+      "answer": "do { try ... } catch SpecificError.case(let x) { ... } catch { ... } lets you match typed errors and bind associated values. Catch clauses are tried in order; a final catch can handle unknown Error. You can rethrow from catch if needed. Prefer typed catches for errors you can recover from and a generic catch for logging unexpected failures."
+    },
+    {
+      "id": 54,
+      "section": "Error Handling & Result",
+      "question": "What is Result, and when do you choose it over throws?",
+      "answer": "Result<Success, Failure: Error> is an enum with .success and .failure cases for storing an outcome as a value. Use Result when you need to delay handling, store outcomes in properties, or bridge callback APIs. Prefer throws/async throws for straight-line control flow. Convert with Result { try ... } or get() which rethrows failures."
+    },
+    {
+      "id": 55,
+      "section": "Error Handling & Result",
+      "question": "How do throwing initializers and failable initializers differ?",
+      "answer": "init? signals a single \"could not construct\" absence without detailed reason. throws can communicate rich Error values about why construction failed. Prefer throwing initializers when callers need to distinguish failure modes (invalid format vs I/O vs permission). Prefer init? for simple parse failures where nil is enough."
+    },
+    {
+      "id": 56,
+      "section": "Error Handling & Result",
+      "question": "How does error handling interact with async code?",
+      "answer": "Functions can be async throws and callers use try await. Task cancellation surfaces as CancellationError (or via checkCancellation). Prefer structured error propagation out of task groups so one child failure can cancel siblings when desired. Avoid swallowing cancellation errors unless you intentionally absorb them."
+    },
+    {
+      "id": 57,
+      "section": "Error Handling & Result",
+      "question": "What is defer, and why is it useful with errors?",
+      "answer": "defer schedules a block to run when the current scope exits, whether by return, throw, or falling off the end. Use it to close files, unlock, or end activity indicators symmetrically with setup. Multiple defer blocks run in reverse order of declaration. This keeps cleanup next to setup even when many error paths exist."
+    },
+    {
+      "id": 58,
+      "section": "Error Handling & Result",
+      "question": "How should you design Error types for APIs?",
+      "answer": "Use enums conforming to Error (and often LocalizedError / CustomNSError for user-facing and Cocoa interop). Keep cases stable, attach useful associated values, and avoid throwing strings. Document what errors a function can throw. Map lower-level errors at module boundaries so callers depend on your domain errors, not implementation details."
+    },
+    {
+      "id": 59,
+      "section": "Error Handling & Result",
+      "question": "Contrast optionals and errors for failure modeling.",
+      "answer": "Optionals model a missing value without explaining why. Errors model recoverable failures with reasons. Returning nil for \"file not found\" loses information; throwing or returning Result preserves it. Sometimes APIs offer both (try? to discard reason). Choose based on whether callers must distinguish failure modes."
+    },
+    {
+      "id": 60,
+      "section": "Error Handling & Result",
+      "question": "How does Swift error bridging to NSError work at a high level?",
+      "answer": "Swift Error values bridge to NSError for Cocoa APIs; catch can still match Swift types. Implementing LocalizedError provides errorDescription and related fields. Catching NSError from older APIs is common in mixed codebases. Prefer native Swift Error enums in new code and bridge at the edges."
+    },
+    {
+      "id": 61,
+      "section": "Collections & Functional Patterns",
+      "question": "Contrast Array, Set, and Dictionary.",
+      "answer": "Array is an ordered collection that allows duplicates. Set is an unordered collection of unique Hashable elements. Dictionary stores unordered key-value pairs with Hashable keys. All are generic value types with copy-on-write. Prefer Array for sequences and ordering, Set for membership tests, Dictionary for keyed lookups."
+    },
+    {
+      "id": 62,
+      "section": "Collections & Functional Patterns",
+      "question": "What does mutability mean for Swift collections?",
+      "answer": "Assigning a collection to var makes it mutable (you can append, remove, update); let makes the collection's size and contents immutable. Mutability is about the binding and value, not a separate MutableArray type like some languages. Prefer let collections when contents will not change so intent and optimization are clearer."
+    },
+    {
+      "id": 63,
+      "section": "Collections & Functional Patterns",
+      "question": "Explain map, flatMap/compactMap, filter, and reduce.",
+      "answer": "map transforms each element; filter selects elements; reduce combines elements into an accumulator. compactMap maps and removes nils (preferred over flatMap for optional transforms). flatMap flattens nested sequences. These higher-order functions express transforms without explicit loops and work on many Sequence types. Prefer them for clarity, but a plain for-in is fine when logic is complex."
+    },
+    {
+      "id": 64,
+      "section": "Collections & Functional Patterns",
+      "question": "What is copy-on-write (COW) for collections?",
+      "answer": "Swift collections behave as value types but avoid deep copying until a mutation occurs while multiple unique references exist. Reading shared storage is cheap; the first mutating write unique-ifies the buffer. This gives value semantics with reference-type performance for common read-heavy patterns. You rarely implement COW yourself unless writing custom buffers."
+    },
+    {
+      "id": 65,
+      "section": "Collections & Functional Patterns",
+      "question": "How do ranges and slices work?",
+      "answer": "Closed ranges a...b and half-open a..<b describe intervals; partial ranges exist too. Slicing an Array yields ArraySlice, which shares storage and uses indices of the base collection—be careful not to assume zero-based indices. Convert with Array(slice) when you need a fresh contiguous array. Ranges power for-in and subscripting."
+    },
+    {
+      "id": 66,
+      "section": "Collections & Functional Patterns",
+      "question": "What are Sequence, Collection, and lazy sequences?",
+      "answer": "Sequence is once-traversable; Collection is multi-pass with indices and count. LazySequence defers map/filter work until iteration, which can reduce intermediate allocations. Prefer lazy when chaining heavy transforms over large inputs and consuming once. Know that some Sequence operations are single-pass only."
+    },
+    {
+      "id": 67,
+      "section": "Collections & Functional Patterns",
+      "question": "How do you sort and compare collections?",
+      "answer": "sort() mutates in place on var; sorted() returns a new array. Provide closures or rely on Comparable elements. Use key-path based sorts in modern APIs when available. For uniqueness while preserving order, common patterns combine Set tracking with Array append. Stability of sorted() should be treated carefully—check docs for your Swift version if stability matters."
+    },
+    {
+      "id": 68,
+      "section": "Collections & Functional Patterns",
+      "question": "How do dictionaries handle missing keys and updates?",
+      "answer": "subscript returns Value? for missing keys. updateValue(_:forKey:) returns the old value; defaulting subscripts (dict[key, default: []] += x) create entries as needed. Iterate keys, values, or key-value tuples. Prefer Dictionary for sparse keyed data rather than parallel arrays."
+    },
+    {
+      "id": 69,
+      "section": "Collections & Functional Patterns",
+      "question": "What functional patterns appear with optionals and Result?",
+      "answer": "Optional.map/flatMap chain transforms only when non-nil. Result.map/mapError/flatMap transform successes or failures without nested switches. These patterns replace pyramids of if let with compositional pipelines. Prefer them when transforming values; prefer early guard when validating and exiting."
+    },
+    {
+      "id": 70,
+      "section": "Collections & Functional Patterns",
+      "question": "How should you think about algorithmic complexity with Swift collections?",
+      "answer": "Array append is amortized O(1); random access is O(1); insert at front is O(n). Set/Dictionary average O(1) lookup/insert with hashing. ContiguousArray can help for pure Swift performance-sensitive buffers. Measure with Instruments before micro-optimizing; prefer correct algorithms and value semantics first."
+    },
+    {
+      "id": 71,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "What is SwiftUI's View protocol at a high level?",
+      "answer": "View is a protocol representing a piece of UI; you implement body and configure with modifiers. Views are lightweight value descriptions that SwiftUI renders and diffs. Returning some View hides the concrete nested modifier types. Prefer small composable views and state-driven UI over manual view mutation."
+    },
+    {
+      "id": 72,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "Contrast @State, @Binding, @ObservedObject/@StateObject, and @Environment.",
+      "answer": "@State owns simple view-local value state. @Binding is a read/write reference to state owned elsewhere. ObservableObject with @Published (and @StateObject for ownership vs @ObservedObject for injected instances) models reference-type view models; Observation framework macros evolve this pattern on newer OS versions. @Environment/@EnvironmentObject read shared values from the hierarchy. Pick ownership carefully to avoid recreating objects every body evaluation."
+    },
+    {
+      "id": 73,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "How do you keep SwiftUI updates on the correct actor?",
+      "answer": "UI updates belong on the main actor. Mark view models @MainActor or ensure published changes hop to the main actor. Perform networking and parsing off the main actor with async await, then assign results on MainActor. Data races in UI state are a common production bug under Swift 6 checking."
+    },
+    {
+      "id": 74,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "When do you still use UIKit alongside SwiftUI?",
+      "answer": "UIKit remains essential for mature components, custom controls, collection view performance tuning, and app lifecycle APIs. UIViewControllerRepresentable / UIViewRepresentable wrap UIKit in SwiftUI. UIKit apps can host SwiftUI with UIHostingController. Choose based on team skills, OS deployment target, and control needs—not ideology."
+    },
+    {
+      "id": 75,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "What is Codable's role in production networking?",
+      "answer": "Decode JSON into strongly typed structs with JSONDecoder, and encode with JSONEncoder. Customize date strategies, key decoding (convertFromSnakeCase), and CodingKeys for mismatches. Validate decoded models and map decoding errors to domain Error types. Prefer Codable over hand-rolled dictionaries for maintainability."
+    },
+    {
+      "id": 76,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "How do you structure dependency injection in Swift apps?",
+      "answer": "Pass protocols (repositories, clients) into view models via initializers for testability. Use Environment values in SwiftUI for ambient dependencies. Avoid singletons for networking/database without seams for tests. Keep side effects at the edges and models pure when possible."
+    },
+    {
+      "id": 77,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "What testing practices do interviewers expect for Swift?",
+      "answer": "XCTest (and Swift Testing on newer toolchains) for unit tests; protocol-based fakes for network and persistence; snapshot or UI tests sparingly for critical flows. Test value-type model logic thoroughly; test view models' async flows with controlled clocks/mocks. Prefer deterministic tests over device-flaky UI tests for core logic."
+    },
+    {
+      "id": 78,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "How do you handle app modularization and access control?",
+      "answer": "Split features into Swift packages or frameworks with clear public APIs and internal defaults. Use package access level within a package graph. Avoid overexposing types as public/open. Modularization improves build times and ownership boundaries when package size and dependency direction are managed carefully."
+    },
+    {
+      "id": 79,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "What production concurrency pitfalls should you mention?",
+      "answer": "Updating UI off the main actor, sharing non-Sendable classes across tasks, unstructured tasks that outlive screens without cancellation, and retaining self strongly in long-lived Task closures. Prefer structured concurrency tied to view lifetime (for example .task in SwiftUI) so work cancels when the view disappears."
+    },
+    {
+      "id": 80,
+      "section": "SwiftUI/UIKit & Production Practices",
+      "question": "How do logging, analytics, and privacy fit into Swift production code?",
+      "answer": "Use OSLog/Logger for structured, privacy-aware logging (mark sensitive values private). Avoid printing PII to consoles in release builds. Centralize analytics behind protocols, and respect App Tracking Transparency and data minimization. Failures should log enough context to debug without leaking secrets or tokens."
+    }
+  ]
+}

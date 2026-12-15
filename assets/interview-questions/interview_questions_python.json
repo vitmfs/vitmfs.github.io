@@ -1,0 +1,486 @@
+{
+  "topic": "Python",
+  "source": "interview_questions_python_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Language Fundamentals",
+      "question": "What is the difference between == and is in Python?",
+      "answer": "The == operator compares value equality by calling __eq__ (or falling back to identity). The is operator compares object identity—whether two names refer to the same object in memory. Use is for singletons like None (if x is None); use == for value comparison. Small integers and interned strings may appear identical by accident, so never rely on is for general values."
+    },
+    {
+      "id": 2,
+      "section": "Language Fundamentals",
+      "question": "Explain mutable vs. immutable types. Why does that matter for default arguments?",
+      "answer": "Immutable types (int, float, str, tuple, frozenset, bytes) cannot change in place; operations return new objects. Mutable types (list, dict, set, most user objects) can be modified after creation. A default argument is evaluated once at function definition, so a mutable default (def f(x=[])) shares one list across calls—use None and create a new list inside the body instead."
+    },
+    {
+      "id": 3,
+      "section": "Language Fundamentals",
+      "question": "How do LEGB / scopes and the nonlocal / global statements work?",
+      "answer": "Name lookup follows LEGB: Local, Enclosing function scopes, Global (module), Built-ins. Assignment without a declaration creates a local binding. global rebinds a module-level name; nonlocal rebinds a name in an enclosing function (not global). Understanding this is essential for closures and nested helpers."
+    },
+    {
+      "id": 4,
+      "section": "Language Fundamentals",
+      "question": "What are *args and **kwargs? How do / and * affect parameter kinds?",
+      "answer": "*args collects extra positional arguments into a tuple; **kwargs collects extra keyword arguments into a dict. Parameters before / are positional-only; after * (or after *args) are keyword-only. Combining these lets you design stable APIs (e.g. positional-only for rename-safe internals, keyword-only for clarity)."
+    },
+    {
+      "id": 5,
+      "section": "Language Fundamentals",
+      "question": "Contrast list comprehensions, generator expressions, and map/filter.",
+      "answer": "List comprehensions build a full list eagerly: [f(x) for x in it if p(x)]. Generator expressions (f(x) for x in it) are lazy iterators and save memory for large or infinite streams. map/filter are functional equivalents; in modern Python comprehensions are usually clearer. Prefer generators when you only iterate once and do not need random access."
+    },
+    {
+      "id": 6,
+      "section": "Language Fundamentals",
+      "question": "What is the difference between raise, raise from, and bare except?",
+      "answer": "raise Exception(...) starts a new traceback. raise New from original chains exceptions (PEP 3134) so __cause__ preserves context; raise New from None suppresses the context. Bare except: catches BaseException including KeyboardInterrupt/SystemExit—prefer except Exception: or specific types. Always re-raise or log thoughtfully in broad handlers."
+    },
+    {
+      "id": 7,
+      "section": "Language Fundamentals",
+      "question": "How do with statements and context managers work?",
+      "answer": "with acquires a resource via __enter__ and guarantees __exit__ runs for cleanup (even on exceptions). The contextlib module helps build managers with @contextmanager or ExitStack. Prefer with open(...) as f: over manual close. Async code uses async with and __aenter__/__aexit__."
+    },
+    {
+      "id": 8,
+      "section": "Language Fundamentals",
+      "question": "Explain truthiness: which values are falsy, and when should you use is None?",
+      "answer": "Falsy values include None, False, 0, 0.0, empty str/bytes, empty containers, and objects whose __bool__ or __len__ returns false. Nonempty containers and most objects are truthy. Use if x is None when you must distinguish None from other falsy values (e.g. 0 or ''). Prefer explicit checks for correctness."
+    },
+    {
+      "id": 9,
+      "section": "Language Fundamentals",
+      "question": "What does import do? Contrast import pkg.mod, from pkg import mod, and relative imports.",
+      "answer": "import loads (or reuses) a module object and binds a name. import a.b binds a (package) and loads a.b; from a import b binds b directly. Relative imports (from . import sibling) resolve within a package and require the module to be part of a package. Avoid from module import * except carefully controlled package APIs."
+    },
+    {
+      "id": 10,
+      "section": "Language Fundamentals",
+      "question": "What are dunder (magic) methods? Give examples of __repr__, __str__, and __eq__.",
+      "answer": "Dunder methods let objects hook into language protocols: construction, comparison, iteration, context management, etc. __repr__ should be unambiguous (ideally eval-able); __str__ is human-readable. Implement __eq__ (and usually __hash__ or set __hash__ = None for mutables) for value equality. Prefer dataclasses when they fit."
+    },
+    {
+      "id": 11,
+      "section": "Data Structures & Built-ins",
+      "question": "Compare list, tuple, and set: mutability, ordering, hashing, and typical use.",
+      "answer": "list is ordered, mutable, and allows duplicates—use for sequences you change. tuple is ordered and immutable (hence hashable if elements are)—use for fixed records and dict keys. set is unordered (insertion-ordered as of 3.7+ for display but treat as unordered), mutable, unique elements—use for membership tests and set algebra. frozenset is the immutable/hashable counterpart."
+    },
+    {
+      "id": 12,
+      "section": "Data Structures & Built-ins",
+      "question": "How do dicts work? What changed with insertion order and dict views?",
+      "answer": "dict maps hashable keys to values with average O(1) lookup. Since Python 3.7, insertion order is a language guarantee. keys()/values()/items() return dynamic views reflecting mutations. Prefer d.get(k, default) or collections.defaultdict / Counter for common patterns. Keys must be hashable and comparable consistently with equality."
+    },
+    {
+      "id": 13,
+      "section": "Data Structures & Built-ins",
+      "question": "When would you use collections.deque, defaultdict, Counter, and namedtuple/dataclass?",
+      "answer": "deque offers O(1) appends/pops on both ends (queues, sliding windows). defaultdict supplies a factory for missing keys. Counter tallies hashables. namedtuple/typing.NamedTuple give lightweight immutable records; dataclasses add generated __init__/__repr__/comparisons with more control. Choose by mutability, typing needs, and API clarity."
+    },
+    {
+      "id": 14,
+      "section": "Data Structures & Built-ins",
+      "question": "Explain slicing: basic slices, negative indices, and slice assignment on lists.",
+      "answer": "s[start:stop:step] creates a new sequence (for lists/tuples/str); omitted bounds default sensibly; negatives index from the end. Slice assignment on lists can replace, shrink, or grow a segment (a[1:3] = [x, y, z]). Prefer slices over manual index loops for clarity; remember slices copy lists, so large copies can be costly."
+    },
+    {
+      "id": 15,
+      "section": "Data Structures & Built-ins",
+      "question": "What is the iterator protocol? How do iter() and next() relate to for loops?",
+      "answer": "An iterable implements __iter__ returning an iterator; an iterator implements __next__ and usually __iter__ returning self. for x in obj: calls iter(obj) then next until StopIteration. Generators implement this protocol automatically via yield. Never confuse one-shot iterators with re-iterable containers."
+    },
+    {
+      "id": 16,
+      "section": "Data Structures & Built-ins",
+      "question": "Contrast sort() vs. sorted(), and key= vs. cmp (historical). What is decorate-sort-undecorate?",
+      "answer": "list.sort() sorts in place and returns None; sorted(iterable) returns a new list. Both take key= (and reverse=). Classic cmp was removed in Python 3; use key= or functools.cmp_to_key. Decorate-sort-undecorate (Schwartzian) precomputes keys—Python’s key= does this efficiently. Stable sort preserves equal-key order."
+    },
+    {
+      "id": 17,
+      "section": "Data Structures & Built-ins",
+      "question": "How do you safely get, set, and merge dicts? Mention |, |=, and unpacking.",
+      "answer": "Use get, setdefault, or defaultdict for missing keys. Python 3.9+ supports d1 | d2 (new merge) and d1 |= d2 (in-place). {**a, **b} merges via unpacking (later keys win). Avoid mutating a dict while iterating its keys; iterate list(d) or items() carefully. For deep merges use explicit logic or libraries."
+    },
+    {
+      "id": 18,
+      "section": "Data Structures & Built-ins",
+      "question": "What are the performance characteristics of membership tests for list vs. set vs. dict?",
+      "answer": "x in list is O(n); x in set or x in dict keys is average O(1) hash lookup. Building a set for repeated membership checks pays off quickly. Maintaining order with uniqueness may use dict.fromkeys or OrderedDict historically; plain dict order is enough since 3.7. Profile before micro-optimizing."
+    },
+    {
+      "id": 19,
+      "section": "Data Structures & Built-ins",
+      "question": "Explain shallow vs. deep copy for nested containers.",
+      "answer": "assignment binds another name to the same object. copy.copy (or slicing/list()/dict()) duplicates the outer container but shares nested mutables. copy.deepcopy recursively clones. Mutating a nested list after a shallow copy affects both structures—a classic interview bug. Prefer immutable nested data or explicit deep copies when isolation is required."
+    },
+    {
+      "id": 20,
+      "section": "Data Structures & Built-ins",
+      "question": "When are strings, bytes, and bytearray appropriate? How do encode/decode fit in?",
+      "answer": "str holds Unicode text; bytes/bytearray hold raw binary. encode converts str→bytes with a codec (utf-8); decode reverses. Never mix text and binary without an explicit boundary. bytearray is mutable binary; bytes is immutable. Open text files with encoding= and binary files in b mode."
+    },
+    {
+      "id": 21,
+      "section": "Functions, Closures & Decorators",
+      "question": "What is a closure? When do late-binding closures in loops surprise people?",
+      "answer": "A closure is a function that remembers free variables from an enclosing scope after that scope exits. In a loop, all closures may see the final loop variable unless you bind a default (lambda i=i: ...) or use a factory. This late-binding behavior is by design: names resolve at call time."
+    },
+    {
+      "id": 22,
+      "section": "Functions, Closures & Decorators",
+      "question": "How do you write a decorator that preserves metadata and handles arguments?",
+      "answer": "A decorator is a callable that takes a function and returns a wrapped callable. Use functools.wraps(f) to copy __name__, __doc__, and signature-related metadata. Parameterized decorators are nested: outer(args) returns the real decorator. Prefer wraps and clear stacking order (@a then @b means a(b(f)))."
+    },
+    {
+      "id": 23,
+      "section": "Functions, Closures & Decorators",
+      "question": "Explain first-class functions, higher-order functions, and functools.partial.",
+      "answer": "Functions are objects: they can be passed, returned, and stored. Higher-order functions take or return callables (map, sorted(key=), decorators). functools.partial freezes some arguments to produce a specialized callable. These patterns enable clean callbacks and dependency injection without classes."
+    },
+    {
+      "id": 24,
+      "section": "Functions, Closures & Decorators",
+      "question": "What do * and ** do on the call side vs. the definition side?",
+      "answer": "On definition, *args/**kwargs collect extras. On the call side, *iterable unpacks positionals and **mapping unpacks keywords. You can combine: f(1, *rest, k=v, **more). Mismatched keys or duplicate keywords raise TypeError. Unpacking is central to forwarding arguments in wrappers."
+    },
+    {
+      "id": 25,
+      "section": "Functions, Closures & Decorators",
+      "question": "How do lambda expressions differ from def? When are they appropriate?",
+      "answer": "lambda creates an anonymous function limited to a single expression—no statements. Prefer def for anything non-trivial (names help debugging/tracebacks). Lambdas shine as short key= functions or one-off callbacks. PEP 8 discourages assigning a lambda to a name; use def instead."
+    },
+    {
+      "id": 26,
+      "section": "Functions, Closures & Decorators",
+      "question": "What are recursive functions and when should you avoid deep recursion in CPython?",
+      "answer": "Recursion solves problems by calling the same function on smaller inputs (e.g. tree walks). CPython has a recursion limit (sys.getrecursionlimit) and does not optimize tail calls, so deep recursion can hit RecursionError. Prefer explicit stacks/queues or iteration for deep/large structures."
+    },
+    {
+      "id": 27,
+      "section": "Functions, Closures & Decorators",
+      "question": "Explain pass-by-object-reference: can a function rebind the caller’s variable?",
+      "answer": "Python passes references to objects. Mutating a mutable argument in place is visible to the caller; rebinding the parameter name (x = ...) only changes the local binding. To “return multiple values,” return a tuple or mutate a clear container. Understanding this prevents confusion with pass-by-value languages."
+    },
+    {
+      "id": 28,
+      "section": "Functions, Closures & Decorators",
+      "question": "What is functools.lru_cache / cache? What must be true of arguments?",
+      "answer": "lru_cache memoizes function results keyed by arguments (maxsize LRU). Arguments must be hashable. Use for pure, expensive functions with repeated inputs. @functools.cache is an unbounded variant (3.9+). Avoid caching functions with side effects or that depend on mutable global state."
+    },
+    {
+      "id": 29,
+      "section": "Functions, Closures & Decorators",
+      "question": "How do generators and yield work? What is yield from?",
+      "answer": "A generator function returns a generator iterator; yield pauses and produces a value. Generators are lazy and maintain local state between next() calls. yield from subgen delegates to another iterable/generator and forwards send/throw. Use generators for pipelines and large data streams."
+    },
+    {
+      "id": 30,
+      "section": "Functions, Closures & Decorators",
+      "question": "What are callable objects and __call__? When prefer a class over a closure?",
+      "answer": "Any object with __call__ can be invoked like a function. Classes with __call__ (or bound methods) hold configurable state more explicitly than nested closures and are easier to test/serialize sometimes. Closures are lighter for small adapters; classes win when you need multiple methods or clear public state."
+    },
+    {
+      "id": 31,
+      "section": "OOP & Modules",
+      "question": "Contrast class variables vs. instance variables. What goes wrong with mutable class attributes?",
+      "answer": "Class variables are shared on the class object; instance variables live on self (usually set in __init__). A mutable class attribute (tricks = []) is shared by all instances—appending via one instance affects others. Initialize mutables in __init__ as instance attributes instead."
+    },
+    {
+      "id": 32,
+      "section": "OOP & Modules",
+      "question": "Explain inheritance, isinstance/issubclass, and method resolution order (MRO).",
+      "answer": "Subclasses inherit and may override base methods; all methods are “virtual.” isinstance(obj, C) and issubclass(D, C) walk inheritance relationships. Multiple inheritance uses C3 linearization (MRO) visible via Class.__mro__; cooperative super() follows that order. Prefer composition when inheritance hierarchies get tangled."
+    },
+    {
+      "id": 33,
+      "section": "OOP & Modules",
+      "question": "How does super() work in single and multiple inheritance?",
+      "answer": "super() returns a proxy that routes method calls to the next class in the MRO, enabling cooperative multiple inheritance. In Python 3, super() with no arguments in a method is conventional. Always ensure overridden methods have compatible signatures when using super in diamonds."
+    },
+    {
+      "id": 34,
+      "section": "OOP & Modules",
+      "question": "What are @property, @classmethod, and @staticmethod for?",
+      "answer": "@property exposes managed attributes with getter/setter syntax. @classmethod receives the class (cls) and is used for alternate constructors. @staticmethod is a namespaced function without self/cls—use sparingly when a function logically belongs on the class but needs no class/instance data."
+    },
+    {
+      "id": 35,
+      "section": "OOP & Modules",
+      "question": "What is the difference between __new__ and __init__?",
+      "answer": "__new__ is a static-like constructor that creates and returns a new instance (used for immutables/subtyping builtins). __init__ initializes the instance and must return None. Rarely override __new__; prefer __init__ unless you control allocation or subclass immutable types."
+    },
+    {
+      "id": 36,
+      "section": "OOP & Modules",
+      "question": "Explain private name mangling vs. the single-underscore convention.",
+      "answer": "A leading single underscore (_name) is a convention for “internal” API (from M import * skips such names). Double-leading underscores (__name) trigger name mangling to _Class__name to avoid subclass clashes—not true privacy. Do not invent new __dunder__ names; only use documented ones."
+    },
+    {
+      "id": 37,
+      "section": "OOP & Modules",
+      "question": "What are dataclasses and when should you use them vs. NamedTuple?",
+      "answer": "dataclasses (PEP 557) auto-generate __init__, __repr__, comparisons, etc., for classes that mainly store data; they support mutability, defaults, and field metadata. NamedTuple is immutable and tuple-compatible. Prefer dataclasses for rich records; NamedTuple when tuple semantics/hashing matter."
+    },
+    {
+      "id": 38,
+      "section": "OOP & Modules",
+      "question": "How do packages, __init__.py, and __all__ shape a public API?",
+      "answer": "A package is a directory of modules (namespace packages may omit __init__.py). __init__.py can re-export a clean surface. __all__ lists public names for from pkg import * and documents intent. Keep import side effects minimal; prefer explicit absolute imports for clarity."
+    },
+    {
+      "id": 39,
+      "section": "OOP & Modules",
+      "question": "What is the if __name__ == '__main__': guard for?",
+      "answer": "When a file is run as a script, __name__ is '__main__'; when imported, it is the module name. The guard prevents script-only code (CLI, demos, multiprocessing entry) from running on import. This is required for safe multiprocessing spawn/forkserver patterns on many platforms."
+    },
+    {
+      "id": 40,
+      "section": "OOP & Modules",
+      "question": "How do ABCs and protocols (structural typing) differ from nominal inheritance?",
+      "answer": "ABCs (abc module) define nominal abstract interfaces with @abstractmethod. typing.Protocol (PEP 544) enables structural subtyping: matching methods suffice without inheriting. Use ABCs when you want isinstance registration and explicit hierarchies; Protocols for duck typing that type checkers understand."
+    },
+    {
+      "id": 41,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "What is the GIL? When do threads still help in CPython?",
+      "answer": "The Global Interpreter Lock allows only one thread to execute Python bytecode at a time in classic CPython builds. Threads still help for I/O-bound work because blocking I/O releases the GIL. CPU-bound pure-Python work needs multiprocessing, native extensions that release the GIL, or free-threaded builds (PEP 703, optional as of 3.13+)."
+    },
+    {
+      "id": 42,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "Compare threading, multiprocessing, and asyncio at a high level.",
+      "answer": "threading: shared-memory concurrency, best for I/O; sync with Lock/Event/Queue. multiprocessing: separate processes bypass the GIL for CPU parallelism; use Queues/Pipes and pickling. asyncio: single-threaded cooperative concurrency with async/await for many sockets/tasks. Choose based on bottlenecks, not hype."
+    },
+    {
+      "id": 43,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "How do Lock, RLock, Event, and queue.Queue prevent race conditions?",
+      "answer": "Lock serializes critical sections; RLock is reentrant for the same thread. Event signals one-bit state across threads. queue.Queue is thread-safe for producer/consumer pipelines (prefer it over hand-rolled list+lock). Always use with lock: to avoid forgetting release."
+    },
+    {
+      "id": 44,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "What are asyncio coroutines, Tasks, and the event loop?",
+      "answer": "async def defines a coroutine function; awaiting it yields control until the awaitable completes. asyncio.run() manages the loop. create_task schedules concurrent coroutines; gather/TaskGroup combine results. Never call blocking I/O inside async code without an executor—you will stall the loop."
+    },
+    {
+      "id": 45,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "When should you use concurrent.futures executors?",
+      "answer": "ThreadPoolExecutor offloads blocking I/O or releases-GIL work; ProcessPoolExecutor offloads CPU-bound pure Python. Both return Future objects and integrate with asyncio via loop.run_in_executor. Prefer executors over raw Thread/Process management for simple fan-out."
+    },
+    {
+      "id": 46,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "Explain multiprocessing start methods: spawn, fork, and forkserver.",
+      "answer": "spawn starts a fresh interpreter (default on Windows/macOS). fork copies the parent (problematic with threads; no longer default on POSIX as of 3.14). forkserver uses a single-threaded server to fork safely (default on many POSIX platforms in 3.14). Guard entry with if __name__ == '__main__' and set_start_method carefully."
+    },
+    {
+      "id": 47,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "What must be picklable for multiprocessing, and why can queues deadlock?",
+      "answer": "Process targets and Queue payloads must be picklable (spawn/forkserver). Joining a process that still has queued data can deadlock if the feeder thread cannot flush—consume queues or use managers carefully. Keep shared state minimal; prefer message passing."
+    },
+    {
+      "id": 48,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "How do you cancel asyncio work and handle timeouts?",
+      "answer": "Use asyncio.wait_for, asyncio.timeout (3.11+), or Task.cancel which raises CancelledError inside the task. Always clean up in finally/context managers. Shield critical sections with asyncio.shield sparingly. Propagate cancellation unless you have a deliberate recovery plan."
+    },
+    {
+      "id": 49,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "What is the difference between concurrency and parallelism?",
+      "answer": "Concurrency structures overlapping tasks (interleaving progress); parallelism runs them at the same time on multiple cores. asyncio and threading often provide concurrency without CPU parallelism in CPython. multiprocessing and multi-node systems provide parallelism. Interviews expect this distinction."
+    },
+    {
+      "id": 50,
+      "section": "Concurrency (threading, asyncio, multiprocessing)",
+      "question": "How would you debug a deadlock or a blocked event loop?",
+      "answer": "For threads: log lock acquisition order, use timeouts on joins/acquires, and dump stacks (faulthandler). For asyncio: avoid blocking calls, enable asyncio debug mode, and inspect pending tasks. For processes: check queue consumption and start-method issues. Reproduce under load with minimal fixtures."
+    },
+    {
+      "id": 51,
+      "section": "Typing, Packaging & Tooling",
+      "question": "Do type hints affect runtime behavior? What is typing vs. annotations for?",
+      "answer": "Annotations are stored (and may be evaluated) but CPython does not enforce them. Type checkers (mypy, pyright) use hints as a powerful linter. Prefer built-in generics (list[int], | unions) on modern Python; typing remains for Protocol, TypedDict, Literal, etc. Runtime validation still needs explicit code or libraries."
+    },
+    {
+      "id": 52,
+      "section": "Typing, Packaging & Tooling",
+      "question": "Explain Optional, Union (|), and TypeVar / generics.",
+      "answer": "Optional[T] means T | None. Unions express alternatives; narrow with isinstance. TypeVar parameterizes generic functions/classes so input/output relationships are preserved. Since 3.12, def first[T](xs: Sequence[T]) -> T: is preferred syntax (PEP 695). Avoid Any except at deliberate boundaries."
+    },
+    {
+      "id": 53,
+      "section": "Typing, Packaging & Tooling",
+      "question": "What are TypedDict, Literal, Protocol, and NewType used for?",
+      "answer": "TypedDict types dict keys/value shapes. Literal restricts to specific constant values. Protocol enables structural typing. NewType creates distinct static types over a base (e.g. UserId) with almost no runtime cost. These tools document contracts that checkers can verify."
+    },
+    {
+      "id": 54,
+      "section": "Typing, Packaging & Tooling",
+      "question": "What belongs in pyproject.toml? Contrast setuptools, hatchling, and poetry/uv workflows.",
+      "answer": "pyproject.toml (PEPs 517/518/621) declares build-system requirements and project metadata. setuptools/hatchling/flit are build backends; poetry/uv/pip-tools manage environments and locks. Prefer declarative metadata over legacy setup.py when possible. Include a py.typed marker to ship inline types (PEP 561)."
+    },
+    {
+      "id": 55,
+      "section": "Typing, Packaging & Tooling",
+      "question": "What is a virtual environment and why use one?",
+      "answer": "venv/virtualenv isolate project dependencies from the system interpreter. Always install into a venv for apps to avoid version conflicts. Record deps with pinned lock files for reproducibility. Tools like uv/pip-tools/poetry automate creation and locking."
+    },
+    {
+      "id": 56,
+      "section": "Typing, Packaging & Tooling",
+      "question": "Contrast requirements.txt, lock files, and dependency specifiers.",
+      "answer": "requirements.txt often pins exact versions for deploys. Abstract dependencies in pyproject use PEP 508 specifiers ( >=, ~= ). Lock files (uv.lock, poetry.lock, pylock.toml) freeze the full resolved tree. Apps should lock; libraries should declare ranges carefully."
+    },
+    {
+      "id": 57,
+      "section": "Typing, Packaging & Tooling",
+      "question": "What do black, ruff, isort, mypy/pyright, and pre-commit do in a toolchain?",
+      "answer": "Formatters (black, ruff format) enforce style; linters (ruff, flake8) catch bugs/smells; type checkers find type errors; isort historically sorted imports (ruff can replace it). pre-commit runs these automatically on git hooks. Consistency beats bikeshedding in teams."
+    },
+    {
+      "id": 58,
+      "section": "Typing, Packaging & Tooling",
+      "question": "How do you publish a package to PyPI at a high level?",
+      "answer": "Build sdist/wheel via python -m build, verify metadata, then upload with twine (or trusted publishing via CI). Use TestPyPI first. Version with PEP 440. Ensure LICENSE, README, and classifiers are correct. Never commit secrets; use API tokens or OIDC."
+    },
+    {
+      "id": 59,
+      "section": "Typing, Packaging & Tooling",
+      "question": "What is PEP 8’s role today? What still matters in interviews?",
+      "answer": "PEP 8 is the standard library style guide: 4-space indents, naming (snake_case functions, CapWords classes), import grouping, and readability rules. Formatters automate many layout rules; interviews still care about clear naming, small functions, and idiomatic constructs (EAFP, context managers)."
+    },
+    {
+      "id": 60,
+      "section": "Typing, Packaging & Tooling",
+      "question": "What are stub files (.pyi) and when do you need them?",
+      "answer": "Stubs provide type information without runtime code—essential for extension modules or untyped third-party packages. Typeshed ships many stubs; packages can vendor pyi or inline hints with py.typed. Prefer inline annotations when you control the source."
+    },
+    {
+      "id": 61,
+      "section": "Testing & Debugging",
+      "question": "How do you structure unittest tests? What are setUp/tearDown for?",
+      "answer": "Subclass unittest.TestCase and name methods test_*. Use assertEqual, assertRaises, etc., so failures are reported clearly. setUp/tearDown run around each test; setUpClass/tearDownClass around the class. Prefer isolated tests with explicit fixtures over interdependent order."
+    },
+    {
+      "id": 62,
+      "section": "Testing & Debugging",
+      "question": "What is pytest’s appeal vs. unittest? Mention fixtures and parametrize.",
+      "answer": "pytest offers assert rewriting (rich diffs), less boilerplate, fixtures for dependency injection, and @pytest.mark.parametrize for table-driven tests. It can run unittest-style tests too. Use fixtures for temp dirs, clients, and DB transactions with proper teardown."
+    },
+    {
+      "id": 63,
+      "section": "Testing & Debugging",
+      "question": "How do you mock external services safely?",
+      "answer": "Use unittest.mock.patch / mocker to replace network/filesystem boundaries. Prefer dependency injection so tests pass fakes without patching deep internals. Assert on calls and arguments; avoid over-mocking—test behavior, not implementation trivia. For HTTP, consider respx/responses/pytest-httpx."
+    },
+    {
+      "id": 64,
+      "section": "Testing & Debugging",
+      "question": "What is test coverage and how can it mislead?",
+      "answer": "Coverage measures which lines/branches executed (coverage.py). High coverage does not guarantee correctness—tests may not assert meaningful outcomes. Aim for critical-path coverage and mutation-resistant assertions. Exclude generated code thoughtfully; do not chase 100% blindly."
+    },
+    {
+      "id": 65,
+      "section": "Testing & Debugging",
+      "question": "How do you debug with pdb/breakpoint() and logging?",
+      "answer": "breakpoint() (or pdb.set_trace()) drops into an interactive debugger. Use logging with levels and structured context instead of scattered prints in production. faulthandler helps on hard crashes/deadlocks. Reproduce with minimal scripts before attaching heavy tooling."
+    },
+    {
+      "id": 66,
+      "section": "Testing & Debugging",
+      "question": "Explain arrange-act-assert and properties of a good unit test.",
+      "answer": "Arrange fixtures, Act by invoking the unit, Assert on outcomes. Good tests are fast, deterministic, isolated, and readable. Name tests after behavior. Avoid testing private implementation details that churn. Prefer one logical behavior per test (with subtests/parametrize when needed)."
+    },
+    {
+      "id": 67,
+      "section": "Testing & Debugging",
+      "question": "How do you test async code?",
+      "answer": "pytest-asyncio or unittest.IsolatedAsyncioTestCase run coroutines. Avoid calling asyncio.run inside each test if a shared loop fixture is cleaner. Use AsyncMock for awaitable dependencies. Always await cleanup and cancel leftover tasks to prevent warnings."
+    },
+    {
+      "id": 68,
+      "section": "Testing & Debugging",
+      "question": "What are doctest and property-based testing?",
+      "answer": "doctest runs examples embedded in docstrings—great for simple APIs/docs sync. Property-based tools (Hypothesis) generate many inputs from schemas to find edge cases. Use doctest lightly; use Hypothesis for parsers, codecs, and invariants."
+    },
+    {
+      "id": 69,
+      "section": "Testing & Debugging",
+      "question": "How should CI run Python tests?",
+      "answer": "Create a clean venv, install locked deps, run lint/typecheck/tests, and publish artifacts (coverage, wheels). Matrix-test supported Python versions. Fail fast on formatting/type errors if that is team policy. Cache dependencies carefully without poisoning builds."
+    },
+    {
+      "id": 70,
+      "section": "Testing & Debugging",
+      "question": "What is the difference between a failure and an error in unittest?",
+      "answer": "A failure is a failed assertion (AssertionError via assert*). An error is any unexpected exception in setUp/test/tearDown. Both fail the run, but errors often indicate broken fixtures. Skips and expectedFailure change reporting without counting as normal failures."
+    },
+    {
+      "id": 71,
+      "section": "Performance, Memory & Production Practices",
+      "question": "How do you approach optimizing Python performance?",
+      "answer": "Measure first: cProfile/pyinstrument, timeit, and realistic workloads. Fix algorithms and I/O before micro-tweaks. Use vectorized libraries (NumPy), push hot loops to native code, or multiprocessing when CPU-bound. Clarity first—optimize proven hotspots."
+    },
+    {
+      "id": 72,
+      "section": "Performance, Memory & Production Practices",
+      "question": "What causes memory bloat? How do __slots__ and generators help?",
+      "answer": "Many small Python objects, caches without bounds, and retaining references cause bloat. Generators/iterators avoid large intermediate lists. __slots__ reduces per-instance dict overhead for many instances of simple classes. Use tracemalloc and objgraph to find leaks."
+    },
+    {
+      "id": 73,
+      "section": "Performance, Memory & Production Practices",
+      "question": "Explain EAFP vs. LBYL and when each is appropriate.",
+      "answer": "EAFP (“Easier to Ask Forgiveness than Permission”) tries an operation and handles exceptions (Pythonic for race-prone checks). LBYL checks preconditions first. Prefer EAFP when checks can race or duplicate work; use LBYL when exceptions are expensive/ambiguous or validation is clearer."
+    },
+    {
+      "id": 74,
+      "section": "Performance, Memory & Production Practices",
+      "question": "What logging practices belong in production services?",
+      "answer": "Use the logging module with appropriate levels, structured fields, and correlation IDs. Avoid logging secrets/PII. Configure handlers/formatters centrally. Prefer metrics and tracing for volume; keep logs actionable. Never rely on print in servers."
+    },
+    {
+      "id": 75,
+      "section": "Performance, Memory & Production Practices",
+      "question": "How do you handle configuration and secrets?",
+      "answer": "Load config from environment, files, or secret managers—not hard-coded constants. Validate with clear schemas. Separate code from deploy-time settings. Rotate credentials; use least privilege. Fail fast on missing required config at startup."
+    },
+    {
+      "id": 76,
+      "section": "Performance, Memory & Production Practices",
+      "question": "What are common packaging/runtime pitfalls (PYTHONPATH, editable installs, wheels)?",
+      "answer": "Messy PYTHONPATH masks import bugs. Editable installs (pip install -e) help development but should match packaging layout (src/ layout recommended). Ship wheels for faster, reproducible installs. Pin transitive deps in apps; test installs in clean CI environments."
+    },
+    {
+      "id": 77,
+      "section": "Performance, Memory & Production Practices",
+      "question": "When would you use __slots__, arrays, or memoryview?",
+      "answer": "__slots__ for many lightweight instances; array.array or NumPy for homogeneous numeric buffers; memoryview for zero-copy slices over bytes-like objects. These matter in parsers, networking, and scientific code. Do not add slots prematurely to complex object graphs."
+    },
+    {
+      "id": 78,
+      "section": "Performance, Memory & Production Practices",
+      "question": "How should exceptions be used in APIs and services?",
+      "answer": "Raise specific exception types with actionable messages; document them. Translate low-level errors at boundaries. Do not use exceptions for ordinary control flow in tight loops. Include request IDs in logs when catching at the top level. Prefer result types only when they clarify domain flows."
+    },
+    {
+      "id": 79,
+      "section": "Performance, Memory & Production Practices",
+      "question": "What production metrics would you expose for a Python web worker?",
+      "answer": "Latency percentiles, error rates, saturation (queue depth, worker utilization), GC/memory if relevant, and dependency health (DB/HTTP). Red/use golden signals. Instrument with OpenTelemetry or statsd-style clients. Alert on symptoms users feel, not just host CPU."
+    },
+    {
+      "id": 80,
+      "section": "Performance, Memory & Production Practices",
+      "question": "How do you keep Python services safe under load?",
+      "answer": "Bound queues and timeouts, use backpressure, circuit-break dependencies, and isolate thread/process pools. Avoid unbounded caches. Gracefully shed load (429/503) before cascading failure. Load-test with production-like data and watch the event loop or worker pool for blocking."
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "topic": "Rust",
+  "source": "interview_questions_rust_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Language Fundamentals",
+      "question": "What is Rust, and what design goals shaped the language?",
+      "answer": "Rust is a statically typed, compiled systems language that aims for memory safety and concurrency without a garbage collector. Ownership, borrowing, and lifetimes move many classes of bugs (use-after-free, data races) to compile time. Idiomatic Rust favors zero-cost abstractions, explicit error handling with Result, and strong tooling via rustc and Cargo."
+    },
+    {
+      "id": 2,
+      "section": "Language Fundamentals",
+      "question": "Explain mutability in Rust. Why are variables immutable by default?",
+      "answer": "Bindings are immutable unless declared with mut. Immutability-by-default makes shared references (&T) safer and clarifies when state can change. You can rebind with let to shadow, or use mut when you need in-place updates. Interior mutability (Cell, RefCell, Mutex) is the escape hatch when mutation must happen through a shared reference."
+    },
+    {
+      "id": 3,
+      "section": "Language Fundamentals",
+      "question": "Contrast String and &str. When should each be used?",
+      "answer": "String is an owned, growable UTF-8 buffer on the heap. &str is a borrowed string slice (pointer + length) into UTF-8 data owned elsewhere—often a String or a string literal. APIs usually take &str for maximum flexibility; return String when the caller needs ownership. Prefer string literals and slices until ownership is required."
+    },
+    {
+      "id": 4,
+      "section": "Language Fundamentals",
+      "question": "How do enums and pattern matching work? Why are they central to idiomatic Rust?",
+      "answer": "Enums define a closed set of variants that may carry data (like Result and Option). match is exhaustive: the compiler requires every variant to be handled (or a catch-all _). Patterns destructure nested data safely. Combined with Option/Result, enums replace nulls and many exception flows with typed, compiler-checked control flow."
+    },
+    {
+      "id": 5,
+      "section": "Language Fundamentals",
+      "question": "What are structs, and how do you define methods with impl?",
+      "answer": "Structs group named fields (or are tuple/unit structs). Associated functions and methods live in impl blocks; methods take self, &self, or &mut self. Multiple impl blocks are allowed. Visibility is per-field with pub. Prefer small structs plus traits for shared behavior rather than deep inheritance hierarchies."
+    },
+    {
+      "id": 6,
+      "section": "Language Fundamentals",
+      "question": "Explain if let, while let, and the ?-friendly control-flow style.",
+      "answer": "if let and while let concisely match one pattern without a full match. They shine for Option/Result unwrapping when only one arm matters. Combined with ?, iterators, and early returns, Rust favors linear happy paths with errors propagated upward rather than deeply nested conditionals."
+    },
+    {
+      "id": 7,
+      "section": "Language Fundamentals",
+      "question": "What is the difference between expressions and statements in Rust?",
+      "answer": "Almost everything is an expression that yields a value—including if, match, and blocks. A trailing semicolon turns an expression into a statement that discards its value (unit ()). Functions return the last expression without return when no semicolon is present. This enables concise value-producing control flow."
+    },
+    {
+      "id": 8,
+      "section": "Language Fundamentals",
+      "question": "Describe Rust's integer and floating-point types. What happens on overflow?",
+      "answer": "Fixed-width integers (i8–i128, u8–u128, isize/usize) and f32/f64 are explicit. In debug builds, overflow of arithmetic operators panics by default; in release, they wrap (two's complement). Prefer checked_*, saturating_*, wrapping_*, or overflowing_* methods when overflow semantics matter. Never assume silent wrap in safety-critical code."
+    },
+    {
+      "id": 9,
+      "section": "Language Fundamentals",
+      "question": "What are closures, and how do they capture their environment?",
+      "answer": "Closures are anonymous functions that may capture variables by reference, mutable reference, or move (ownership). The compiler implements Fn, FnMut, or FnOnce depending on how captures are used. move forces ownership transfer—common when spawning threads or returning closures. Closures integrate tightly with iterators and async."
+    },
+    {
+      "id": 10,
+      "section": "Language Fundamentals",
+      "question": "What is the Rust prelude, and what does use bring into scope?",
+      "answer": "The prelude automatically imports common items (Option, Result, Some, None, Ok, Err, Vec, String, and key traits). use paths bring modules, types, traits, and macros into scope; trait methods are only callable if the trait is in scope. Prefer precise imports; glob imports (use foo::*) are reserved for preliminaries or tightly controlled modules."
+    },
+    {
+      "id": 11,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "State Rust's ownership rules.",
+      "answer": "Each value has a single owner. There can be only one owner at a time. When the owner goes out of scope, the value is dropped (Drop runs). Assignment and passing by value move ownership for non-Copy types, so the previous name cannot be used. These rules eliminate double-free and use-after-free at compile time without a GC."
+    },
+    {
+      "id": 12,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "What is a move versus Copy? Which types are Copy?",
+      "answer": "A move transfers ownership; the source is invalidated. Copy types (integers, bool, shared references, and composites of Copy fields) duplicate bitwise on assignment instead of moving. String and Vec are not Copy because they own heap buffers. Clone is the explicit, potentially expensive deep-copy trait when you need a duplicate of a non-Copy value."
+    },
+    {
+      "id": 13,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "Explain borrowing rules for shared and mutable references.",
+      "answer": "You may have either one mutable reference (&mut T) or any number of shared references (&T) to a value—not both at once (in the same scope overlapping). References must always be valid (no dangling). These aliasing XOR mutability rules prevent data races and many iterator invalidation bugs while allowing efficient zero-copy access."
+    },
+    {
+      "id": 14,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "What problem do lifetimes solve, and what does 'a mean?",
+      "answer": "Lifetimes are generic parameters describing how long references remain valid. They do not change how long values live; they relate borrow scopes so the borrow checker can prove references do not outlive their data. fn longest<'a>(x: &'a str, y: &'a str) -> &'a str ties the output borrow to the shorter of the two inputs."
+    },
+    {
+      "id": 15,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "When do you need explicit lifetime annotations versus elision?",
+      "answer": "Lifetime elision covers common patterns (e.g., a function taking one reference input and returning a reference). You annotate when the compiler cannot infer relationships—multiple input lifetimes, struct fields that hold references, or returning references derived from more than one borrow. Prefer simplifying APIs (owned values) when lifetime soup grows."
+    },
+    {
+      "id": 16,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "How do lifetimes appear in structs?",
+      "answer": "A struct that stores references must be parameterized by lifetimes, e.g., struct ImportantExcerpt<'a> { part: &'a str }. Every instance is tied to the borrow of the data it references. This makes temporary views explicit and prevents storing dangling pointers in safe Rust."
+    },
+    {
+      "id": 17,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "What is the static lifetime?",
+      "answer": "'static means the data is valid for the entire program run—string literals are &'static str. Thread::spawn often requires 'static closures because the thread may outlive the caller. Prefer scoped threads or owning the data (move, Arc) rather than forcing artificial 'static annotations on short-lived borrows."
+    },
+    {
+      "id": 18,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "Contrast Box, Rc, and Arc for ownership on the heap.",
+      "answer": "Box<T> is a unique owned heap allocation (also used for recursive types and trait objects). Rc<T> is single-threaded reference counting for shared ownership. Arc<T> is the atomic, thread-safe counterpart. Pair Arc with Mutex/RwLock for shared mutable state across threads; use Rc/RefCell for single-threaded graphs."
+    },
+    {
+      "id": 19,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "What is interior mutability? Compare Cell, RefCell, and Mutex.",
+      "answer": "Interior mutability allows mutation through a shared reference when the type enforces aliasing rules at runtime (or via locks). Cell is Copy-in/Copy-out for simple types; RefCell tracks borrows dynamically and panics on violation (single-threaded). Mutex/RwLock provide blocking synchronization for multi-threaded mutation. Prefer compile-time borrows when possible."
+    },
+    {
+      "id": 20,
+      "section": "Ownership, Borrowing & Lifetimes",
+      "question": "How does Drop relate to RAII in Rust?",
+      "answer": "When an owner goes out of scope, Drop::drop runs—releasing file handles, locks, memory, etc. This RAII pattern makes cleanup automatic and panic-safe for well-designed types (unlock on drop). mem::forget and ManuallyDrop can skip drop (leak), which is safe but usually undesirable. Prefer scope-based resource management over manual free calls."
+    },
+    {
+      "id": 21,
+      "section": "Types, Traits & Generics",
+      "question": "What is a trait, and how does it differ from classical interfaces?",
+      "answer": "A trait groups method signatures (and optional default bodies) that types can implement. Implementation is explicit with impl Trait for Type. Trait bounds constrain generics; trait objects (dyn Trait) enable dynamic dispatch. Unlike many OOP interfaces, Rust separates data (structs/enums) from behavior (traits) and uses the orphan rule for coherence."
+    },
+    {
+      "id": 22,
+      "section": "Types, Traits & Generics",
+      "question": "Explain the orphan rule (coherence).",
+      "answer": "You may implement a trait for a type only if either the trait or the type is local to your crate. This prevents conflicting implementations across the ecosystem (two crates implementing Display for Vec would clash). Newtype wrappers (struct MyVec(Vec<T>)) are the usual way to attach foreign traits to foreign types."
+    },
+    {
+      "id": 23,
+      "section": "Types, Traits & Generics",
+      "question": "Contrast static dispatch (generics/impl Trait) with dynamic dispatch (dyn Trait).",
+      "answer": "Generics and impl Trait monomorphize: each concrete type gets specialized code—fast, no vtable, larger binaries. dyn Trait is a fat pointer (data + vtable) enabling heterogeneous collections and runtime polymorphism at the cost of indirect calls and object-safety rules. Prefer static dispatch in hot paths; dyn when you need type erasure."
+    },
+    {
+      "id": 24,
+      "section": "Types, Traits & Generics",
+      "question": "What are trait bounds, impl Trait, and where clauses?",
+      "answer": "Bounds like T: Display + Clone require capabilities. impl Trait in argument/return position is concise sugar for anonymous generics (return position hides a single concrete type). where clauses keep complex bounds readable. Associated types (Iterator::Item) link related types without extra type parameters."
+    },
+    {
+      "id": 25,
+      "section": "Types, Traits & Generics",
+      "question": "What is object safety? Why can't every trait be dyn?",
+      "answer": "A trait is object-safe if methods are callable via a vtable—roughly, no Self-by-value returns that need sizing knowledge, no generic methods, and a sized receiver. Traits with those features cannot form dyn Trait. Split traits (core object-safe surface + extension traits) when you need both."
+    },
+    {
+      "id": 26,
+      "section": "Types, Traits & Generics",
+      "question": "Explain Derive and common derived traits (Debug, Clone, PartialEq, Hash).",
+      "answer": "#[derive(...)] auto-implements traits when all fields support them. Debug for formatting, Clone for explicit copies, PartialEq/Eq for equality, Hash for map keys, Default for default values, PartialOrd/Ord for ordering. Derive keeps boilerplate down; implement manually when semantics differ from field-wise defaults."
+    },
+    {
+      "id": 27,
+      "section": "Types, Traits & Generics",
+      "question": "How do iterators and the Iterator trait work?",
+      "answer": "Iterator yields Item values via next. Adapters (map, filter, take) are lazy; consumers (collect, sum, for loops) drive iteration. Prefer iterators over manual index loops for clarity and optimizer-friendly code. IntoIterator enables for x in collection. Ownership of the iterator controls whether you get values, refs, or mutable refs."
+    },
+    {
+      "id": 28,
+      "section": "Types, Traits & Generics",
+      "question": "What are associated types versus generic type parameters on traits?",
+      "answer": "Associated types fix one related type per implementing type (Iterator::Item). Generic trait parameters allow multiple implementations for different parameters (From<T>). Use associated types when each implementor has exactly one natural choice; use generics when many mappings make sense."
+    },
+    {
+      "id": 29,
+      "section": "Types, Traits & Generics",
+      "question": "Describe Option and how it replaces null.",
+      "answer": "Option<T> is Some(T) or None—an explicit, type-checked optional value. Methods like map, and_then, unwrap_or, and ? make chaining ergonomic. Pattern matching forces handling absence. This eliminates null pointer exceptions by construction in safe Rust."
+    },
+    {
+      "id": 30,
+      "section": "Types, Traits & Generics",
+      "question": "What are newtypes, and why are they idiomatic?",
+      "answer": "A newtype is a single-field tuple struct (struct UserId(u64)) that creates a distinct type. It encodes units and invariants in the type system, allows local trait impls under the orphan rule, and costs nothing at runtime. Prefer newtypes over primitive obsession for IDs, non-empty strings, and validated wrappers."
+    },
+    {
+      "id": 31,
+      "section": "Error Handling & Option/Result",
+      "question": "Contrast panic! with Result for error handling.",
+      "answer": "panic! aborts the current thread's stack unwinding (or aborts the process if configured)—use for bugs and unrecoverable programmer errors. Result<T, E> represents expected, recoverable failures. Idiomatic libraries return Result to callers; binaries may panic at the top level after logging. Don't use panics for normal control flow."
+    },
+    {
+      "id": 32,
+      "section": "Error Handling & Option/Result",
+      "question": "Explain Ok, Err, and the ? operator.",
+      "answer": "? unwraps Ok/Some or early-returns Err/None from the current function, converting via From when error types differ. It requires a compatible return type (Result, Option, or FromResidual implementors). Prefer ? plus clear error types over nested match ladders for propagation."
+    },
+    {
+      "id": 33,
+      "section": "Error Handling & Option/Result",
+      "question": "When should you use unwrap, expect, or proper handling?",
+      "answer": "unwrap panics on Err/None with a generic message; expect panics with your context string—acceptable in prototypes, tests, or truly invariant cases. Production code should match, map_err, or propagate with ?. Interviewers look for expect with a justification when unwrap appears."
+    },
+    {
+      "id": 34,
+      "section": "Error Handling & Option/Result",
+      "question": "How do you define and convert custom error types?",
+      "answer": "Define an enum of failure modes or a struct with context, implement Display and Error, and implement From<Underlying> so ? converts automatically. Crates like thiserror reduce boilerplate; anyhow is popular in applications for boxed, context-rich errors. Libraries usually expose concrete error enums; binaries often use anyhow/eyre."
+    },
+    {
+      "id": 35,
+      "section": "Error Handling & Option/Result",
+      "question": "What is the Error trait, and what is Box<dyn Error>?",
+      "answer": "std::error::Error is the common trait for error values (Display + Debug, optional source). Box<dyn Error + Send + Sync> erases the concrete error type for heterogeneous propagation—handy in main and application glue. Downcasting recovers specific types when needed. Prefer typed errors at library boundaries."
+    },
+    {
+      "id": 36,
+      "section": "Error Handling & Option/Result",
+      "question": "How does map_err / anyhow context improve debugging?",
+      "answer": "map_err transforms error values (e.g., wrap IO errors in domain errors). Context methods attach \"what were we doing\" strings without losing the source chain. Good errors answer what failed, why it matters, and what to try next—critical in production incident response."
+    },
+    {
+      "id": 37,
+      "section": "Error Handling & Option/Result",
+      "question": "Can main return Result? Why does that help?",
+      "answer": "Yes—main can return Result<(), E> (or other Termination implementors). Combined with ?, setup failures propagate and yield a nonzero exit code. A common signature is Result<(), Box<dyn Error>>. This avoids unwrap in main for fallible startup (config, bind, migrations)."
+    },
+    {
+      "id": 38,
+      "section": "Error Handling & Option/Result",
+      "question": "How do Option and Result interoperate?",
+      "answer": "Use ok() to turn Result into Option, ok_or/ok_or_else to turn Option into Result, and transpose for Result<Option<_>> / Option<Result<_>>. Don't mix ? across Option and Result in one function without conversion—the residual types must match."
+    },
+    {
+      "id": 39,
+      "section": "Error Handling & Option/Result",
+      "question": "What is the difference between recoverable IO errors and programming bugs?",
+      "answer": "File not found, network timeouts, and invalid user input are expected—return Result and let callers decide. Index out of bounds after a proven invariant, or calling unwrap on a value you just constructed as Some, signals a bug—panic is appropriate. Designing APIs so invariants are unrepresentable reduces panics."
+    },
+    {
+      "id": 40,
+      "section": "Error Handling & Option/Result",
+      "question": "How should fallible iterators or batches handle partial failure?",
+      "answer": "Decide explicitly: fail-fast on first Err, collect Result<Vec<_>, E>, or gather Vec<Result<_,_>> for partial success. Methods like collect can build Result<Collection, E> when the iterator yields Results. Document the policy—silent skipping is a common production footgun."
+    },
+    {
+      "id": 41,
+      "section": "Concurrency & Async",
+      "question": "How does Rust prevent data races in safe code?",
+      "answer": "The type system enforces Send/Sync and borrowing rules across threads. You cannot mutate shared data without synchronization that the types encode (Mutex, RwLock, atomics). Safe Rust makes data races undefined-behavior-class bugs unexpressible; race conditions on logical state (TOCTOU) remain possible and still need careful design."
+    },
+    {
+      "id": 42,
+      "section": "Concurrency & Async",
+      "question": "What are Send and Sync?",
+      "answer": "Send means ownership can transfer to another thread. Sync means &T is Send—safe to share references across threads. Rc is neither Send nor Sync; Arc is both when T is. Mutex<T> is Sync if T: Send. These auto traits gate what can cross thread::spawn and async task boundaries."
+    },
+    {
+      "id": 43,
+      "section": "Concurrency & Async",
+      "question": "Explain thread::spawn, JoinHandle, and move closures.",
+      "answer": "thread::spawn starts an OS thread (1:1 model in std) and returns JoinHandle. join waits for completion and retrieves the result. Closures often need move to transfer ownership because the thread may outlive the caller. Scoped threads (std::thread::scope) allow non-'static borrows tied to a lexical scope."
+    },
+    {
+      "id": 44,
+      "section": "Concurrency & Async",
+      "question": "How do channels (mpsc) fit Rust concurrency?",
+      "answer": "std::sync::mpsc provides multiple-producer, single-consumer queues for message passing. Prefer channels to transfer ownership of data between threads (share by communicating). Crossbeam and flume offer richer MPMC patterns. Channels compose with select-like crates or async runtimes for multiplexing."
+    },
+    {
+      "id": 45,
+      "section": "Concurrency & Async",
+      "question": "When do you choose Mutex, RwLock, or atomics?",
+      "answer": "Mutex for exclusive critical sections; RwLock when reads dominate and readers can share; atomics (AtomicUsize, etc.) for lock-free counters and flags with correct Ordering. Keep critical sections small; watch for lock poisoning after panics (lock() returns Result). Prefer channels when ownership transfer clarifies design."
+    },
+    {
+      "id": 46,
+      "section": "Concurrency & Async",
+      "question": "What is async/await in Rust, and what is a Future?",
+      "answer": "async fn returns a type implementing Future—a state machine polled until Ready. .await yields control at potential suspension points. Futures are lazy: nothing runs until polled by an executor. This enables high-concurrency IO without one OS thread per task."
+    },
+    {
+      "id": 47,
+      "section": "Concurrency & Async",
+      "question": "Why do you need an async runtime like Tokio?",
+      "answer": "The language provides Future and await, but not a full scheduler, timer, or IO driver. Tokio (and async-std, smol) poll tasks, provide AsyncRead/Write, timers, and spawning. Mixing runtimes is painful—pick one for an application. The Book's examples often use Tokio under the hood."
+    },
+    {
+      "id": 48,
+      "section": "Concurrency & Async",
+      "question": "What pitfalls arise with async and holding locks across await?",
+      "answer": "Holding a std::sync::Mutex guard across .await can deadlock or block the executor thread. Prefer tokio::sync::Mutex when the lock must span await points, or restructure to release locks before awaiting. Also ensure spawned tasks are Send when required by the runtime."
+    },
+    {
+      "id": 49,
+      "section": "Concurrency & Async",
+      "question": "Contrast concurrency with parallelism in Rust interviews.",
+      "answer": "Concurrency structures overlapping waiting (async IO, many tasks); parallelism uses multiple cores for compute (rayon, thread pools). Rust excels at both: ownership for safe shared-memory parallelism, and async for scalable IO. Choose based on bottleneck—CPU-bound vs IO-bound—and measure."
+    },
+    {
+      "id": 50,
+      "section": "Concurrency & Async",
+      "question": "How do you cancel or time out async work?",
+      "answer": "Use runtime timers (tokio::time::timeout), select! between work and a cancel signal, or abort handles/CancellationToken patterns. Propagate cancellation so IO and child tasks stop. Always define cleanup on cancel (Drop, defer-like patterns) to avoid leaked connections or half-applied state."
+    },
+    {
+      "id": 51,
+      "section": "Memory Safety & Unsafe",
+      "question": "What does unsafe enable, and what does it not disable?",
+      "answer": "Unsafe allows five superpowers: dereference raw pointers, call unsafe functions, implement unsafe traits, access/mutate mutable statics, and access union fields. It does not turn off the borrow checker for safe references. You still must uphold invariants; misuse causes undefined behavior."
+    },
+    {
+      "id": 52,
+      "section": "Memory Safety & Unsafe",
+      "question": "List major causes of undefined behavior in Rust (per the Nomicon).",
+      "answer": "UB includes dereferencing dangling/unaligned pointers, breaking aliasing rules, data races, wrong ABI/unwind, invalid values (bad bool/enum discriminant, null fn pointers, invalid char), and other contract violations from unsafe APIs. Deadlocks, leaks, and integer overflow are not UB—but still bugs."
+    },
+    {
+      "id": 53,
+      "section": "Memory Safety & Unsafe",
+      "question": "How should you encapsulate unsafe behind a safe API?",
+      "answer": "Keep unsafe blocks small, document SAFETY invariants in comments, and use module privacy so outside code cannot break those invariants. The safe façade must make misuse impossible or panic on contract violation. Audit and test with Miri when dealing with intricate pointer logic."
+    },
+    {
+      "id": 54,
+      "section": "Memory Safety & Unsafe",
+      "question": "What are raw pointers (*const T / *mut T) versus references?",
+      "answer": "Raw pointers may be null, dangling, or unaligned and do not participate in borrow checking; dereferencing them requires unsafe. References (&T/&mut T) are compiler-checked, non-null, aligned, and must point to valid data. Prefer references; use raw pointers for FFI, allocators, and building safe abstractions."
+    },
+    {
+      "id": 55,
+      "section": "Memory Safety & Unsafe",
+      "question": "Explain FFI safety concerns when calling C from Rust.",
+      "answer": "Match C ABIs (extern \"C\"), correct types (c_int, pointers), ownership of allocations, and thread-safety of the C library. Validate pointers before creating references. Use #[repr(C)] for interoperable layouts. Bindgen helps generate bindings; never trust foreign input without checks."
+    },
+    {
+      "id": 56,
+      "section": "Memory Safety & Unsafe",
+      "question": "What is #[repr(C)] and why does layout matter?",
+      "answer": "Default Rust struct layout is unspecified for optimization. #[repr(C)] matches C layout for FFI. #[repr(transparent)] for newtypes, #[repr(packed)] for tight packing (alignment pitfalls). Incorrect assumptions about layout are a common source of UB in unsafe and FFI code."
+    },
+    {
+      "id": 57,
+      "section": "Memory Safety & Unsafe",
+      "question": "What is Miri, and when would you use it?",
+      "answer": "Miri is an interpreter that detects many classes of undefined behavior in unsafe Rust (invalid pointers, aliasing violations, data races in interpreted code). Run tests under Miri for allocator, niche, and FFI-boundary logic. It is slower and not complete, but invaluable for unsafe modules."
+    },
+    {
+      "id": 58,
+      "section": "Memory Safety & Unsafe",
+      "question": "How do Vec and String rely on unsafe internally?",
+      "answer": "They manage heap buffers with raw pointers, capacity, and length invariants (capacity >= length, pointer valid for capacity). Safe methods uphold invariants so users never need unsafe. Breaking invariants via bad unsafe or transmute can corrupt the allocator—classic Nomicon teaching material."
+    },
+    {
+      "id": 59,
+      "section": "Memory Safety & Unsafe",
+      "question": "What is transmute, and why is it dangerous?",
+      "answer": "mem::transmute reinterprets bits as another type of the same size. It easily creates invalid values and aliasing issues. Prefer safe alternatives: From/Into, as conversions, bytemuck for plain bytes, or pointer casts with clear provenance. Treat transmute as a last resort with exhaustive justification."
+    },
+    {
+      "id": 60,
+      "section": "Memory Safety & Unsafe",
+      "question": "What soundness means for an unsafe abstraction?",
+      "answer": "A safe API is sound if no combination of safe call sequences can cause UB—even maliciously. Unsound APIs are defects regardless of documentation warnings. Review for lifetime fraud, incorrect Send/Sync impls, and exposed mutable aliasing. Soundness bugs are treated with high severity in the ecosystem."
+    },
+    {
+      "id": 61,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "What is Cargo, and what are Cargo.toml vs Cargo.lock?",
+      "answer": "Cargo is Rust's build system and package manager. Cargo.toml is the manifest (package metadata, dependencies, features). Cargo.lock pins exact dependency versions for reproducible builds—commit it for binaries/apps; libraries often leave lockfile policy to the app. cargo build/test/run/doc drive the workflow."
+    },
+    {
+      "id": 62,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "Explain crates, packages, and modules.",
+      "answer": "A crate is a compilation unit (bin or lib). A package is a Cargo.toml that produces one or more crates. Modules (mod) organize code within a crate; file paths follow module trees (mod foo; → foo.rs or foo/mod.rs). pub controls visibility across module boundaries."
+    },
+    {
+      "id": 63,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "How do you add and feature-gate dependencies?",
+      "answer": "Declare deps in [dependencies], [dev-dependencies], or [build-dependencies]. Features in [features] enable optional code and dependency features. Keep default features minimal to reduce compile times and attack surface. Use cargo add / cargo tree to manage and inspect the graph."
+    },
+    {
+      "id": 64,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "What is crates.io, and what are SemVer expectations?",
+      "answer": "crates.io is the public registry. Cargo uses SemVer: breaking changes require major bumps for 1.x+; pre-1.0 is looser culturally but still communicate breaks. Yanking removes a version from new resolutions without deleting it. Document MSRV (minimum supported Rust version) when you guarantee one."
+    },
+    {
+      "id": 65,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "How do workspaces help large projects?",
+      "answer": "A [workspace] groups packages sharing a lockfile and target directory. Members inherit dependency versions via [workspace.dependencies]. Workspaces suit multi-crate repos (core, api, cli). Use path dependencies for local crates and publish carefully with version alignment."
+    },
+    {
+      "id": 66,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "What is a build.rs script?",
+      "answer": "build.rs runs before compilation to probe the environment, generate code, or compile C via the cc crate. It should be deterministic and declare rerun-if-changed. Prefer build-dependencies for tools used only at build time. Heavy build scripts slow CI—keep them lean."
+    },
+    {
+      "id": 67,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "Describe editions (2015/2018/2021/2024) and migration.",
+      "answer": "Editions opt into language changes without fracturing the ecosystem—crates on different editions interoperate. cargo fix --edition helps migrate. New projects should use the latest stable edition. Edition bumps are not the same as rustc version bumps; check the Edition Guide for idioms that changed."
+    },
+    {
+      "id": 68,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "What testing tools does Cargo provide?",
+      "answer": "#[test] unit tests, integration tests in tests/, documentation tests in rustdoc examples, and cargo bench for benchmarks (often with criterion). cargo test runs them; filters select by name. Prefer table-driven tests and property-based tests (pro<test>) for parsers and invariants."
+    },
+    {
+      "id": 69,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "How do you publish and document a crate?",
+      "answer": "Write useful README and rustdoc comments (!! and ///), run cargo doc --open, ensure license and metadata fields, then cargo publish. Docs.rs builds docs for published crates. Feature documentation and examples matter for adoption. Follow API evolution guidelines to avoid breaking users."
+    },
+    {
+      "id": 70,
+      "section": "Cargo, Modules & Ecosystem",
+      "question": "What linting and formatting tools are standard?",
+      "answer": "rustfmt (cargo fmt) enforces style; Clippy (cargo clippy) provides correctness and idiomaticity lints; rust-analyzer is the LSP for IDEs. Treat Clippy warnings seriously in CI (deny warnings for packages you own). RUSTFLAGS and [lints] in manifests can configure project policy."
+    },
+    {
+      "id": 71,
+      "section": "Performance & Production Practices",
+      "question": "What does zero-cost abstraction mean in Rust?",
+      "answer": "High-level constructs (iterators, generics, monomorphized trait bounds) should compile to code as efficient as careful hand-written equivalents. You don't pay for unused features, and abstractions shouldn't force runtime overhead. Verify with benchmarks—zero-cost is a design goal, not magic."
+    },
+    {
+      "id": 72,
+      "section": "Performance & Production Practices",
+      "question": "How do you profile and benchmark Rust code?",
+      "answer": "Use criterion or cargo bench for microbenchmarks, perf/flamegraph for CPU profiles, and heap profiling tools for allocations. Measure release builds (-C opt-level=3 / --release). Beware of optimizer elision—black_box inputs/outputs. Optimize based on data, not hunches about Iterator vs for loops."
+    },
+    {
+      "id": 73,
+      "section": "Performance & Production Practices",
+      "question": "When should you allocate vs use stack buffers and slices?",
+      "answer": "Prefer borrowing (&[u8], &str) and stack arrays when sizes are known. Preallocate Vec::with_capacity to avoid repeated growth. Arena/bump allocators help request-scoped allocation. Excessive small allocations and String churn show up in profiles—reuse buffers where APIs allow."
+    },
+    {
+      "id": 74,
+      "section": "Performance & Production Practices",
+      "question": "Explain release profiles and LTO in Cargo.",
+      "answer": "[profile.release] controls opt-level, debuginfo, lto, codegen-units, and panic strategy. Thin/fat LTO can improve performance at the cost of link time. Smaller codegen-units help optimization; larger speed compiles. Tune for your latency vs CI-time tradeoff."
+    },
+    {
+      "id": 75,
+      "section": "Performance & Production Practices",
+      "question": "How do you handle panics in production services?",
+      "answer": "Prefer Result at boundaries. Set panic = abort in release if you want smaller binaries and no unwind tables—or keep unwind for thread isolation. Never leave mutexes poisoned without a policy. Capture backtraces (RUST_BACKTRACE) carefully—don't leak sensitive data in panic messages."
+    },
+    {
+      "id": 76,
+      "section": "Performance & Production Practices",
+      "question": "What logging and tracing practices are expected?",
+      "answer": "Use the log facade or tracing for structured, level-filtered diagnostics. Correlate request IDs across async tasks. Avoid println! in libraries. In production, JSON logs, sampling, and OpenTelemetry hooks are common. Don't log secrets or full PII."
+    },
+    {
+      "id": 77,
+      "section": "Performance & Production Practices",
+      "question": "How do you manage dependency risk and supply chain?",
+      "answer": "Minimize dependencies, pin via lockfile, review features enabled, and audit with cargo-audit / cargo deny for advisories and license policy. Prefer well-maintained crates with clear ownership. Vendor or mirror for air-gapped builds. Treat build.rs and proc macros as executable trust boundaries."
+    },
+    {
+      "id": 78,
+      "section": "Performance & Production Practices",
+      "question": "What API stability practices matter for library authors?",
+      "answer": "Follow SemVer, avoid leaking unstable types in public APIs, seal traits when needed, and use #[non_exhaustive] on enums/structs to reserve room for evolution. Document unsafe preconditions. Provide migration notes for breaking changes. Integration tests lock intended public behavior."
+    },
+    {
+      "id": 79,
+      "section": "Performance & Production Practices",
+      "question": "How should a Rust service approach graceful shutdown?",
+      "answer": "Listen for SIGINT/SIGTERM, stop accepting new work, cancel async tasks via CancellationToken/Notify, drain in-flight requests with a deadline, flush logs, and close pools. Ensure Drop runs for guards and connections. Test shutdown under load—leaked tasks are a common outage cause."
+    },
+    {
+      "id": 80,
+      "section": "Performance & Production Practices",
+      "question": "List production checklist items interviewers like for Rust.",
+      "answer": "Release builds with sensible LTO; Clippy + rustfmt + tests in CI; lockfile committed for apps; timeouts and cancellation on IO; bounded concurrency; structured logging/metrics; minimal unsafe with Miri where relevant; cargo audit in pipeline; clear error types at boundaries; and load tests that include failure injection."
+    }
+  ]
+}

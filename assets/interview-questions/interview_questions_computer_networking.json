@@ -1,0 +1,486 @@
+{
+  "topic": "Computer Networking",
+  "source": "interview_questions_computer_networking_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "What is the OSI model, and why do interviewers still ask about it even though the Internet runs TCP/IP?",
+      "answer": "The OSI model is a seven-layer reference (Physical, Data Link, Network, Transport, Session, Presentation, Application) that standardizes vocabulary for where functions live. The Internet’s deployed stack is TCP/IP, but operators still say “Layer 2 problem” or “L7 load balancer,” so OSI numbering remains the shared language. Strong answers map protocols to layers and note OSI is a teaching/reference model, not a wire format you implement end-to-end."
+    },
+    {
+      "id": 2,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "List the seven OSI layers bottom-up and give one example function or protocol at each layer.",
+      "answer": "Physical: bits on the medium (cables, signaling, NICs). Data Link: framing and MAC (Ethernet, Wi-Fi, switches). Network: logical addressing and routing (IP, ICMP, routers). Transport: end-to-end ports and reliability choices (TCP, UDP). Session: dialog/control abstractions (rarely standalone today). Presentation: syntax/encoding (TLS often discussed here/adjacent; codecs). Application: user protocols (HTTP, DNS, SMTP). Interviewers want crisp examples, not memorized ISO history."
+    },
+    {
+      "id": 3,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "Describe the TCP/IP (Internet) model layers from RFC 1122 and how they map to OSI.",
+      "answer": "RFC 1122 describes Link, Internet, Transport, and Application. Link roughly covers OSI Physical + Data Link; Internet maps to OSI Network (IP/ICMP); Transport maps to OSI Transport (TCP/UDP); Application folds OSI Session/Presentation/Application. Cisco materials often teach a five-layer variant that keeps Physical and Data Link separate. Emphasize that TCP/IP is the implemented suite; OSI is the numbering system."
+    },
+    {
+      "id": 4,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "What is encapsulation, and what headers are added as a packet descends the stack?",
+      "answer": "Encapsulation wraps upper-layer data with the current layer’s header (and sometimes trailer) so peers at that layer can interpret it. Application data gets a transport header (ports, TCP fields), then an IP header (addresses, TTL), then a link frame (MAC addresses, FCS). Decapsulation reverses this at each hop or endpoint. Interviewers often ask you to sketch an HTTP response riding TCP/IP/Ethernet."
+    },
+    {
+      "id": 5,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "What is a PDU, and how do segment, packet, and frame differ in common usage?",
+      "answer": "A protocol data unit (PDU) is the data unit at a given layer. Common shorthand: segment (or datagram) at transport, packet at network (IP), frame at data link. These terms are informal but widely used in ops and interviews. Be precise when discussing TCP segments vs UDP datagrams vs IP packets vs Ethernet frames."
+    },
+    {
+      "id": 6,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "Which layer owns MAC addresses, IP addresses, and port numbers—and why does that separation matter?",
+      "answer": "MAC addresses are Layer 2 identifiers scoped to a local link; IP addresses are Layer 3 identifiers for end-to-end routing across networks; port numbers are Layer 4 identifiers that multiplex applications on a host. Separating them lets switches forward locally without understanding IP, and routers forward without caring which process owns the socket. Mixing these concerns is a common interview trap (e.g., claiming routers rewrite MAC for the whole Internet path—they rewrite hop-by-hop)."
+    },
+    {
+      "id": 7,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "Contrast connection-oriented vs connectionless service at the network and transport layers.",
+      "answer": "IP is connectionless: each datagram is routed independently with no delivery guarantee. TCP is connection-oriented: handshake, sequenced byte stream, acknowledgments, and teardown. UDP is connectionless at transport: no handshake or reliability. Interviewers want you to separate “connection” (stateful reliability/ordering) from “circuit” misconceptions—IP does not set up a network-layer circuit for TCP."
+    },
+    {
+      "id": 8,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "What is multiplexing/demultiplexing in the Internet stack?",
+      "answer": "Multiplexing lets many applications share one host’s network interface by using port numbers (and for IP, protocol numbers) so the OS delivers payloads to the correct socket. Demultiplexing is the receive-side match of arriving headers to local sockets. Without it, HTTP, DNS, and SSH could not coexist on one IP address. Mention 5-tuple awareness for connection tracking (src/dst IP, ports, protocol)."
+    },
+    {
+      "id": 9,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "Where do switches, routers, and proxies primarily operate in the layered model?",
+      "answer": "Traditional Ethernet switches forward on Layer 2 (MAC learning/CAM). Routers forward on Layer 3 (IP longest-prefix match). Application proxies, WAFs, and L7 load balancers terminate or inspect at Layer 7 (HTTP). “L4 load balancers” often key on IP/ports/TCP state without parsing HTTP. Clarify that modern devices are often multilayer—marketing labels need precision."
+    },
+    {
+      "id": 10,
+      "section": "Network Models (OSI/TCP-IP)",
+      "question": "Why can encryption (TLS) complicate middleboxes, and at which layer does that tension show up?",
+      "answer": "TLS encrypts application bytes end-to-end (conceptually above TCP), so on-path devices cannot see HTTP headers or payloads without terminating TLS. That breaks naive L7 routing, caching, and DPI unless you terminate/re-encrypt (TLS middleware) or use encrypted SNI / modern privacy designs carefully. Interviewers look for the tradeoff: confidentiality vs middlebox visibility, not “TLS is Layer 4.”"
+    },
+    {
+      "id": 11,
+      "section": "Ethernet, Switching & L2",
+      "question": "What problem does Ethernet framing solve, and what are the key fields in a typical Ethernet II frame?",
+      "answer": "Ethernet frames delimit packets on a shared or switched medium and carry link-local addressing plus a payload type. A common Ethernet II frame includes destination MAC, source MAC, EtherType (e.g., 0x0800 IPv4, 0x86DD IPv6, 0x0806 ARP), payload, and FCS. Switches use MACs to forward; EtherType tells the host which upper protocol to hand the payload to. Know that 802.1Q inserts a VLAN tag after the source MAC."
+    },
+    {
+      "id": 12,
+      "section": "Ethernet, Switching & L2",
+      "question": "How does a Layer 2 switch learn MAC addresses and forward frames?",
+      "answer": "A switch builds a MAC address table (CAM) by recording the source MAC and ingress port of observed frames. For known unicast destinations it forwards out the learned port; for unknown unicast, broadcast, or multicast it floods within the VLAN (subject to controls). Aging removes stale entries. Unlike hubs, switches isolate collision domains per port while preserving one broadcast domain per VLAN."
+    },
+    {
+      "id": 13,
+      "section": "Ethernet, Switching & L2",
+      "question": "What is a VLAN, and how does 802.1Q tagging work between switches?",
+      "answer": "A VLAN logically partitions a switch into separate broadcast domains so hosts in different VLANs need L3 routing to talk. 802.1Q inserts a tag containing the VLAN ID on trunk links so multiple VLANs share a physical link. Access ports typically strip/add tags for untagged endpoints. Misconfigured native VLANs and trunk allow-lists are classic outage and security issues."
+    },
+    {
+      "id": 14,
+      "section": "Ethernet, Switching & L2",
+      "question": "Explain ARP: when is it used, and what does an ARP request/reply contain?",
+      "answer": "ARP (RFC 826) maps an IPv4 address to a MAC address on the local link. A host broadcasts an ARP request (“who has IP X?”) and the owner unicasts a reply with its MAC. Results are cached in the ARP table with timeouts. Without working ARP, IP cannot deliver to the next hop even if routes exist. ARP spoofing is a classic L2 attack; dynamic ARP inspection and static entries mitigate it."
+    },
+    {
+      "id": 15,
+      "section": "Ethernet, Switching & L2",
+      "question": "What is a collision domain vs a broadcast domain in switched Ethernet?",
+      "answer": "With full-duplex switched Ethernet, each switch port is typically its own collision domain (CSMA/CD collisions are largely historical on modern wired links). A broadcast domain is the set of ports that receive a broadcast frame—normally one VLAN. Routers (or L3 interfaces) separate broadcast domains. Interviewers often ask why huge flat L2 domains hurt: broadcasts, failure blast radius, and spanning-tree scale."
+    },
+    {
+      "id": 16,
+      "section": "Ethernet, Switching & L2",
+      "question": "What problem does Spanning Tree Protocol (STP) solve, and what is the cost of enabling it?",
+      "answer": "STP prevents Layer 2 loops when redundant links exist by blocking ports so the topology becomes a logical tree. Without it, broadcast storms and MAC table instability can melt a LAN. Classic STP converges slowly; RSTP/MSTP improve speed and scaling. The cost is unused bandwidth on blocked links unless you use EtherChannel/LACP or modern fabrics (EVPN/VXLAN, etc.) designed for active-active L2."
+    },
+    {
+      "id": 17,
+      "section": "Ethernet, Switching & L2",
+      "question": "Contrast a hub, a bridge/switch, and a multilayer (L3) switch.",
+      "answer": "A hub is a multiport repeater (shared collision domain). A bridge/switch forwards on MAC addresses and segments collisions. A multilayer switch can also route between VLANs/SVIs at wire speed (inter-VLAN routing) using IP forwarding in hardware. In interviews, “L3 switch” usually means routing between VLANs without a separate router appliance, not that Ethernet suddenly becomes IP."
+    },
+    {
+      "id": 18,
+      "section": "Ethernet, Switching & L2",
+      "question": "What is a MAC flapping event, and what operational issues does it indicate?",
+      "answer": "MAC flapping occurs when the same MAC is learned on alternating ports in short succession, often due to loops, mis-cabling, VM moves without proper control, or bridging loops across wireless/wired. Symptoms include intermittent connectivity, high CPU, and flooding. Investigate spanning-tree state, duplicate NICs, and virtualization networking before blaming the application."
+    },
+    {
+      "id": 19,
+      "section": "Ethernet, Switching & L2",
+      "question": "How do jumbo frames and MTU interact at Layer 2, and what breaks when MTUs mismatch?",
+      "answer": "Ethernet’s common payload MTU is 1500 bytes; jumbo frames raise that on supporting links (e.g., 9000). End-to-end paths need consistent MTU or rely on fragmentation/PMTUD. Mismatches cause silent drops (especially when ICMP “Fragmentation Needed” is filtered), blackholing large TCP segments. Always verify MTU on hosts, switches, routers, tunnels (VXLAN/GRE/IPsec overhead), and cloud NICs."
+    },
+    {
+      "id": 20,
+      "section": "Ethernet, Switching & L2",
+      "question": "What is LACP/EtherChannel, and when would you prefer it over spanning-tree blocking?",
+      "answer": "LACP negotiates link aggregation so multiple physical links act as one logical bundle for bandwidth and failover, while remaining loop-free for that bundle. Prefer aggregation when you need active-active capacity between two devices. STP alone would block redundant links; bundles + proper topology design use the capacity. Mis-matched hashing or partial failures still need careful ops."
+    },
+    {
+      "id": 21,
+      "section": "IP, Routing & L3",
+      "question": "What does the Internet Protocol provide, and what does it deliberately not provide?",
+      "answer": "IP (IPv4 RFC 791; IPv6 RFC 8200) provides best-effort, connectionless packet delivery with addressing, TTL/hop limit, and fragmentation/reassembly semantics (IPv4) or reliance on PMTUD (IPv6). It does not guarantee delivery, ordering, or duplicate suppression—that is transport’s job. This split is foundational: apps choose TCP, UDP, or QUIC based on needs above IP."
+    },
+    {
+      "id": 22,
+      "section": "IP, Routing & L3",
+      "question": "Explain CIDR notation and longest-prefix-match forwarding.",
+      "answer": "CIDR writes prefixes like 192.0.2.0/24, where /24 means the first 24 bits are the network. Routers select the most specific matching route (longest prefix) for a destination. This replaced classful A/B/C assumptions and enables route aggregation. Interview tip: 10.1.2.3 matches 10.0.0.0/8 and 10.1.0.0/16—the /16 wins if both exist."
+    },
+    {
+      "id": 23,
+      "section": "IP, Routing & L3",
+      "question": "What are RFC 1918 private addresses, and why do we still use NAT with them?",
+      "answer": "RFC 1918 reserves private IPv4 ranges (10/8, 172.16/12, 192.168/16) for internal use; they are not globally routable on the public Internet. NAT/NAPT maps many private hosts to fewer public IPs, conserving IPv4 space and hiding internal topology. Private addressing alone is not a security boundary—pair with firewalls—but it is ubiquitous in enterprises and home networks."
+    },
+    {
+      "id": 24,
+      "section": "IP, Routing & L3",
+      "question": "Contrast a default route, a static route, and a dynamic routing protocol.",
+      "answer": "A default route (0.0.0.0/0 or ::/0) sends unmatched traffic to a gateway. Static routes are manually configured; simple and predictable but do not adapt to failures. Dynamic protocols (OSPF, IS-IS, BGP, etc.) exchange reachability and recompute paths on topology change. Production designs often combine static defaults at edges with IGPs internally and BGP for Internet/policy."
+    },
+    {
+      "id": 25,
+      "section": "IP, Routing & L3",
+      "question": "OSPF vs BGP: what is each optimized for?",
+      "answer": "OSPF (RFC 2328) is an interior link-state IGP that floods topology within an AS and computes shortest paths—great for fast convergence inside an enterprise/DC fabric. BGP (RFC 4271) is the Internet’s interdomain path-vector protocol optimized for policy, scale, and controlling which paths you accept/advertise—not pure shortest path. Saying “BGP is just for the Internet” is incomplete; it is also used in DC fabrics (eBGP underlays) for policy and scale."
+    },
+    {
+      "id": 26,
+      "section": "IP, Routing & L3",
+      "question": "What is TTL/hop limit, and how does traceroute use it?",
+      "answer": "IPv4 TTL (IPv6 Hop Limit) decrements at each router; when it hits zero the packet is dropped and typically an ICMP Time Exceeded is sent. Traceroute sends probes with increasing TTL to elicit those messages and map the path. Filtered ICMP or rate-limits can make traceroute incomplete—absence of a hop is not always a down router."
+    },
+    {
+      "id": 27,
+      "section": "IP, Routing & L3",
+      "question": "What is ICMP used for in day-to-day networking and troubleshooting?",
+      "answer": "ICMP carries control and error messages: echo request/reply (ping), destination unreachable, time exceeded, and fragmentation-needed/PTB for PMTUD. It is not a transport for user apps, but ops depends on it. Blindly blocking all ICMP breaks PMTUD and diagnostics; harden thoughtfully (allow critical types, rate-limit)."
+    },
+    {
+      "id": 28,
+      "section": "IP, Routing & L3",
+      "question": "IPv4 vs IPv6: name addressing, header, and neighbor-discovery differences interviewers expect.",
+      "answer": "IPv6 uses 128-bit addresses, a streamlined header, and no IPv4-style header checksum; broadcasts are replaced by multicast. Neighbor Discovery (RFC 4861) replaces ARP for link-layer resolution and includes Router Advertisements for autoconfiguration. Dual-stack and translation (NAT64/DNS64) appear in cloud designs. Don’t claim IPv6 “removes NAT needs” as policy—operations still use overlapping/private-like addressing and firewalls."
+    },
+    {
+      "id": 29,
+      "section": "IP, Routing & L3",
+      "question": "What is ECMP, and what hashing pitfalls should you mention?",
+      "answer": "Equal-Cost Multi-Path lets a router split traffic across multiple next hops with the same metric. Flows are typically hashed on the 5-tuple to avoid packet reordering within a flow. Pitfalls include polarization (same hash at every tier), underused links when few elephant flows dominate, and asymmetry surprises for stateful firewalls. Design hash fields and symmetry carefully in fabrics."
+    },
+    {
+      "id": 30,
+      "section": "IP, Routing & L3",
+      "question": "What is an anycast IP, and how does it differ from unicast and multicast?",
+      "answer": "Unicast targets one destination address owned by one node; multicast delivers to a group; anycast uses the same address on multiple nodes, and routing delivers to the “nearest” instance by routing metrics. CDNs and DNS resolvers use anycast for latency and DDoS absorption. Failover is routing-driven; sessions may break if the route flips mid-flow unless the app is designed for it."
+    },
+    {
+      "id": 31,
+      "section": "TCP, UDP & Transport",
+      "question": "Contrast TCP and UDP at interview depth: guarantees, headers, and use cases.",
+      "answer": "TCP (RFC 9293 consolidates the modern TCP spec) provides a reliable, ordered, congestion-controlled byte stream with connection state. UDP (RFC 768) provides unreliable datagrams with minimal overhead—no handshake, no intrinsic reliability. Use TCP for apps that need a stream (HTTP/1–2, SSH); UDP for latency-sensitive or app-managed reliability (DNS queries, RTP, QUIC/HTTP/3, gaming). Choose based on semantics, not “UDP is always faster.”"
+    },
+    {
+      "id": 32,
+      "section": "TCP, UDP & Transport",
+      "question": "Walk through the TCP three-way handshake and why sequence numbers matter.",
+      "answer": "Client sends SYN with initial sequence number; server replies SYN-ACK with its ISN and ACK; client sends ACK. This agrees on starting sequence spaces and proves both sides can send/receive. Sequence and ACK numbers then track bytes for reliability and ordering. Spoofing and SYN floods exploit handshake state—SYN cookies and firewalls mitigate."
+    },
+    {
+      "id": 33,
+      "section": "TCP, UDP & Transport",
+      "question": "What is TCP congestion control vs flow control?",
+      "answer": "Flow control (receive window) stops a fast sender from overflowing a slow receiver’s buffer. Congestion control (cwnd, algorithms like Reno/CUBIC/BBR) reacts to network capacity signals—loss, delay, ECN—to avoid collapsing the path. Both limit outstanding data, but they solve different problems. Interviewers love this distinction."
+    },
+    {
+      "id": 34,
+      "section": "TCP, UDP & Transport",
+      "question": "Explain head-of-line blocking in TCP and how HTTP/2 and HTTP/3 relate.",
+      "answer": "TCP delivers a single ordered byte stream: a lost packet delays all subsequent data in that connection. HTTP/2 multiplexes many streams over one TCP connection, so a lost TCP segment stalls all HTTP streams (TCP HOL blocking). HTTP/3 runs over QUIC/UDP, which multiplexes streams with independent loss recovery, reducing that HOL effect. This is a top modern interview topic."
+    },
+    {
+      "id": 35,
+      "section": "TCP, UDP & Transport",
+      "question": "What is a TCP retransmission timeout (RTO) and fast retransmit?",
+      "answer": "If an ACK does not arrive in time, TCP retransmits based on RTO derived from RTT measurements. Fast retransmit typically triggers after duplicate ACKs (commonly three) indicating a gap, often recovering faster than waiting for RTO. Spurious retransmits waste bandwidth; modern TCP uses SACK and timestamps to improve accuracy. Packet captures showing dup ACKs are a common debugging skill."
+    },
+    {
+      "id": 36,
+      "section": "TCP, UDP & Transport",
+      "question": "What is the TCP TIME_WAIT state, and why does it exist?",
+      "answer": "After an active close, TIME_WAIT holds the 4-tuple to ensure delayed segments die and to reliably ACK the peer’s FIN (2MSL wait). Large numbers of short connections can exhaust ephemeral ports. Mitigations include connection reuse/pools, tuning (carefully), and load-balancer/SNAT port management. Don’t casually “fix” TIME_WAIT without understanding risks."
+    },
+    {
+      "id": 37,
+      "section": "TCP, UDP & Transport",
+      "question": "How do Nagle’s algorithm and delayed ACKs interact, and when do you disable Nagle?",
+      "answer": "Nagle coalesces small writes to reduce tiny packets; delayed ACKs wait briefly before ACKing. Together they can add latency for chatty request/response RPCs. Latency-sensitive apps often set TCP_NODELAY to disable Nagle. Measure before changing—bulk transfers may benefit from coalescing."
+    },
+    {
+      "id": 38,
+      "section": "TCP, UDP & Transport",
+      "question": "What is a UDP datagram’s demux key, and why can NAT traversal be harder for UDP apps?",
+      "answer": "UDP demuxes primarily on destination IP/port (and source for connected sockets). Many firewalls/NATs are more connection-oriented around TCP; UDP bindings may be shorter-lived and asymmetric. Real-time and P2P apps use STUN/TURN/ICE to discover mappings and relay when direct paths fail. QUIC still uses UDP but embeds its own connection IDs to survive some NAT rebinding."
+    },
+    {
+      "id": 39,
+      "section": "TCP, UDP & Transport",
+      "question": "What is QUIC, and why was it built on UDP?",
+      "answer": "QUIC (RFC 9000 family) is a secure, multiplexed transport integrating TLS 1.3-equivalent cryptography, stream multiplexing, and faster connection establishment. It runs over UDP to avoid ossified middleboxes that block new TCP options and to allow user-space evolution. HTTP/3 maps HTTP semantics onto QUIC. Interviewers expect “UDP + crypto + streams + less HOL blocking,” not “Google UDP HTTP.”"
+    },
+    {
+      "id": 40,
+      "section": "TCP, UDP & Transport",
+      "question": "Explain the sockets 5-tuple and what “connection tracking” means on firewalls.",
+      "answer": "A typical IPv4 flow 5-tuple is protocol, source IP, source port, destination IP, destination port. Firewalls/NATs track state so return traffic is allowed and translations stay consistent. Asymmetric routing that bypasses the state holder drops packets. When debugging intermittent timeouts, verify state table capacity, timeouts, and path symmetry."
+    },
+    {
+      "id": 41,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "What is DNS, and what are the main server roles in a resolution?",
+      "answer": "DNS maps names to data (commonly A/AAAA addresses). A stub resolver asks a recursive resolver, which queries root, TLD, and authoritative nameservers as needed (Cloudflare Learning describes this chain clearly). Caching at each layer uses TTLs to reduce latency and load. Distinguish recursive resolvers (do the hunting) from authoritative servers (own the zone data)."
+    },
+    {
+      "id": 42,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "Explain common DNS record types: A, AAAA, CNAME, MX, NS, TXT, and SRV.",
+      "answer": "A/AAAA map a name to IPv4/IPv6. CNAME aliases one name to another (with restrictions at zone apex). MX names mail exchangers; NS names authoritative servers for a zone; TXT holds free-form text (SPF/DKIM often); SRV locates services by priority/weight/port. Interviews often ask why you cannot put a CNAME at the apex alongside other records—use ALIAS/ANAME features at providers or redesign."
+    },
+    {
+      "id": 43,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "What is DNS TTL, and how does it affect failover and cache behavior?",
+      "answer": "TTL is how long a record may be cached before requerying authoritative data. Low TTLs speed failover but increase query load and dependency on DNS availability; high TTLs improve performance and resilience to brief authoritative outages but slow changes. Clients and intermediate caches may clamp TTLs. Plan cutovers with TTL reduction ahead of time."
+    },
+    {
+      "id": 44,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "DNS over UDP vs TCP: when does DNS use each?",
+      "answer": "Classic queries use UDP/53 for small responses; TCP/53 is used for zone transfers (AXFR/IXFR) and when responses exceed practical UDP sizes or are truncated (TC bit), prompting retry over TCP. Modern large responses and DNSSEC make TCP/EDNS0 important. Blocking TCP/53 breaks more than “just transfers.”"
+    },
+    {
+      "id": 45,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "Walk through the DHCP DORA process and what else DHCP can provide besides an IP.",
+      "answer": "DHCP (RFC 2131) typically uses Discover, Offer, Request, Acknowledge (DORA) so a client obtains a lease. Beyond address assignment, DHCP commonly provides mask, default gateway, DNS servers, domain search lists, and other options. Leases expire and renew (T1/T2). Rogue DHCP servers are a serious L2 threat—use DHCP snooping."
+    },
+    {
+      "id": 46,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "How does HTTP work at a high level, and what does “stateless” mean?",
+      "answer": "HTTP is a client-server application protocol for requests/responses (MDN Overview). It is stateless: each request is independent unless applications add state via cookies, tokens, or sessions. HTTP/1.1 added persistent connections; HTTP/2 multiplexes streams over TCP; HTTP/3 uses QUIC. HTTPS is HTTP over a TLS-secured connection."
+    },
+    {
+      "id": 47,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "What are idempotent HTTP methods, and why do they matter for retries?",
+      "answer": "Safe/idempotent semantics (notably GET, PUT, DELETE as commonly taught; POST generally not idempotent) guide whether clients and proxies may retry safely. Idempotent means repeating the request has the same effect as doing it once. Distributed systems rely on this for timeout retries. Interviewers often pair this with at-least-once delivery discussions."
+    },
+    {
+      "id": 48,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "What is the Host header, and why was it critical for virtual hosting?",
+      "answer": "HTTP/1.1 requires Host so many websites can share one IP address; the server selects the correct site/config from the header. Without it, name-based virtual hosts fail. TLS added SNI so the server can present the right certificate before HTTP is visible. Misconfigured Host/SNI is a frequent cause of wrong-site or certificate errors."
+    },
+    {
+      "id": 49,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "Compare forward proxy, reverse proxy, and CDN at the application edge.",
+      "answer": "A forward proxy represents clients to the Internet (egress filtering/cache). A reverse proxy represents servers to clients (TLS termination, L7 routing, WAF). A CDN is a geographically distributed reverse-proxy/cache network that serves content closer to users and absorbs traffic spikes. Cloudflare Learning materials emphasize caching, Anycast, and security at this edge."
+    },
+    {
+      "id": 50,
+      "section": "DNS, DHCP & Application Protocols",
+      "question": "What is mDNS/DNS-SD in local networks, and when is “real” DNS still required?",
+      "answer": "Multicast DNS (.local) and DNS-based service discovery help devices find each other on a LAN without central DNS. They do not replace Internet DNS for global names, security policies, or multi-site enterprises. Production systems should use managed authoritative DNS and controlled resolvers, not .local assumptions across routed networks."
+    },
+    {
+      "id": 51,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "What does TLS provide, and how does HTTPS relate to it?",
+      "answer": "TLS provides confidentiality, integrity, and authentication for a reliable byte stream between client and server (Cloudflare Learning; MDN). HTTPS is HTTP over TLS—URI scheme https and typically port 443—so browsers authenticate the server and encrypt application data. TLS replaced SSL; “SSL certificate” colloquially means a TLS certificate."
+    },
+    {
+      "id": 52,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "Outline the TLS handshake goals: version, certs, and keys.",
+      "answer": "Peers negotiate a TLS version and cipher suite, authenticate the server (usually via X.509 certificate chain to a trusted CA), and establish shared traffic secrets. TLS 1.3 (RFC 8446) reduces round trips and removes obsolete crypto compared with 1.2. After the handshake, application data is encrypted with keys derived from the handshake secrets."
+    },
+    {
+      "id": 53,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "What is a certificate chain, and what does “certificate verify failed” usually mean?",
+      "answer": "A server presents its leaf certificate plus intermediates so the client can build a chain to a trusted root in its trust store. Failures come from expired certs, wrong hostname (SAN mismatch), missing intermediates, untrusted roots, or clocks skew. Clients validate hostname against SANs, not only CN historically. Fix chain completeness and automation (ACME), not by disabling verification."
+    },
+    {
+      "id": 54,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "TLS 1.2 vs 1.3: what should you say in an interview?",
+      "answer": "TLS 1.3 removes insecure algorithms, encrypts more of the handshake, mandates forward-secret key exchange, and typically needs fewer RTTs (1-RTT; 0-RTT options with replay caveats). Prefer 1.3 everywhere possible; keep 1.2 only for legacy constraints. Disable TLS 1.0/1.1. Performance objections are largely outdated with modern stacks."
+    },
+    {
+      "id": 55,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "What is forward secrecy, and why does it matter if a server key is stolen later?",
+      "answer": "Forward secrecy means past session keys cannot be reconstructed from the long-term server private key alone because ephemeral key exchange (e.g., ECDHE) was used. If an attacker records traffic and later steals the server key, they still cannot decrypt those past sessions. TLS 1.3 effectively requires this property for standard handshakes."
+    },
+    {
+      "id": 56,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "Explain SNI and why encrypted SNI / privacy extensions appear in modern TLS discussions.",
+      "answer": "Server Name Indication lets the client tell which hostname it is contacting during the handshake so servers can select the correct certificate on shared IPs. Classic SNI is plaintext, leaking the target hostname to on-path observers. Privacy improvements aim to reduce that metadata leak; know the problem even if you do not deep-dive ECH mechanics."
+    },
+    {
+      "id": 57,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "What is HSTS, and how does it mitigate SSL stripping?",
+      "answer": "HTTP Strict Transport Security tells browsers to use only HTTPS for a host for a period of time, preventing downgrade to cleartext HTTP after the first good HTTPS visit. Combine with HTTPS redirects and ideally HSTS preload for first-visit protection. HSTS does not replace correct TLS configuration; it enforces HTTPS usage on clients that honor it (MDN TLS docs)."
+    },
+    {
+      "id": 58,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "Where should you terminate TLS—edge load balancer, mesh sidecar, or app—and what are the tradeoffs?",
+      "answer": "Edge termination simplifies cert management and enables L7 routing/WAF, but traffic inside the network may be cleartext unless you re-encrypt. End-to-end TLS (or mTLS) protects east-west traffic at higher ops cost. Many designs terminate at the edge and use mTLS internally. Match threat model: hostile LAN vs trusted VPC."
+    },
+    {
+      "id": 59,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "What is mTLS, and when is it used?",
+      "answer": "Mutual TLS authenticates both client and server with certificates. It is common for service meshes, API gateways, and zero-trust service-to-service auth. Compared with bearer tokens alone, mTLS binds identity to the transport. Operational challenges include certificate issuance, rotation, and SPIFFE-style identity—mention them to show production awareness."
+    },
+    {
+      "id": 60,
+      "section": "TLS/HTTPS & Security Basics",
+      "question": "Name practical TLS operational checks you would run before a production launch.",
+      "answer": "Verify cert chain and SANs, expiry/monitoring/auto-renewal, TLS 1.2+ only with strong ciphers, HSTS, HTTP→HTTPS redirects, OCSP stapling where applicable, and no mixed content. Test with real clients and SSL labs-style scanners carefully. Also confirm load-balancer and CDN certificate modes (flexible vs full/strict) so you do not accidentally cleartext to origin."
+    },
+    {
+      "id": 61,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "What is load balancing, and what problems does it solve?",
+      "answer": "Load balancing distributes traffic or work across multiple backends to improve performance, scale, and availability (Cloudflare Learning; AWS ELB docs). It enables rolling deploys, health-based routing, and horizontal scale-out. Without it, a single server is a bottleneck and SPOF. Algorithms include round robin, least connections, and latency/utilization-aware variants."
+    },
+    {
+      "id": 62,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "Contrast L4 vs L7 load balancers with concrete examples.",
+      "answer": "L4 balancers forward based on IP/ports/TCP-UDP (e.g., AWS Network Load Balancer)—ultra fast, TLS often passed through or terminated without HTTP awareness. L7 balancers understand HTTP (paths, hosts, headers)—e.g., AWS Application Load Balancer—enabling canaries, WAF integration, and content-based routing. Choose L4 for raw performance/non-HTTP; L7 for application routing."
+    },
+    {
+      "id": 63,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "What are health checks and failover in load balancing?",
+      "answer": "Health checks probe backends (TCP connect, HTTP status, etc.); unhealthy targets are removed from rotation. Failover shifts traffic to healthy targets or regions (Cloudflare discusses failover and GSLB concepts). Bad checks (too deep/slow or too shallow) cause flapping or sending traffic to zombies. Align check paths with real dependency health."
+    },
+    {
+      "id": 64,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "Explain SNAT/DNAT and common NAT deployment patterns.",
+      "answer": "DNAT rewrites destination (publish an internal service on a public IP/port). SNAT/MASQUERADE rewrites source so many private hosts share a public IP (RFC 3022-style NAPT). Cloud “NAT gateways” typically provide outbound SNAT for private subnets (AWS NAT gateway docs). Hairpin/NAT loopback and ALG issues appear with protocols that embed IP literals."
+    },
+    {
+      "id": 65,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "How does a typical AWS public ALB + private subnet + NAT design work?",
+      "answer": "Internet clients hit an internet-facing ALB in public subnets; targets run in private subnets and receive only VPC traffic from the ALB. Outbound Internet from private instances goes via NAT gateway in public subnets with a default route (AWS VPC examples). This keeps instances off the public Internet while allowing updates/API calls. Place NAT per AZ for resilience."
+    },
+    {
+      "id": 66,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "Security group vs network ACL (AWS-style): how do they differ?",
+      "answer": "Security groups are stateful allow-rules attached to ENIs/instances: return traffic is automatically allowed. Network ACLs are stateless subnet-level allow/deny lists requiring explicit ephemeral return ports. Use security groups as primary instance firewall; NACLs for coarse subnet guardrails. Interviewers expect “stateful vs stateless” as the headline difference."
+    },
+    {
+      "id": 67,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "What is a stateful firewall, and why does asymmetric routing break it?",
+      "answer": "Stateful firewalls track connections and allow established return flows matching the state table. If forward and return paths traverse different firewalls without shared state, return packets look invalid and drop. Solutions include symmetric routing, firewall clustering/state sync, or designs that keep both directions on-box. This is a classic production outage pattern."
+    },
+    {
+      "id": 68,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "WAF vs traditional network firewall: what does each filter?",
+      "answer": "Network firewalls filter L3/L4 (IPs, ports, protocols) and sometimes basic app awareness. Web Application Firewalls inspect HTTP(S) for OWASP-class attacks (injection, bad bots) using signatures and rules. WAFs usually sit at reverse proxies/CDNs after TLS termination. Neither replaces secure coding; defense in depth stacks both."
+    },
+    {
+      "id": 69,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "What is connection draining / deregistration delay on a load balancer?",
+      "answer": "When a target is removed, draining stops new connections but allows in-flight requests to finish for a timeout period. This enables graceful deploys without cutting active users. Pair with application graceful shutdown (stop taking work, finish requests, then exit). Too-short drains cause 5xx; too-long slows releases."
+    },
+    {
+      "id": 70,
+      "section": "Load Balancing, NAT & Firewalls",
+      "question": "How can Anycast and CDNs complement load balancers for DDoS resilience?",
+      "answer": "Anycast advertises the same service IP from many PoPs so volumetric traffic spreads geographically (Cloudflare Anycast Learning). CDNs/load balancers absorb and filter at the edge before origin. Origins stay smaller and private. Still need origin hardening—edge mitigation is not an excuse for open management ports on origin."
+    },
+    {
+      "id": 71,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "How do you systematically troubleshoot “the website is slow” across layers?",
+      "answer": "Split DNS time, TCP/TLS connect, TTFB, and content download; compare client region vs origin. Check LB health, backend saturation (CPU, threads, DB), and network path (loss/latency via ping/mtr). Use synthetic checks plus real-user metrics. Avoid changing random sysctls before locating the layer that actually regressed."
+    },
+    {
+      "id": 72,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "Ping works but TCP application fails—what are likely causes?",
+      "answer": "ICMP may be allowed while the application port is blocked, or the service is down despite host reachability. Also consider middlebox port filters, wrong SNI/Host, TLS mismatch, and security groups allowing ICMP only. Conversely, blocked ICMP with working TCP can break PMTUD. Always test the real protocol/port, not only ping."
+    },
+    {
+      "id": 73,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "What is packet loss vs latency vs bandwidth, and how do they hurt TCP differently?",
+      "answer": "Latency (RTT) limits request/response chatty apps and affects TCP bandwidth-delay product. Loss triggers retransmits and shrinks congestion windows—often worse than modest latency for throughput. Bandwidth is the ceiling when the window and path are healthy. Measure all three; a “slow” complaint can be any of them."
+    },
+    {
+      "id": 74,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "Explain bandwidth-delay product and why window size matters on fat pipes.",
+      "answer": "BDP ≈ bandwidth × RTT; TCP needs enough in-flight data (window) to fill the pipe. On high-BDP paths, small windows underutilize capacity. Modern OS auto-tuning helps, but proxies, apps with small reads/writes, or per-flow limits can still bottleneck. Parallel flows or tuned congestion control may be discussed carefully."
+    },
+    {
+      "id": 75,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "What tools do you use for path and packet analysis in production?",
+      "answer": "Common toolkit: ping/mtr/traceroute for path; dig/nslookup for DNS; curl -v/—trace-time for HTTP timing; ss/netstat for sockets; tcpdump/Wireshark for packets; cloud VPC flow logs and LB access logs for evidence. Prefer targeted captures with filters. Know how to read SYN retransmits, RSTs, TLS alerts, and DNS SERVFAIL."
+    },
+    {
+      "id": 76,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "How do you debug DNS-related outages quickly?",
+      "answer": "Check authoritative answers vs resolver cache, TTLs, recent record changes, and NXDOMAIN vs SERVFAIL. Compare multiple resolvers (local, 1.1.1.1, 8.8.8.8) and dig +trace carefully. Verify NS delegations and DNSSEC if enabled. Many “app outages” are stale CNAMEs or low-TTL mistakes during cutovers."
+    },
+    {
+      "id": 77,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "What is head-of-line blocking at the HTTP proxy / connection pool layer?",
+      "answer": "Even before HTTP/2 HOL issues, a saturated connection pool or single-threaded proxy worker can queue requests behind slow responses. Symptoms: rising latency with modest CPU, pool wait metrics, and timeouts under load. Fixes include right-sized pools, timeouts, concurrency limits, HTTP/2/3, and shedding load. Correlate app metrics with LB 5xx/timeouts."
+    },
+    {
+      "id": 78,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "How do keepalive settings interact with load balancers and NAT timeouts?",
+      "answer": "Idle TCP connections may be silently dropped by NAT/LB idle timeouts. Clients then see broken pipes on next write. Align application keepalives/pings shorter than middlebox timeouts, or refresh pools proactively. This is a frequent “works in staging, fails in prod” issue when timeouts differ."
+    },
+    {
+      "id": 79,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "What observability signals matter for networked services in production?",
+      "answer": "Track success rate, latency percentiles (p50/p95/p99), saturation (queues, conn counts), and traffic rate—the classic RED/USE ideas applied to services and dependencies. Include DNS failures, TLS handshake errors, LB target health, and egress NAT port consumption. Logs without correlation IDs and metrics without exemplars slow incident response."
+    },
+    {
+      "id": 80,
+      "section": "Performance, Troubleshooting & Production",
+      "question": "Describe a production-safe approach to a network change (route, SG, MTU, or LB).",
+      "answer": "Change one variable at a time behind feature flags or canaries; have a documented rollback; watch error budgets and golden signals; verify from multiple AZs/regions. For routing/firewall changes, pair with packet tests and temporary allow-lists. Never combine MTU, security group, and deploy changes in one window without a clear attribution plan."
+    }
+  ]
+}

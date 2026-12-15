@@ -1,0 +1,486 @@
+{
+  "topic": ".NET",
+  "source": "interview_questions_dotnet_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "C# Language Fundamentals",
+      "question": "What are the differences between class and struct in C#? When would you choose each?",
+      "answer": "Classes are reference types allocated on the managed heap (unless stack-allocated via other means); structs are value types typically stored inline on the stack or inside containing objects. Classes support inheritance and nullability of the reference; structs are sealed, copy by value, and default to zeroed fields. Prefer class for identity, large or mutable models, and polymorphism; prefer struct for small, immutable data (coordinates, keys) where copying is cheap and you want to avoid heap pressure—measure when unsure."
+    },
+    {
+      "id": 2,
+      "section": "C# Language Fundamentals",
+      "question": "Explain record and record struct. How do value-based equality and with-expressions work?",
+      "answer": "Records (class or struct) synthesize value-based Equals/GetHashCode and a concise positional syntax; record class is still a reference type with identity for assignment, but equality compares members. with-expressions clone and mutate selected properties non-destructively (init-only friendly). Prefer records for DTOs and immutable domain values; use record struct when you want value-type semantics plus record sugar. Be careful mutating record fields after using them as dictionary keys."
+    },
+    {
+      "id": 3,
+      "section": "C# Language Fundamentals",
+      "question": "Compare string, StringBuilder, and ReadOnlySpan<char> for text processing. When does each win?",
+      "answer": "string is immutable; concatenating in a loop allocates many intermediates. StringBuilder mutates a buffer and wins for building large strings. ReadOnlySpan<char> (and Span<char>) slices existing memory without allocating new strings—ideal for parsers and hot paths over rented or stack buffers. Use string for APIs and storage; StringBuilder for append-heavy construction; spans when you can stay allocation-free and accept ref-struct limits."
+    },
+    {
+      "id": 4,
+      "section": "C# Language Fundamentals",
+      "question": "What are nullable reference types? How do null-forgiving (!) and annotations change API design?",
+      "answer": "Nullable reference types (enabled by default in modern templates) make T vs T? part of the static null-state analysis so the compiler warns on possible null dereferences. Annotations (MaybeNull, NotNullWhen, etc.) document APIs the analyzer cannot infer. The null-forgiving operator ! asserts \"I know this is non-null\" and silences warnings—use sparingly at trust boundaries, not to hide design bugs. Prefer returning nullable types or Result patterns over silent nulls."
+    },
+    {
+      "id": 5,
+      "section": "C# Language Fundamentals",
+      "question": "Explain pattern matching: switch expressions, property patterns, list patterns, and relational patterns.",
+      "answer": "Pattern matching lets you test shape and extract data in one expression. Switch expressions replace verbose switch/if chains with arm => result. Property patterns match members (e.g., { Status: > 0, Name: \"x\" }); list patterns match sequences ([first, .., last]); relational patterns use <, >, etc. Prefer patterns for exhaustive, readable dispatch on DTOs and discriminated unions (records); keep arms side-effect free when possible."
+    },
+    {
+      "id": 6,
+      "section": "C# Language Fundamentals",
+      "question": "What are expression-bodied members, local functions, and primary constructors? Practical tradeoffs?",
+      "answer": "Expression-bodied members (=>) shorten single-expression properties/methods. Local functions nest helpers inside a method with access to locals—cleaner than private methods or lambdas for recursive/iterator helpers. Primary constructors (C# 12+) declare constructor parameters on the type and capture them as fields—great for simple DI and records, but overusing captured mutable parameters can obscure state. Prefer clarity over golfing syntax in public APIs."
+    },
+    {
+      "id": 7,
+      "section": "C# Language Fundamentals",
+      "question": "How do generics work with constraints (where T : class, new(), unmanaged)? What is covariance/contravariance?",
+      "answer": "Constraints tell the compiler what operations T supports (reference type, parameterless ctor, unmanaged blittable, interfaces). Covariance (out T) lets IEnumerable<Dog> be used as IEnumerable<Animal>; contravariance (in T) lets Action<Animal> accept Action<Dog>. Variance applies to interfaces and delegates with appropriate in/out annotations, not to mutable containers like List<T>. Prefer generics over object to avoid boxing and casts."
+    },
+    {
+      "id": 8,
+      "section": "C# Language Fundamentals",
+      "question": "What are extension methods and static interface members? When are they appropriate vs. inheritance?",
+      "answer": "Extension methods add callable syntax to existing types without modifying them—ideal for fluent helpers on types you do not own. Static abstract/virtual members on interfaces (generic math, parsing) let you constrain T to types with operators or Parse. Prefer composition and extensions for cross-cutting helpers; use inheritance when you need polymorphic instance behavior and shared identity. Avoid extension methods that hide expensive work or mutate unexpected state."
+    },
+    {
+      "id": 9,
+      "section": "C# Language Fundamentals",
+      "question": "Explain ref, out, in, and ref readonly parameters. How do they relate to defensive copies of structs?",
+      "answer": "ref passes by reference for read/write; out is write-focused initialization; in and ref readonly pass large structs by reference without allowing mutation through the parameter. Readonly structs and ref readonly help the JIT avoid defensive copies when calling methods on readonly fields. Misusing mutable structs with readonly contexts forces hidden copies—prefer immutable structs or classes for complex mutable state."
+    },
+    {
+      "id": 10,
+      "section": "C# Language Fundamentals",
+      "question": "What changed in recent C# (12–14) that interviewers often expect: collection expressions, required members, params collections?",
+      "answer": "Collection expressions ([1, 2, ..other]) create arrays, lists, spans, and more with a unified syntax. required members force initialization via object initializers or constructors. params collections broaden params beyond arrays to span/enumerable-friendly forms. Together with primary constructors and improved interceptors/source-gen friendliness in modern C#, interviews expect you to write less boilerplate while keeping nullability and immutability explicit. Prefer .NET 10 LTS + current language features unless a codebase pins an older TFM."
+    },
+    {
+      "id": 11,
+      "section": "OOP, Types & Memory",
+      "question": "Contrast value types vs. reference types: allocation, copying, equality, and default values.",
+      "answer": "Value types (structs, enums) store data inline; assignment copies the bits; default is zeroed fields. Reference types store a reference to heap objects; assignment copies the reference; default is null (for nullable annotations, T?). Equality defaults to value vs. reference semantics unless overridden. Large structs copied often can cost more than a heap object—profile before making everything a struct."
+    },
+    {
+      "id": 12,
+      "section": "OOP, Types & Memory",
+      "question": "What is boxing and unboxing? Give a subtle example (e.g. interface call on a struct) and its cost.",
+      "answer": "Boxing wraps a value type in a heap object (e.g., casting int to object or a non-generic interface); unboxing extracts it back with a cast. Calling an interface method on a struct without constrained generics can box. Cost is allocation, GC pressure, and loss of locality. Prefer generic collections (List<T>) and generic interfaces to keep value types unboxed on hot paths."
+    },
+    {
+      "id": 13,
+      "section": "OOP, Types & Memory",
+      "question": "Explain Span<T> vs. Memory<T>. Why is Span stack-only, and when must you use Memory for async?",
+      "answer": "Span<T> is a ref struct: a pointer+length view that can reference stack, array, or native memory, but cannot be stored on the heap, boxed, or used across await. Memory<T>/ReadOnlyMemory<T> are heap-friendly counterparts for async and fields. Slice either to avoid copies. Use Span in sync hot paths; convert to Memory when the buffer must survive an await or be stored on a class."
+    },
+    {
+      "id": 14,
+      "section": "OOP, Types & Memory",
+      "question": "What is the large object heap (LOH)? Why does the ~85KB threshold matter for arrays?",
+      "answer": "Objects at or above ~85,000 bytes (often large arrays) are allocated on the LOH, collected with gen-2, and historically compacted less aggressively (compaction can be enabled). Frequent large allocations cause fragmentation and expensive gen-2 collections. Prefer ArrayPool<T>, streaming, or chunking buffers under the threshold when allocating many temporary large arrays."
+    },
+    {
+      "id": 15,
+      "section": "OOP, Types & Memory",
+      "question": "Describe stackalloc, fixed buffers, and unsafe pointers. When is unsafe justified in production?",
+      "answer": "stackalloc allocates a Span on the stack without GC pressure for short-lived buffers. fixed pins managed memory for pointer arithmetic; unsafe enables pointers and interop. Justify unsafe for tight interop, cryptography, or proven hotspots after measuring—never as a first resort. Prefer Span APIs and safe libraries; document pinning duration to avoid GC heap fragmentation issues."
+    },
+    {
+      "id": 16,
+      "section": "OOP, Types & Memory",
+      "question": "How does IDisposable / IAsyncDisposable relate to unmanaged resources vs. GC-managed memory?",
+      "answer": "GC reclaims managed memory; it does not promptly release file handles, sockets, or native memory. IDisposable/IAsyncDisposable provide deterministic cleanup (using / await using). Implement Dispose for unmanaged or wrappee disposables; suppress finalization when disposing correctly. Prefer async dispose for async I/O resources. Never rely on finalizers for timely cleanup."
+    },
+    {
+      "id": 17,
+      "section": "OOP, Types & Memory",
+      "question": "Explain object.Equals, GetHashCode, and IEquatable<T>. What breaks if GetHashCode is mutable after dictionary insert?",
+      "answer": "Equals/GetHashCode define equality for dictionaries and sets; IEquatable<T> avoids boxing for value types. Hash codes must stay stable while an object is in a hash-based collection—mutating a key's hashed fields loses the entry. Prefer immutable keys, records with value equality, or explicit IEquatable implementations consistent with Equals."
+    },
+    {
+      "id": 18,
+      "section": "OOP, Types & Memory",
+      "question": "What are sealed classes and when should you seal? Impact on JIT / virtual dispatch?",
+      "answer": "Sealing prevents inheritance and can enable JIT devirtualization/inlining of virtual calls when the concrete type is known. Seal leaf types you do not intend to extend, especially libraries and performance-sensitive helpers. Do not seal everything blindly—frameworks and plugins may need extension points. Prefer sealed + composition over deep fragile base classes."
+    },
+    {
+      "id": 19,
+      "section": "OOP, Types & Memory",
+      "question": "Compare Array, List<T>, Dictionary<TKey,TValue>, and Immutable collections for concurrency and allocation.",
+      "answer": "Array is fixed-size contiguous storage. List<T> is a resizable array (amortized growth allocations). Dictionary offers average O(1) keyed lookup with hash collisions as the caveat. System.Collections.Immutable types share structure on \"mutation,\" favoring safe snapshots across threads without locks—but each change allocates. For concurrency, prefer immutable snapshots, ConcurrentDictionary, or explicit locking—not List without synchronization."
+    },
+    {
+      "id": 20,
+      "section": "OOP, Types & Memory",
+      "question": "What is object pooling (ArrayPool<T>, ObjectPool)? When does pooling help vs. hurt?",
+      "answer": "Pooling reuses buffers/objects to cut allocation and GC. ArrayPool<T>.Shared is standard for byte/char buffers; ObjectPool helps expensive-to-create objects. Pooling helps under high churn of similarly sized objects; it hurts when pools retain too much memory, return wrong-sized buffers, or retain references that leak large graphs. Always Return rented arrays and clear sensitive data when needed."
+    },
+    {
+      "id": 21,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "Explain async/await and the Task-based Asynchronous Pattern (TAP). What does the compiler generate?",
+      "answer": "async methods return Task/Task<T>/ValueTask and use await to yield without blocking the thread. The compiler builds a state machine that schedules continuations when awaited operations complete (TAP). Prefer async all the way for I/O; avoid sync-over-async (.Result/.Wait) which deadlocks or starves threads. Return Task from public APIs; reserve async void for UI event handlers only."
+    },
+    {
+      "id": 22,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "When is work I/O-bound vs. CPU-bound? When do you use await alone vs. Task.Run?",
+      "answer": "I/O-bound work waits on network/disk—await async APIs without Task.Run so you do not burn a thread pool thread. CPU-bound work needs cores—use Task.Run, Parallel, or channels of workers, then await the task. Wrapping pure async I/O in Task.Run adds overhead and can reduce scalability. Measure thread-pool usage under load."
+    },
+    {
+      "id": 23,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "Compare Task, ValueTask, and Task<T>. When does ValueTask avoid allocations?",
+      "answer": "Task/Task<T> are the standard TAP types and are safely awaitable multiple times. ValueTask/ValueTask<T> can represent a synchronously completed result without allocating a Task—useful in hot paths with high sync completion rates (e.g., buffered reads). Do not await a ValueTask twice or store it carelessly; prefer Task for most public APIs unless profiling shows allocation wins."
+    },
+    {
+      "id": 24,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "What does ConfigureAwait(false) do? When should library code use it vs. app/UI code?",
+      "answer": "ConfigureAwait(false) tells the awaiter not to marshal the continuation back to the captured SynchronizationContext/TaskScheduler. Library code should usually use it to avoid unnecessary hops and caller deadlocks. App/UI code that must touch UI or request-affine state should keep the default. ASP.NET Core has no request SynchronizationContext by default, so the deadlock case is rarer—but library guidance still applies."
+    },
+    {
+      "id": 25,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "Why is async void dangerous outside event handlers? How do exceptions propagate?",
+      "answer": "async void cannot be awaited; exceptions escape onto the SynchronizationContext or process and often crash or get lost. Event handlers must be void, so that is the exception. Everywhere else return Task so callers can await, compose, and observe faults. Prefer async Task and top-level exception middleware/handlers in ASP.NET Core."
+    },
+    {
+      "id": 26,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "Compare Task.WhenAll, Task.WhenAny, and Parallel.ForEachAsync. Cancellation and exception aggregation?",
+      "answer": "WhenAll runs tasks concurrently and completes when all finish—faults aggregate into AggregateException (await unwraps often to the first). WhenAny completes when the first finishes—useful for timeouts/races; cancel leftovers. Parallel.ForEachAsync degrees-of-parallelism over async bodies with cooperative CancellationToken. Always pass tokens and decide whether one failure should cancel siblings."
+    },
+    {
+      "id": 27,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "Explain lock, Monitor, Mutex, SemaphoreSlim, and Interlocked. When is lock insufficient?",
+      "answer": "lock/Monitor are process-local mutual exclusion for short critical sections. Interlocked does atomic primitives without locks. SemaphoreSlim limits concurrency (async-friendly WaitAsync). Mutex can synchronize across processes but is heavier. lock is insufficient across processes, for async waits inside the lock (do not await while holding lock), or when you need reader/writer patterns—use SemaphoreSlim, channels, or concurrent collections."
+    },
+    {
+      "id": 28,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "What is a race condition vs. a deadlock? How would you diagnose each in .NET?",
+      "answer": "A race is incorrect results from unordered concurrent access to shared state. A deadlock is threads/tasks waiting on each other forever (or sync-over-async waiting on a captured context). Diagnose races with stress tests and immutable/channel designs. Diagnose deadlocks with dumps (dotnet-dump), hang stacks, and checking .Result/locks around awaits."
+    },
+    {
+      "id": 29,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "How do CancellationToken and CancellationTokenSource work across layers (HTTP → service → EF)?",
+      "answer": "A CancellationToken carries cooperative cancel signals; CTS owns and triggers them (timeouts, abort). ASP.NET Core binds RequestAborted; pass that token through services to HttpClient and EF Core async APIs so abandoned requests stop work. Link tokens with CreateLinkedTokenSource when combining request abort and your own timeout. Never ignore cancellation in long loops or I/O."
+    },
+    {
+      "id": 30,
+      "section": "Async, Concurrency & Parallelism",
+      "question": "What are Channels (System.Threading.Channels) and when prefer them over BlockingCollection?",
+      "answer": "Channels are high-performance async producer/consumer queues with bounded/unbounded options and back-pressure when bounded. Prefer Channels for async pipelines in modern .NET; BlockingCollection is older and blocking-oriented. Use bounded channels to prevent unbounded memory growth under load—pair with CancellationToken and clear completion (Writer.Complete)."
+    },
+    {
+      "id": 31,
+      "section": ".NET Runtime & CLR",
+      "question": "What is the CLR / CoreCLR? How do assemblies, modules, and the type system fit together?",
+      "answer": "The CLR (CoreCLR on modern .NET) is the managed runtime: GC, JIT, type safety, exception handling, and security sandboxing roots of the platform. Assemblies (.dll) are deployable units containing modules and metadata/IL. The type system enforces verifiable layouts and contracts across languages targeting the runtime. Understanding assemblies matters for versioning, trimming, and AOT boundaries."
+    },
+    {
+      "id": 32,
+      "section": ".NET Runtime & CLR",
+      "question": "Explain JIT compilation vs. Native AOT. Tradeoffs for startup, size, and reflection?",
+      "answer": "JIT compiles IL to native code at runtime (tiered, adaptive). Native AOT compiles ahead of time to a single native binary—faster cold start, smaller footprint, less runtime JIT—but restricts reflection, dynamic code, and some frameworks. ASP.NET Core supports AOT mainly for Minimal APIs, gRPC, and workers; MVC is not supported. Choose AOT for cloud-native microservices where startup and size dominate; keep JIT for highly reflective apps."
+    },
+    {
+      "id": 33,
+      "section": ".NET Runtime & CLR",
+      "question": "Describe GC generations 0/1/2 and the LOH. What triggers a collection?",
+      "answer": "Gen 0 holds short-lived objects; survivors promote to gen 1 then gen 2 (long-lived). LOH holds large objects and is collected with gen 2. Collections trigger on allocation budgets, low memory, or explicit GC.Collect (rarely needed). Reducing gen-2/LOH traffic (pooling, fewer large arrays, shorter lifetimes) improves pause behavior more than calling Collect."
+    },
+    {
+      "id": 34,
+      "section": ".NET Runtime & CLR",
+      "question": "Workstation GC vs. Server GC: which for ASP.NET Core services and why?",
+      "answer": "Workstation GC optimizes for desktop latency with fewer heaps; Server GC uses one heap per CPU for higher throughput on multi-core servers. ASP.NET Core services typically use Server GC (default in many web workloads) for throughput. Prefer measuring under production-like load; very small containers sometimes tune GC differently, but Server GC remains the usual service default."
+    },
+    {
+      "id": 35,
+      "section": ".NET Runtime & CLR",
+      "question": "What is the difference between finalizers and Dispose? Why avoid relying on finalizers?",
+      "answer": "Dispose is deterministic cleanup; finalizers run non-deterministically on a dedicated thread when the GC detects an unreachable finalizable object—promoting survivors and adding latency. Use Dispose pattern / SafeHandle for unmanaged resources; only keep a finalizer as a safety net and call GC.SuppressFinalize after Dispose. Prefer SafeHandle over custom finalizers."
+    },
+    {
+      "id": 36,
+      "section": ".NET Runtime & CLR",
+      "question": "Explain the managed heap, roots, and how the GC finds live objects.",
+      "answer": "Roots (statics, stacks, CPU registers, GC handles) mark starting live references. The GC traces the object graph from roots; unreachable objects are dead. Compacting GC relocates survivors (except when LOH compaction is off). Understanding roots helps debug \"memory leaks\" that are actually unexpected reference retention (events, static caches, captured closures)."
+    },
+    {
+      "id": 37,
+      "section": ".NET Runtime & CLR",
+      "question": "What are RyuJIT tiered compilation and ReadyToRun (R2R)? How do they affect warm-up?",
+      "answer": "Tiered compilation quickly JIT-compiles a cheap version, then recompiles hot methods more optimally. ReadyToRun precompiles IL to native code in the assembly to reduce startup JIT work. Together they improve warm-up versus cold JIT-everything. Native AOT goes further by eliminating runtime JIT for published apps at the cost of flexibility."
+    },
+    {
+      "id": 38,
+      "section": ".NET Runtime & CLR",
+      "question": "How do AppDomains differ historically from AssemblyLoadContext in modern .NET?",
+      "answer": "AppDomains isolated assemblies on .NET Framework but were not brought to .NET Core the same way. AssemblyLoadContext (ALC) is the modern unit for loading/unloading assemblies (plugins) with collectible contexts. Use ALCs for plugin isolation and unloadability; do not expect full AppDomain sandbox semantics on modern .NET."
+    },
+    {
+      "id": 39,
+      "section": ".NET Runtime & CLR",
+      "question": "What is Native AOT support for ASP.NET Core (Minimal APIs, gRPC, workers)? What is still unsupported?",
+      "answer": "PublishAot + CreateSlimBuilder + JSON source generation enable Native AOT for Minimal APIs, gRPC, and worker-style apps. MVC, Blazor Server, session, and many auth schemes beyond JWT are unsupported or limited; SignalR is only partially supported depending on version. Trim/AOT warnings must be fixed; reflection-heavy libraries often break until replaced with source generators."
+    },
+    {
+      "id": 40,
+      "section": ".NET Runtime & CLR",
+      "question": "How would you diagnose a memory leak in a .NET process (dumps, GC.GetGCMemoryInfo, dotnet-gcdump)?",
+      "answer": "Watch working set vs. GC heaps, allocation rates, and gen-2/LOH counts (metrics, GC.GetGCMemoryInfo). Capture gcdumps (dotnet-gcdump) or full dumps (dotnet-dump) and compare roots retaining suspicious types. Look for event handler leaks, static caches, unbounded channels/queues, and large LOH arrays. Fix retention first; pooling only after confirming churn patterns."
+    },
+    {
+      "id": 41,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "Walk through the ASP.NET Core request pipeline. What do Use, Map, and Run do?",
+      "answer": "Requests flow through middleware delegates forming a pipeline. Use inserts middleware that can call next; Run is terminal (does not call next); Map/MapWhen branch the pipeline by path or predicate. Endpoint routing selects an endpoint; later middleware (authz) can enforce policies before the endpoint runs. Order matters—exception handling early, auth before authz, routing before endpoint-aware middleware."
+    },
+    {
+      "id": 42,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "Compare controllers (MVC) vs. Minimal APIs. When choose each in .NET 8–10?",
+      "answer": "Controllers/MVC organize larger apps with filters, model binding conventions, and rich ecosystem—but are not Native AOT compatible. Minimal APIs are lightweight, AOT-friendlier, and excellent for microservices and focused HTTP APIs. Choose Minimal APIs for small services and AOT; choose controllers when you need MVC features, complex conventions, or existing MVC investment. Many teams mix both carefully."
+    },
+    {
+      "id": 43,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "Explain endpoint routing, route constraints, and parameter binding (route/query/body/header).",
+      "answer": "Endpoint routing matches URL + HTTP method to an endpoint with metadata. Constraints (int, guid, regex) reject non-matching routes early. Binding pulls parameters from route values, query string, headers, or body (JSON) based on attributes/conventions ([FromRoute], [FromQuery], [FromBody], etc.). Prefer explicit binding for clarity in public APIs and validate models before business logic."
+    },
+    {
+      "id": 44,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "How do authentication and authorization middleware interact? Order relative to UseRouting?",
+      "answer": "UseAuthentication populates HttpContext.User; UseAuthorization enforces policies/roles using endpoint metadata. They must run after routing selects an endpoint and authentication must precede authorization. Wrong order causes silent allow/deny bugs. Prefer [Authorize] policies and JWT bearer or cookie schemes configured in DI—not ad-hoc checks scattered in middleware only."
+    },
+    {
+      "id": 45,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "What is model validation (DataAnnotations, FluentValidation)? How do ProblemDetails / RFC 7807 fit?",
+      "answer": "DataAnnotations and libraries like FluentValidation validate inbound models; automatic 400 responses can return ProblemDetails (RFC 7807) with machine-readable errors. Use consistent ProblemDetails for API errors so clients handle failures uniformly. Validate at the edge; keep domain invariants in the domain layer too—not only in attributes."
+    },
+    {
+      "id": 46,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "How do you version APIs and document them (OpenAPI / Swagger) in ASP.NET Core?",
+      "answer": "Version via URL path, query, or headers using API versioning packages/conventions; document with built-in OpenAPI support (Swagger UI in development). Keep contracts backward compatible or sunset versions explicitly. Generate clients from OpenAPI when multiple consumers exist. Treat OpenAPI as part of the review surface for breaking changes."
+    },
+    {
+      "id": 47,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "Explain CORS configuration and why UseCors ordering matters with caching/auth.",
+      "answer": "CORS allows browsers to call your API from other origins via policy (origins, headers, methods, credentials). UseCors should run after routing so endpoint metadata applies, and typically before auth so preflight OPTIONS is not blocked incorrectly. Mis-ordered CORS with auth/caching causes hard-to-debug browser failures. Prefer explicit named policies over AllowAnyOrigin with credentials."
+    },
+    {
+      "id": 48,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "What are filters (action/result/exception) vs. middleware? When use each?",
+      "answer": "Middleware wraps the whole pipeline for cross-cutting concerns (logging, correlation IDs, auth). MVC filters run around MVC actions (authorization filters, action filters, exception filters) with MVC context. Use middleware for app-wide HTTP concerns; use filters when you need MVC action descriptors/model state. Minimal APIs lean on endpoint filters/middleware instead of MVC filters."
+    },
+    {
+      "id": 49,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "How do you handle streaming responses, file uploads, and large payloads efficiently?",
+      "answer": "Stream large downloads with Results.Stream and disable buffering where needed; for uploads use multipart streaming APIs instead of loading entire files into memory. Enforce size limits (Kestrel/form options) and prefer object storage for big blobs. Avoid big byte[] in controllers; use pipes/streams and cancellation tokens."
+    },
+    {
+      "id": 50,
+      "section": "ASP.NET Core & Web APIs",
+      "question": "What health checks and rate limiting features does ASP.NET Core provide out of the box?",
+      "answer": "Built-in health checks expose readiness/liveness endpoints for orchestrators (DB, dependency checks). Rate limiting middleware (fixed/sliding window, token bucket, concurrency) protects APIs from abuse. Combine with authentication, reverse-proxy limits, and sensible 429 responses. Keep dependency checks shallow for liveness; deeper checks for readiness."
+    },
+    {
+      "id": 51,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "Explain Transient, Scoped, and Singleton lifetimes. Give a safe example of each.",
+      "answer": "Transient: new instance every resolution (lightweight stateless services). Scoped: one instance per scope—per HTTP request in ASP.NET Core (DbContext, unit-of-work). Singleton: one instance for the app lifetime (configuration readers, caches without scoped deps). Never resolve scoped services into singletons (captive dependency). Prefer the shortest lifetime that is still correct."
+    },
+    {
+      "id": 52,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "What is a captive dependency? How does scope validation catch it?",
+      "answer": "A captive dependency is a longer-lived service holding a shorter-lived one (singleton capturing scoped DbContext)—leading to stale or disposed instances. Enable scope validation (default in Development) so the container throws on these registrations. Fix by adjusting lifetimes, using IServiceScopeFactory, or factories (IDbContextFactory)."
+    },
+    {
+      "id": 53,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "Why shouldn't conventional middleware take scoped services in the constructor?",
+      "answer": "Convention-based middleware is constructed once (effectively singleton), so constructor-injected scoped services become captives. Inject scoped services via Invoke/InvokeAsync method parameters or implement IMiddleware activated per request via the factory pattern. This is a classic ASP.NET Core interview catch."
+    },
+    {
+      "id": 54,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "Describe the Options pattern (IOptions, IOptionsSnapshot, IOptionsMonitor). When use each?",
+      "answer": "IOptions<T> is singleton configuration snapshot at start. IOptionsSnapshot<T> is scoped and reloads per request when configuration changes. IOptionsMonitor<T> is singleton with change notifications/callbacks. Prefer strongly typed options with validation (ValidateDataAnnotations/ValidateOnStart) over reading IConfiguration keys everywhere."
+    },
+    {
+      "id": 55,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "How does configuration layering work (appsettings, environment, secrets, Azure Key Vault)?",
+      "answer": "Configuration providers layer with later sources overriding earlier: appsettings.json, appsettings.{Environment}.json, user secrets (dev), environment variables, command-line, and external stores like Key Vault. Keep secrets out of source control; use managed identities for vault access in production. Bind to options objects and fail fast on missing required settings."
+    },
+    {
+      "id": 56,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "What are keyed services (AddKeyedSingleton / FromKeyedServices)? When are they useful?",
+      "answer": "Keyed DI registers multiple implementations of the same interface distinguished by a key (e.g., \"sql\" vs \"cosmos\" cache). Resolve with [FromKeyedServices] or GetRequiredKeyedService. Useful for multi-tenant providers or alternate strategies without service-locator anti-patterns. Prefer this over manual dictionaries of factories when the container can own lifetimes."
+    },
+    {
+      "id": 57,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "How should BackgroundService resolve scoped dependencies correctly?",
+      "answer": "BackgroundService is singleton-hosted; do not inject scoped DbContext into its constructor. Create a scope with IServiceScopeFactory.CreateScope() per iteration/unit of work, resolve scoped services inside, and dispose the scope. Honor stoppingToken for graceful shutdown. This mirrors the captive-dependency rule for middleware."
+    },
+    {
+      "id": 58,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "Explain ILogger<T>, logging levels, and structured logging best practices.",
+      "answer": "ILogger<T> categories by type; levels Trace through Critical filter verbosity. Use structured templates (\"Order {OrderId} failed\") not string interpolation so sinks index properties. Avoid logging secrets/PII; correlate with TraceId/SpanId via OpenTelemetry. Prefer few meaningful events over noisy Debug in production."
+    },
+    {
+      "id": 59,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "What are common DI anti-patterns (service locator, BuildServiceProvider during registration, disposable transients)?",
+      "answer": "Service locator (IServiceProvider everywhere) hides dependencies. Calling BuildServiceProvider during registration creates a second container and leaks. Disposable transients resolved from the root may not be disposed promptly—prefer scopes. Inject concrete dependencies via constructors and let the container own lifetimes."
+    },
+    {
+      "id": 60,
+      "section": "Dependency Injection, Middleware & Configuration",
+      "question": "How do you unit-test code that depends on IOptions and ILogger without spinning up a full host?",
+      "answer": "Use Options.Create(new MyOptions { ... }) or a custom IOptionsSnapshot stub. Use NullLogger<T>.Instance or a collecting logger fake. For deeper tests, WebApplicationFactory spins a test host. Keep pure domain tests free of DI; test composition at integration boundaries."
+    },
+    {
+      "id": 61,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "What is DbContext? Why is it not thread-safe, and what lifetime should it have in web apps?",
+      "answer": "DbContext is EF Core's unit of work and change tracker for a database session. It is not thread-safe—do not share across threads or requests. In ASP.NET Core register it as scoped (one per request) or use IDbContextFactory for explicit short-lived contexts in backgrounds/Blazor patterns. Never singleton."
+    },
+    {
+      "id": 62,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "Compare tracking queries vs. AsNoTracking. When does tracking matter for updates?",
+      "answer": "Tracking queries attach entities so SaveChanges can detect modifications. AsNoTracking returns detached entities—faster/read-only for APIs and projections. You need tracking (or Attach/Update) to persist changes to existing entities. Prefer AsNoTracking for read DTOs; track only when you intend to update."
+    },
+    {
+      "id": 63,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "Explain migrations: how they are generated, reviewed, and applied safely in production.",
+      "answer": "Migrations capture model diffs as code; review generated SQL for data loss, locks, and index builds. Apply via controlled pipelines (migrate on deploy job, not casually from every instance). Prefer expand/contract for zero-downtime: add columns nullable first, dual-write, then remove old. Backup and test rollback strategies."
+    },
+    {
+      "id": 64,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "What is the N+1 query problem? How do Include, ThenInclude, and split queries help?",
+      "answer": "N+1 happens when you query parents then lazily/query-per-child for each row—exploding round-trips. Fix with eager Include/ThenInclude, projection to DTOs, or explicit joins. Split queries avoid cartesian explosion of huge joins by issuing multiple SQL statements. Disable lazy loading in APIs to prevent accidental N+1."
+    },
+    {
+      "id": 65,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "When would you drop to raw SQL or Dapper/ADO.NET instead of EF Core LINQ?",
+      "answer": "Use raw SQL/Dapper for complex reporting SQL, TVPs, hints, or ultra-hot paths where EF overhead dominates and you need precise control. Keep EF for transactional domain writes and maintainability. You can mix: EF for writes, Dapper for read models. Always parameterize SQL to prevent injection."
+    },
+    {
+      "id": 66,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "How do transactions work with Database.BeginTransactionAsync and TransactionScope?",
+      "answer": "BeginTransactionAsync starts an explicit EF/ADO transaction you commit/rollback. TransactionScope can ambient-flow across resources (and escalate to DTC if multiple resource managers)—powerful but heavier and easy to misuse. Prefer explicit EF transactions for single-DB unit-of-work; use TransactionScope only when you truly need ambient multi-resource semantics."
+    },
+    {
+      "id": 67,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "Explain optimistic concurrency (rowversion / concurrency tokens) vs. pessimistic locking.",
+      "answer": "Optimistic concurrency detects conflicts via rowversion/concurrency tokens at update time—good for low-contention web apps. Pessimistic locking (SELECT FOR UPDATE style) blocks others—useful for high-contention scarce resources but reduces throughput. Prefer optimistic with clear conflict handling (reload/retry) unless business rules require locks."
+    },
+    {
+      "id": 68,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "What are global query filters and soft-delete patterns? Pitfalls?",
+      "answer": "Global filters (e.g., !IsDeleted) apply automatically to queries for multi-tenant or soft-delete. Pitfalls: bypassing filters accidentally, unique indexes ignoring soft-deleted rows, and surprising Include behavior. Always have an IgnoreQueryFilters path for admin tools and design indexes/constraints with soft-delete in mind."
+    },
+    {
+      "id": 69,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "How do you tune EF Core performance (compiled queries, batching, projections, indexes)?",
+      "answer": "Project to DTOs, avoid tracking for reads, ensure proper indexes, batch SaveChanges, and use EF.CompileAsyncQuery for hot query shapes. Log SQL in development; use Application Insights/OpenTelemetry in production. Watch for cartesian joins, client evaluation surprises, and chatty SaveChanges in loops."
+    },
+    {
+      "id": 70,
+      "section": "Data Access (EF Core, ADO.NET, Transactions)",
+      "question": "How should connection strings and secrets be handled securely across environments?",
+      "answer": "Store connection strings in environment variables, secret managers, or Key Vault—not in source control. Prefer least-privilege DB users, TLS to the database, and rotated credentials/managed identities where possible. Different environments get different configs via the configuration layering model—never reuse production secrets in dev."
+    },
+    {
+      "id": 71,
+      "section": "Testing, Performance & Production Practices",
+      "question": "Compare unit, integration, and end-to-end tests for a .NET Web API. What does each prove?",
+      "answer": "Unit tests verify pure logic in isolation with fakes—fast feedback. Integration tests exercise API + DI + DB/test doubles through WebApplicationFactory—prove wiring and contracts. E2E tests hit a deployed environment through real HTTP—prove ops/config but are slower/flakier. Pyramid: many unit, fewer integration, few E2E."
+    },
+    {
+      "id": 72,
+      "section": "Testing, Performance & Production Practices",
+      "question": "How do you test ASP.NET Core with WebApplicationFactory? What gets replaced?",
+      "answer": "WebApplicationFactory hosts the app in-memory/test server, letting you replace services (DB, queues), configure test auth, and issue HttpClient calls. You prove middleware, binding, and DI composition without a real network. Swap DbContext for a Testcontainers DB or SQLite carefully—prefer closer-to-prod DB for schema fidelity."
+    },
+    {
+      "id": 73,
+      "section": "Testing, Performance & Production Practices",
+      "question": "What is Testcontainers (or similar) useful for when testing EF Core against a real database?",
+      "answer": "Testcontainers spin ephemeral Docker databases (PostgreSQL/SQL Server) so EF migrations and SQL dialect behavior match production more closely than in-memory providers. Tests gain realism at the cost of Docker dependency and startup time. Use shared container fixtures to amortize cost across a test class."
+    },
+    {
+      "id": 74,
+      "section": "Testing, Performance & Production Practices",
+      "question": "How do you measure allocations and hot paths (BenchmarkDotNet, dotnet-trace, PerfView)?",
+      "answer": "BenchmarkDotNet microbenchmarks methods with stats on time/allocations. dotnet-trace/dotnet-counters and PerfView/Speedscope capture CPU, allocations, and contention in realistic runs. Optimize only after measuring; watch for accidental allocations (LINQ, string concat, boxing) on hot paths."
+    },
+    {
+      "id": 75,
+      "section": "Testing, Performance & Production Practices",
+      "question": "Explain caching strategies: IMemoryCache, IDistributedCache (Redis), and output caching.",
+      "answer": "IMemoryCache is process-local—fast, not shared across nodes. IDistributedCache (Redis) shares cache across instances with network cost. Output caching stores HTTP responses by policy. Cache aside with TTLs/eviction; avoid caching personalized/sensitive data without keys that include tenant/user. Prefer stampede protection on popular keys."
+    },
+    {
+      "id": 76,
+      "section": "Testing, Performance & Production Practices",
+      "question": "What observability do you add in production: OpenTelemetry metrics/traces/logs?",
+      "answer": "Emit traces, metrics, and correlated logs via OpenTelemetry exporters to your backend (App Insights, Prometheus/Grafana, etc.). Trace inbound HTTP, EF/SQL, and outbound HttpClient. Redact PII; sample carefully under load. SLOs need golden signals: latency, traffic, errors, saturation."
+    },
+    {
+      "id": 77,
+      "section": "Testing, Performance & Production Practices",
+      "question": "How do you design resilient HTTP calls (HttpClientFactory, Polly/resilience pipelines, timeouts)?",
+      "answer": "Use IHttpClientFactory (named/typed clients) to avoid socket exhaustion. Add timeouts, retries with jitter for transient faults, and circuit breakers via Microsoft.Extensions.Http.Resilience / Polly pipelines. Pass CancellationToken; do not retry non-idempotent requests blindly. Keep handler lifetimes and scoped-deps guidance in mind."
+    },
+    {
+      "id": 78,
+      "section": "Testing, Performance & Production Practices",
+      "question": "What security practices matter for APIs: HTTPS, authn/authz, secrets, input validation, CSRF?",
+      "answer": "Enforce HTTPS/TLS, authenticate (JWT/cookies/OIDC), authorize with policies, validate all inputs, and store secrets outside code. For cookie+browser apps, anti-forgery (CSRF) matters; pure bearer-token APIs rely on CORS and token theft protections. Keep dependencies patched; least privilege everywhere."
+    },
+    {
+      "id": 79,
+      "section": "Testing, Performance & Production Practices",
+      "question": "How do you approach zero-downtime deployments and database schema compatibility?",
+      "answer": "Use rolling updates with backward-compatible schema changes (expand/contract), feature flags, and health/readiness probes. Avoid breaking column renames in one step; deploy code that tolerates both old and new shapes. Keep migration jobs separate from app instances when possible and rehearse rollback."
+    },
+    {
+      "id": 80,
+      "section": "Testing, Performance & Production Practices",
+      "question": "Describe a production incident playbook: high GC pauses, thread-pool starvation, or slow SQL.",
+      "answer": "Start with golden metrics and recent deploys. For GC: dumps/gcdumps, LOH/alloc rates, pooling fixes. For thread-pool starvation: find sync-over-async/blocked threads (dotnet-counters, dumps). For slow SQL: traces, query plans, missing indexes, N+1. Mitigate with feature flags/rollback while fixing root cause; write a postmortem."
+    }
+  ]
+}

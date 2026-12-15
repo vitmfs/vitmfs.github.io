@@ -16,6 +16,8 @@
         <link href="css/styles.css" rel="stylesheet" />
         <!-- Certifications section (search + image grid)-->
         <link href="css/certificates.css" rel="stylesheet" />
+        <!-- Dream Interview section (chat simulation)-->
+        <link href="css/mock-interview.css" rel="stylesheet" />
     </head>
     <body id="page-top">
         <!-- Navigation-->
@@ -33,6 +35,7 @@
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#skills">Skills</a></li>
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#interests">Interests</a></li>
                     <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#awards"><!--Awards-->Certifications</a></li>
+                    <li class="nav-item"><a class="nav-link js-scroll-trigger" href="#mock-interview">Dream Interview</a></li>
                 </ul>
             </div>
         </nav>
@@ -221,6 +224,61 @@
                     <ul class="cert-list" id="cert-list"></ul>
                 </div>
             </section>
+            <hr class="m-0" />
+            <!-- Dream Interview-->
+            <section class="resume-section mock-section" id="mock-interview">
+                <div class="resume-section-content">
+                    <h2 class="mb-2">Dream Interview</h2>
+                    <div class="subheading mb-4">A self-running interview simulation &mdash; pick a topic and it starts by itself, questions and answers on a loop</div>
+
+                    <div class="mi-toolbar">
+                        <label class="mi-field mi-field-topic">
+                            <span>Topic</span>
+                            <select id="mi-topic" aria-label="Interview topic"><option value="hr">HR / Behavioural</option></select>
+                        </label>
+                        <label class="mi-field mi-field-section">
+                            <span>Section</span>
+                            <select id="mi-section" aria-label="Filter by section"><option value="">All sections</option></select>
+                        </label>
+                        <label class="mi-check"><input type="checkbox" id="mi-shuffle" /> Shuffle</label>
+                    </div>
+
+                    <!--
+                        Settings are data-* attributes (name, title, welcome, interviewer-name, interval, typing-delay, char-ms, speed, topic, base, max-messages ...). The interview starts by itself, no controls..
+                        Interviewer photo: Katrin Bolovtsova, Pexels, Pexels License - see assets/img/CREDITS.md.
+                        To use your own photo, put the file in assets/img/ and set data-candidate-avatar="assets/img/<file>"; empty = "VS" initials.
+                    -->
+                    <div class="mi-card" id="mi-app"
+                         data-name="Vítor Silva"
+                         data-title="Interview Simulation"
+                         data-welcome="Hello and welcome to the interview never stops simulation! 💡"
+                         data-interviewer-name="HR Interviewer AKA Inquisition"
+                         data-interviewer-avatar="assets/img/interviewer_hr.jpg"
+                         data-interviewer-initials="HR"
+                         data-candidate-avatar="assets/img/vitmfs_avatar.png"
+                         data-candidate-initials="VS"
+                         data-interval="5000"
+                         data-typing-delay="900"
+                         data-char-ms="25"
+                         data-topic="hr"
+                         data-base="assets/interview-questions/">
+                        <div class="mi-head">
+                            <div class="mi-head-avatar" id="mi-head-avatar"></div>
+                            <div class="mi-head-text">
+                                <div class="mi-title" id="mi-title">Interview Simulation</div>
+                                <div class="mi-status" id="mi-status" aria-live="polite">Loading&hellip;</div>
+                            </div>
+                            <div class="mi-head-side">
+                                <div class="mi-timer" id="mi-timer" title="Time elapsed">00:00</div>
+                                <div id="mi-count"></div>
+                            </div>
+                        </div>
+                        <div class="mi-bar" aria-hidden="true"><div id="mi-progress"></div></div>
+                        <div class="mi-messages" id="mi-messages" role="log" aria-live="off" aria-label="Interview conversation" tabindex="0"></div>
+                    </div>
+                    <div class="mi-credit">Interviewer photo: <a href="https://www.pexels.com/photo/woman-in-black-blazer-standing-while-crossed-arms-6077567/" target="_blank" rel="noopener noreferrer">Katrin Bolovtsova</a> / Pexels</div>
+                </div>
+            </section>
         </div>
         <!-- Pop-up viewer for the full-size certificate image-->
         <div class="cert-lightbox" id="cert-lightbox" role="dialog" aria-modal="true" aria-label="Certificate viewer" hidden>
@@ -240,5 +298,8 @@
         <!-- Certifications section: data (generated by tools/update_certificates.ps1) and logic-->
         <script src="assets/certificates.js"></script>
         <script src="js/certificates-page.js"></script>
+        <!-- Dream Interview section: topic manifest (generated by tools/update_interview_questions.ps1) and logic-->
+        <script src="assets/interview-questions/index.js"></script>
+        <script src="js/mock-interview.js"></script>
     </body>
 </html>

@@ -1,0 +1,486 @@
+{
+  "topic": "gRPC & Protobuf",
+  "source": "interview_questions_grpc_protobuf_20260911.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "What is gRPC, and how does it relate to RPC?",
+      "answer": "gRPC is a high-performance, open-source Remote Procedure Call (RPC) framework that lets a client call methods on a remote server as if they were local. Like classic RPC systems, you define a service with methods, parameters, and return types; the server implements the interface and clients use generated stubs. gRPC runs in many environments and languages and is a CNCF incubation project. Interview tip: stress cross-language stubs plus pluggable load balancing, tracing, health checks, and auth."
+    },
+    {
+      "id": 2,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "What problems does gRPC aim to solve compared with ad-hoc HTTP JSON APIs?",
+      "answer": "gRPC standardizes service contracts via an IDL (usually Protocol Buffers), generates idiomatic stubs, and uses efficient binary serialization over HTTP/2. Multiplexing, streaming, deadlines, and a consistent status model reduce boilerplate that teams reinvent with REST. It also targets last-mile use cases (mobile, browsers via grpc-web) as well as datacenter microservices. Tradeoff: tooling and HTTP/2 awareness matter more than with simple JSON over HTTP/1.1."
+    },
+    {
+      "id": 3,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "What is Stubby, and why was gRPC created?",
+      "answer": "Stubby was Google’s internal general-purpose RPC system used for over a decade across microservices. It was tightly coupled to Google’s infrastructure and not based on public standards, so it was unsuitable to open-source as-is. With SPDY, HTTP/2, and QUIC maturing, Google rebuilt the idea as gRPC on open standards and extended it to mobile, IoT, and cloud. Mentioning Stubby shows you know gRPC’s production lineage."
+    },
+    {
+      "id": 4,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "Describe the high-level client and server roles in a gRPC call.",
+      "answer": "The server implements the service methods and runs a gRPC server that decodes requests, runs handlers, and encodes responses. The client holds a stub (sometimes called a client) that exposes the same methods; calling a stub method packages arguments, sends the RPC, and returns the response. Stubs and servers can be in different languages. The wire format is typically protobuf messages over an HTTP/2-based transport."
+    },
+    {
+      "id": 5,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "What is a gRPC channel?",
+      "answer": "A channel is a virtual connection to a gRPC server at a host and port, used when creating stubs. Under the hood it may map to one or more HTTP/2 connections; channel arguments tune behavior such as compression and keepalive. Channels have state (for example connected or idle). Always reuse channels and stubs when possible rather than creating them per RPC."
+    },
+    {
+      "id": 6,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "Synchronous vs asynchronous gRPC APIs—when would you choose each?",
+      "answer": "Synchronous (blocking) APIs mirror a local procedure call and are simplest for low-QPS or scripting use. Asynchronous APIs match the network’s nature and let you start many RPCs without blocking threads—preferred for high concurrency and performance-sensitive servers. Most language stacks offer both flavors. Interviewers often want you to say “reuse channels; avoid sync on hot paths.”"
+    },
+    {
+      "id": 7,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "Can gRPC use formats other than Protocol Buffers?",
+      "answer": "Yes. By default gRPC uses Protocol Buffers as both IDL and message interchange format, but other formats (for example JSON) are possible when configured. Protobuf remains the recommended default for performance, codegen, and schema evolution. Service definitions still typically live in .proto files when using the standard toolchain."
+    },
+    {
+      "id": 8,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "Name the four kinds of gRPC service methods.",
+      "answer": "Unary (single request, single response), server streaming (one request, stream of responses), client streaming (stream of requests, one response), and bidirectional streaming (independent request and response streams). Message order is preserved within each stream of an individual RPC. Knowing the four kinds and their .proto stream keywords is a core interview checklist."
+    },
+    {
+      "id": 9,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "How does gRPC support polyglot microservices?",
+      "answer": "You define services once in .proto files, then use protoc with gRPC plugins to generate stubs and server skeletons for each language. A Java server can serve Go, Python, or Ruby clients without hand-written wire parsers. Runtime libraries handle framing, status, and HTTP/2. This contract-first approach is why gRPC is popular for multi-language fleets."
+    },
+    {
+      "id": 10,
+      "section": "RPC & gRPC Fundamentals",
+      "question": "Where does gRPC fit relative to REST and GraphQL in interviews?",
+      "answer": "REST centers on resources and HTTP verbs with often JSON payloads; GraphQL centers on a typed query graph over a flexible selection set; gRPC centers on typed RPC methods with binary protobuf over HTTP/2, including first-class streaming. gRPC shines for internal service-to-service calls needing low latency and strong contracts. Public browser APIs often still use REST/JSON or GraphQL, sometimes fronted by a gRPC gateway."
+    },
+    {
+      "id": 11,
+      "section": "Protocol Buffers & IDL",
+      "question": "What are Protocol Buffers?",
+      "answer": "Protocol Buffers are Google’s language-neutral, platform-neutral, extensible mechanism for serializing structured data—often described as smaller and faster than XML/JSON with native language bindings. You define messages in .proto files, compile them with protoc, and use generated code to read/write binary (or canonical JSON). They combine an IDL, generated APIs, runtimes, the wire format, and the serialized bytes. Ideal for RPC (with gRPC) and durable storage of record-like data."
+    },
+    {
+      "id": 12,
+      "section": "Protocol Buffers & IDL",
+      "question": "What is an IDL in the protobuf/gRPC context?",
+      "answer": "An Interface Definition Language describes service methods and message shapes independently of any one programming language. For gRPC, Protocol Buffers are the default IDL: .proto files declare messages and rpc methods. Code generators produce language-specific types and stubs from that single source of truth. Interview tip: IDL ≠ the wire bytes; it is the schema that drives codegen and validation."
+    },
+    {
+      "id": 13,
+      "section": "Protocol Buffers & IDL",
+      "question": "Explain field numbers and why they must never be reused.",
+      "answer": "Each field has a unique number that identifies it on the wire; names are for humans and generated APIs. Numbers 1–15 encode more compactly, so use them for hot fields; 19000–19999 are reserved for the implementation. Reusing a number after deletion makes decoding ambiguous and can cause corruption or PII leaks. Always reserve deleted numbers (and often names) instead of recycling them."
+    },
+    {
+      "id": 14,
+      "section": "Protocol Buffers & IDL",
+      "question": "Contrast proto2, proto3, and Protobuf Editions.",
+      "answer": "Proto2 and proto3 are older syntax revisions (syntax = \"proto2\"|\"proto3\"); gRPC docs generally recommend proto3 for broader language support. Editions (edition = \"2023\" or \"2024\") replace hard-coded syntax behaviors with versioned feature defaults you can override per file/message/field. Editions evolve incrementally without a big proto4 break. Binary wire compatibility goals remain central across all revisions."
+    },
+    {
+      "id": 15,
+      "section": "Protocol Buffers & IDL",
+      "question": "What are singular, optional, repeated, and map fields in proto3?",
+      "answer": "Singular fields hold at most one value; optional marks explicit presence so you can tell unset from default. Implicit singular scalars without optional hide presence for zero/default values—optional is recommended for compatibility. Repeated fields hold an ordered list (numeric scalars packed by default in proto3). Maps are sugar for repeated key/value entry messages with undefined iteration order."
+    },
+    {
+      "id": 16,
+      "section": "Protocol Buffers & IDL",
+      "question": "When should you use sint32/sint64 vs int32/int64?",
+      "answer": "int32/int64 use varints but encode negatives inefficiently (many bytes via two’s complement on the wire). sint32/sint64 use ZigZag encoding so small negatives are compact. Prefer sint* when negative values are common. fixed32/fixed64 and sfixed* use fixed widths and can win for large magnitudes."
+    },
+    {
+      "id": 17,
+      "section": "Protocol Buffers & IDL",
+      "question": "What are oneofs, enums, and Any types used for?",
+      "answer": "A oneof groups mutually exclusive fields that share memory; setting one clears the others—useful for variants. Enums define named integer constants; proto3 requires a zero default (often *_UNSPECIFIED). Any embeds an arbitrary message as bytes plus a type URL when you cannot depend on the concrete .proto at compile time. Prefer oneofs/enums over loosely typed string bags when the set is known."
+    },
+    {
+      "id": 18,
+      "section": "Protocol Buffers & IDL",
+      "question": "Describe the protobuf binary wire format at a high level.",
+      "answer": "A message is a sequence of tagged records: each tag encodes (field_number << 3) | wire_type, then a payload. Wire types include VARINT, I64, LEN, I32 (and deprecated groups). Unknown fields can be skipped because the wire type tells how many bytes to consume—enabling forward compatibility. Prefer binary over JSON for inter-service traffic; JSON mapping exists for human-facing or polyglot HTTP cases."
+    },
+    {
+      "id": 19,
+      "section": "Protocol Buffers & IDL",
+      "question": "How do unknown fields support schema evolution?",
+      "answer": "When old code parses a new message, unrecognized fields are preserved and re-emitted on serialize (in modern proto3), so intermediaries do not drop data they do not understand. New code reading old messages sees defaults for missing fields. Avoid field-by-field copy or JSON round-trips if you must retain unknowns. This is the foundation of rolling upgrades without lockstep deploys."
+    },
+    {
+      "id": 20,
+      "section": "Protocol Buffers & IDL",
+      "question": "When are Protocol Buffers a poor fit?",
+      "answer": "Huge payloads (multi■MB+) that cannot fit comfortably in memory, data needing domain-specific compression (images), large scientific arrays, or environments requiring formal standards bodies may be better elsewhere. Messages are not self-describing without the schema, and binary equality of serializations is not guaranteed. For tiny config or highly cacheable public documents, JSON can still be simpler."
+    },
+    {
+      "id": 21,
+      "section": "Service Definitions & Stub Generation",
+      "question": "How do you define a gRPC service in a .proto file?",
+      "answer": "Declare a service block with rpc methods whose request and response types are message types, for example rpc SayHello(HelloRequest) returns (HelloReply). Add stream before a type for streaming methods. Packages, imports, and language options (java_package, go_package, etc.) organize generated code. The same file usually defines the messages used by the RPCs."
+    },
+    {
+      "id": 22,
+      "section": "Service Definitions & Stub Generation",
+      "question": "What does protoc generate for gRPC vs plain protobuf?",
+      "answer": "Plain protoc language plugins emit message classes/structs with accessors and serialize/parse helpers. The gRPC plugin additionally generates client stubs and server interfaces/skeletons for each service method. You implement the server interface and construct clients from a channel plus the generated stub. Build systems wire --*_out and --grpc_out (or Buf/plugins) consistently in CI."
+    },
+    {
+      "id": 23,
+      "section": "Service Definitions & Stub Generation",
+      "question": "What is a stub, and how do clients use it?",
+      "answer": "A stub is a generated local object that implements the service’s RPC methods and hides marshalling, HTTP/2 framing, and status handling. Clients create a channel, then NewStub/equivalent, then call methods with a context/deadline and request message. Some languages prefer the term “client” over “stub.” Never hand-roll the same framing if generated stubs exist."
+    },
+    {
+      "id": 24,
+      "section": "Service Definitions & Stub Generation",
+      "question": "Explain package and import practices for .proto files.",
+      "answer": "Use package to avoid name collisions and to drive namespaces in many languages. import other .proto files for shared types; resolve paths via --proto_path/-I. Prefer language-agnostic proto directories rather than burying files only under one language’s source tree. import public helps migrate file locations without breaking dependents."
+    },
+    {
+      "id": 25,
+      "section": "Service Definitions & Stub Generation",
+      "question": "What are common file options you set for Java or Go generation?",
+      "answer": "java_package, java_multiple_files, and java_outer_classname shape Java/Kotlin output layout. go_package (or build flags) controls the Go import path for .pb.go files. optimize_for can trade SPEED vs CODE_SIZE vs LITE_RUNTIME on some generators. These options do not change the wire format—only generated ergonomics."
+    },
+    {
+      "id": 26,
+      "section": "Service Definitions & Stub Generation",
+      "question": "Schema-first workflow: what belongs in review for a new RPC?",
+      "answer": "Review method semantics (unary vs stream), nullability/presence, field numbers, idempotency and error codes, authz expectations, and compatibility (additive fields only). Ensure deadlines and payload size limits are considered. Document deprecations with reserved numbers when removing fields. Treat the .proto as the public contract of the service."
+    },
+    {
+      "id": 27,
+      "section": "Service Definitions & Stub Generation",
+      "question": "How do codegen and CI typically stay in sync?",
+      "answer": "Commit generated code or regenerate in CI with pinned protoc/plugin versions and fail on drift (buf breaking, git diff). Lock plugin versions to avoid silent API churn. Multi-language repos often use a proto monorepo or Buf modules published as artifacts. Interviewers like hearing “breaking-change detection in CI.”"
+    },
+    {
+      "id": 28,
+      "section": "Service Definitions & Stub Generation",
+      "question": "Can you implement gRPC without protobuf messages?",
+      "answer": "gRPC’s transport and status model are somewhat format-agnostic, and some stacks allow custom marshallers (JSON, Thrift historically, etc.). In practice nearly all production gRPC services use protobuf. Richer Google error details also assume protobuf payloads in trailers. Prefer protobuf unless you have a strong interoperability constraint."
+    },
+    {
+      "id": 29,
+      "section": "Service Definitions & Stub Generation",
+      "question": "What is the relationship between message types and RPC signatures?",
+      "answer": "Every rpc takes exactly one request message type and returns exactly one response message type (possibly streamed). There are no multiple free-standing parameters like in local functions—group fields inside messages. Empty messages (google.protobuf.Empty) are common for ping/health-style RPCs. Evolving the message is how you evolve the RPC payload without changing the method name."
+    },
+    {
+      "id": 30,
+      "section": "Service Definitions & Stub Generation",
+      "question": "How should you version .proto APIs at the package level?",
+      "answer": "Common practice is package versioning such as my.service.v1 and adding v2 when breaking changes are unavoidable, deploying both during migration. Within a major version, prefer additive fields and reserved deletions. Avoid renumbering fields or changing types incompatibly. Communicate via AIP-style guidelines if publishing public Google-like APIs."
+    },
+    {
+      "id": 31,
+      "section": "Unary & Streaming RPCs",
+      "question": "Walk through the unary RPC lifecycle.",
+      "answer": "The client invokes a stub method; the server is notified with metadata, method name, and deadline. The server may send initial metadata, then reads the request, does work, and returns a response with status and optional trailing metadata. On OK, the client receives the response and the call completes. Either side’s view of success can diverge if deadlines hit after the server finished."
+    },
+    {
+      "id": 32,
+      "section": "Unary & Streaming RPCs",
+      "question": "How does server streaming differ from unary?",
+      "answer": "The client sends one request and reads a stream of response messages until the server finishes and sends final status/trailers. Ordering of messages within that RPC is preserved. Useful for downloads, watch/subscribe snapshots, or chunked results. The client completes after consuming the stream and status."
+    },
+    {
+      "id": 33,
+      "section": "Unary & Streaming RPCs",
+      "question": "How does client streaming work?",
+      "answer": "The client writes a sequence of request messages on a stream, then typically half-closes; the server reads them and returns a single response plus status. Ordering of client messages is preserved. Good for uploads or aggregations (e.g., compute stats over a stream). The server need not wait for all messages before responding, but many designs do."
+    },
+    {
+      "id": 34,
+      "section": "Unary & Streaming RPCs",
+      "question": "Explain bidirectional streaming semantics.",
+      "answer": "After the client starts the call, both peers may read and write independently on the same RPC. Patterns include ping-pong, server wait-until-all-then-reply, or fully concurrent streams. Each direction preserves message order. Application protocol on top of bidi must define when streams close and how errors surface."
+    },
+    {
+      "id": 35,
+      "section": "Unary & Streaming RPCs",
+      "question": "When should you prefer streaming over many unary RPCs?",
+      "answer": "Use streams for a long-lived logical flow of related messages to avoid repeated RPC setup, LB picks, and handler entry. Official performance guidance: optimize the application with streams, not gRPC itself—streams are harder to LB mid-flight and debug. Do not stream just to micro-optimize tiny messages. In gRPC Python, streaming can be slower due to extra threads—know language caveats."
+    },
+    {
+      "id": 36,
+      "section": "Unary & Streaming RPCs",
+      "question": "What HTTP/2 concept backs a gRPC RPC?",
+      "answer": "Each RPC maps to an HTTP/2 stream; messages are carried in DATA frames (a frame may hold multiple small messages or fragment a large one). Headers/trailers carry gRPC metadata and grpc-status. Channels may multiplex many RPCs across one or more HTTP/2 connections. Default max DATA frame size is 16 KiB in common explanations of the mapping."
+    },
+    {
+      "id": 37,
+      "section": "Unary & Streaming RPCs",
+      "question": "What is flow control’s impact on streaming RPCs?",
+      "answer": "HTTP/2 and gRPC apply flow control so fast senders cannot overwhelm receivers; hitting limits can yield RESOURCE_EXHAUSTED. Streaming designs must handle backpressure (block, buffer with limits, or shed load). Ignoring backpressure causes memory blowups. Interview tip: tie flow control to why unbounded client streams are dangerous."
+    },
+    {
+      "id": 38,
+      "section": "Unary & Streaming RPCs",
+      "question": "How do you end a streaming RPC cleanly?",
+      "answer": "Writers half-close when done sending; the server eventually returns status (and trailers) after finishing responses. Clients should always observe final status, not only the last message. Cancellation aborts immediately without rolling back prior side effects. Design handlers to be safe if peers disappear mid-stream."
+    },
+    {
+      "id": 39,
+      "section": "Unary & Streaming RPCs",
+      "question": "Can streaming RPCs be load-balanced across backends mid-call?",
+      "answer": "Generally no—once an RPC/stream is assigned to a connection/backend, subsequent messages stay on that stream. Client-side LB picks a subchannel when the RPC starts. Long-lived streams can pin load and reduce the effectiveness of round_robin. For wide fan-out, prefer shorter unary calls or application-level sharding."
+    },
+    {
+      "id": 40,
+      "section": "Unary & Streaming RPCs",
+      "question": "Give practical examples for each RPC kind.",
+      "answer": "Unary: GetUser, CreateOrder. Server streaming: WatchConfig, list large result sets in chunks. Client streaming: UploadBlob, RecordMetricsBatch. Bidi: chat, collaborative editing, or multiplexed device telemetry with server commands. Matching the shape to the data flow is a common design interview prompt."
+    },
+    {
+      "id": 41,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "What are deadlines/timeouts in gRPC?",
+      "answer": "Clients specify how long they will wait; if the deadline passes, the RPC fails with DEADLINE_EXCEEDED. Servers can query remaining time and should stop work early. Some APIs take a timeout duration; others take an absolute deadline timestamp. Always set deadlines on outbound calls—infinite waits are a production smell."
+    },
+    {
+      "id": 42,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "Why can client and server disagree on RPC success?",
+      "answer": "Each side decides completion locally. The server may send all responses successfully while the client hits DEADLINE_EXCEEDED if replies arrive late. The server may also finish before the client finishes sending requests. Design idempotent writes and reconcile with application-level truths, not only RPC status."
+    },
+    {
+      "id": 43,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "How does cancellation work?",
+      "answer": "Either peer can cancel an RPC at any time, terminating further work immediately. Cancellation does not roll back side effects already applied—warn interviewers about that. Propagate cancellation through contexts so downstream calls and local work stop. Map user aborts to CANCELLED when appropriate."
+    },
+    {
+      "id": 44,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "Describe the standard gRPC status model.",
+      "answer": "Every call ends with a status: an integer code plus an optional message string. OK (0) means success; other codes cover cancellation, invalid arguments, not found, resource exhaustion, unavailability, and more. Libraries may generate some codes; applications should use the published set. Status is delivered to clients in all supported languages."
+    },
+    {
+      "id": 45,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "Give guidelines for FAILED_PRECONDITION vs ABORTED vs UNAVAILABLE.",
+      "answer": "UNAVAILABLE: transient; client may retry the same call (with backoff). ABORTED: concurrency/transaction conflict; retry a higher-level sequence. FAILED_PRECONDITION: system state must be fixed first (e.g., non-empty directory)—do not blind-retry. Choosing among these three is a favorite interview question."
+    },
+    {
+      "id": 46,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "When is PERMISSION_DENIED vs UNAUTHENTICATED vs NOT_FOUND appropriate?",
+      "answer": "UNAUTHENTICATED: missing/invalid credentials. PERMISSION_DENIED: authenticated but not authorized—do not use for quota (use RESOURCE_EXHAUSTED) or unknown identity. NOT_FOUND: entity missing; docs also allow NOT_FOUND for entire-class denials (e.g., hidden allowlists), while per-user ACL denials should be PERMISSION_DENIED."
+    },
+    {
+      "id": 47,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "Which status codes are never generated by the gRPC library itself?",
+      "answer": "INVALID_ARGUMENT, NOT_FOUND, ALREADY_EXISTS, FAILED_PRECONDITION, ABORTED, OUT_OF_RANGE, and DATA_LOSS are reserved for application/server logic. Seeing them usually means your service (or a proxy mapping) set them deliberately. Library/network paths more often yield DEADLINE_EXCEEDED, UNAVAILABLE, INTERNAL, UNIMPLEMENTED, etc."
+    },
+    {
+      "id": 48,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "What is the richer error model?",
+      "answer": "Beyond code+message, Google’s richer model packs one or more protobuf detail messages into trailing metadata (e.g., grpc-status-details-bin) for validation errors, quotas, and more. Supported in several languages (C++, Go, Java, Python, Ruby). Caveats: proxies may not see details; large trailers hurt compression and can hit header size limits."
+    },
+    {
+      "id": 49,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "How do network failures typically map to status codes?",
+      "answer": "If the deadline expires with insufficient progress, clients often see DEADLINE_EXCEEDED. If some data was sent and the connection breaks, UNAVAILABLE is common. Method missing yields UNIMPLEMENTED; server crashes without status may surface as UNKNOWN. Use these mappings when writing retry predicates."
+    },
+    {
+      "id": 50,
+      "section": "Deadlines, Cancellation & Error Model",
+      "question": "What should servers avoid when returning errors?",
+      "answer": "Do not overload UNKNOWN for everything—pick precise codes. Do not put secrets in status messages or trailers. Do not use PERMISSION_DENIED for unauthenticated callers. Prefer stable, actionable messages and structured details for machine clients. Remember DEADLINE_EXCEEDED can occur even after successful server-side mutation."
+    },
+    {
+      "id": 51,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "What is gRPC metadata?",
+      "answer": "Metadata is a side channel of key–value pairs associated with an RPC (auth, tracing, app headers). Keys are case-insensitive ASCII; values may be ASCII or binary (keys ending in -bin). Keys must not start with grpc-, which is reserved. Implemented as HTTP/2 headers/trailers; servers often limit request header size (~8 KiB suggested default)."
+    },
+    {
+      "id": 52,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "Contrast headers and trailers.",
+      "answer": "Headers travel before the first message in each direction—clients send request headers; servers may send initial response headers before payloads. Trailers are sent only by the server after message data and carry final status (grpc-status / grpc-message) plus optional custom trailers (cost, utilization). Immediate failures may use trailers-only responses."
+    },
+    {
+      "id": 53,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "What are interceptors, and when do you use them?",
+      "answer": "Interceptors (filters/middleware) implement cross-cutting logic for many RPCs: logging, metrics, authz, caching, fault injection, metadata propagation. They register on channels (client) or servers and run per call—not for TCP/TLS port setup. Order matters: think of a pipeline between application and network."
+    },
+    {
+      "id": 54,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "Client vs server interceptors—what differs?",
+      "answer": "APIs differ by side: client interceptors wrap outbound calls; server interceptors wrap handlers. Authn on the server often lives in an interceptor that reads metadata. Client auth is better done with the CallCredentials API than a home-grown interceptor when possible. Compose multiple interceptors deliberately (e.g., logging outside vs inside a cache)."
+    },
+    {
+      "id": 55,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "Explain channel credentials vs call credentials.",
+      "answer": "Channel credentials secure the transport (e.g., SslCredentials / TLS, optionally mTLS). Call credentials attach per-RPC auth material (OAuth tokens, metadata plugins). CompositeChannelCredentials combine both so every call on the channel sends tokens over TLS. Never send bearer tokens on insecure channels—most stacks block that."
+    },
+    {
+      "id": 56,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "How does gRPC integrate TLS and mTLS?",
+      "answer": "TLS authenticates the server and encrypts bytes; clients can present certificates for mutual TLS. Configure roots, cert chains, and host name verification via language-specific SSL credential options. Production meshes often terminate mTLS at sidecars, but service identity still matters. Insecure credentials are for local tests only."
+    },
+    {
+      "id": 57,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "How are OAuth2/JWT typically carried?",
+      "answer": "Tokens are usually sent as HTTP Authorization metadata on each call via CallCredentials or metadata generators. Servers validate in interceptors and map failures to UNAUTHENTICATED. Google token helpers exist for Google APIs but must not be sent to arbitrary third parties. Prefer short-lived tokens and audience checks."
+    },
+    {
+      "id": 58,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "What is MetadataCredentialsPlugin used for?",
+      "answer": "It lets you plug custom call credentials that implement GetMetadata to inject headers (e.g., x-custom-auth-ticket) per RPC. MetadataCredentialsFromPlugin wraps the plugin as CallCredentials. Use this for proprietary ticket schemes while still composing with TLS channel credentials. Keep plugin logic fast—it runs on the call path."
+    },
+    {
+      "id": 59,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "How should you propagate tracing and deadline metadata?",
+      "answer": "Interceptors copy trace context (e.g., W3C traceparent or vendor headers) and respect parent deadlines when starting child RPCs. Channels/contexts in many languages automatically propagate deadlines if you pass the same context. Losing either breaks distributed debugging and causes stragglers. Prefer standard metadata keys agreed across services."
+    },
+    {
+      "id": 60,
+      "section": "Interceptors, Metadata & Auth",
+      "question": "Name interceptor anti-patterns.",
+      "answer": "Using interceptors to manage connection pooling or TLS configuration; doing heavy blocking I/O on the call path without offloading; logging entire payloads with PII; swallowing errors and converting all failures to UNKNOWN; and stacking interceptors in undefined order. Keep them focused, timed, and observable."
+    },
+    {
+      "id": 61,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "How does gRPC client-side load balancing work at a high level?",
+      "answer": "A name resolver turns a target into addresses (and optional service config); a load balancer creates subchannels and a picker selects one per RPC. Channels virtualize connectivity across those subchannels. Policy is often configured via service config JSON. This is distinct from a single L4 load balancer VIP that only sees connections."
+    },
+    {
+      "id": 62,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "pick_first vs round_robin—what is the difference?",
+      "answer": "pick_first (default) tries addresses and sticks to the first connection that works—no balancing across backends. round_robin connects to many addresses and rotates RPCs among READY subchannels. Choose round_robin for spreading unary load across replicas. Configure via loadBalancingConfig in the service config."
+    },
+    {
+      "id": 63,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "What is a gRPC service config?",
+      "answer": "A JSON object (documented also as protobuf) controlling client LB policy, per-method timeouts, wait-for-ready, retry/hedging, and health checking for a target. It can arrive from the name resolver (DNS TXT in Go, xDS, etc.) or be set as a default in code. Method configs can override timeouts for specific services/methods."
+    },
+    {
+      "id": 64,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "How does gRPC use HTTP/2 features?",
+      "answer": "Multiplexed streams carry concurrent RPCs; HPACK compresses headers; flow control protects receivers; PING supports keepalive/liveness. gRPC status and content-type live in headers/trailers on typically :status 200 responses. Connection reuse and multiplexing are central to performance versus HTTP/1.1 JSON APIs."
+    },
+    {
+      "id": 65,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "Why are HTTP/2 PING / keepalive important?",
+      "answer": "They detect dead connections faster than TCP timeouts and refresh idle timeouts on intermediate proxies (cloud LBs may drop idle conns in minutes). Configure keepalive carefully—too aggressive can look like abuse to proxies. Performance guides recommend keepalive so the first RPC after idle is not delayed by reconnect."
+    },
+    {
+      "id": 66,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "What is grpc-gateway?",
+      "answer": "grpc-gateway (grpc-ecosystem) generates a reverse proxy that translates RESTful HTTP/JSON to gRPC, following gRPC HTTP mapping annotations (google.api.http). It lets browser or legacy HTTP clients reach protobuf services without a native gRPC stack. Useful at the edge while keeping internal gRPC. Not a replacement for grpc-web in all browser scenarios—know the difference."
+    },
+    {
+      "id": 67,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "How do proxies and gRPC interact?",
+      "answer": "L7 proxies must understand HTTP/2 and often gRPC (trailers, end-of-stream). Misconfigured proxies that buffer or strip trailers break status delivery. Envoy/xDS is commonly used in meshes for discovery and LB. For custom LB in a mesh, control planes push config via xDS rather than raw service config alone."
+    },
+    {
+      "id": 68,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "What are retries and hedging in service config?",
+      "answer": "Retry policies specify max attempts, backoff, and which status codes are retryable (e.g., UNAVAILABLE). Hedging sends speculative parallel attempts after a delay for latency. Retry throttling can protect backends. Only retry idempotent operations—hedging amplifies load if misused."
+    },
+    {
+      "id": 69,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "What is wait-for-ready?",
+      "answer": "When enabled, if no connection is ready, the RPC waits (until deadline) instead of failing immediately with UNAVAILABLE. Helps during transient startup or reconnects. Combined with deadlines so waits cannot hang forever. Useful for clients starting before servers are up."
+    },
+    {
+      "id": 70,
+      "section": "Load Balancing, Gateways & HTTP/2",
+      "question": "Channel pools—when and why?",
+      "answer": "Each channel/HTTP/2 connection has limits on concurrent streams; excess RPCs queue. High-QPS or many long-lived streams may need multiple channels (with distinct channel args so they are not coalesced) or separate channels per hot workload. Official docs note this as a temporary workaround until better runtime features land. Measure before multiplying channels blindly."
+    },
+    {
+      "id": 71,
+      "section": "Versioning, Performance & Production",
+      "question": "What wire-compatible changes are safe for protobuf evolution?",
+      "answer": "Adding new fields, removing fields if numbers are reserved, and adding enum values are generally wire-safe for binary. Changing field numbers is never safe. Some type changes are conditionally compatible (e.g., int32↔int64) if you control rollout ranges. JSON/TextFormat have stricter renaming rules—reserve names when needed."
+    },
+    {
+      "id": 72,
+      "section": "Versioning, Performance & Production",
+      "question": "How do you deprecate and remove an RPC or field?",
+      "answer": "Mark fields/methods deprecated in comments/options, stop new clients from using them, monitor traffic, then remove and reserve field numbers/names. For breaking RPC changes, ship my.pkg.v2 alongside v1. Keep converters or dual-write during migration. Never reuse reserved numbers."
+    },
+    {
+      "id": 73,
+      "section": "Versioning, Performance & Production",
+      "question": "List top gRPC performance best practices.",
+      "answer": "Reuse channels and stubs; set deadlines; use keepalive appropriately; prefer async APIs on hot paths; stream only when the application flow needs it; watch per-connection stream limits; size messages reasonably; enable compression thoughtfully. Language notes matter (e.g., C++ sync API, Python streaming threads). Profile before micro-optimizing serializers."
+    },
+    {
+      "id": 74,
+      "section": "Versioning, Performance & Production",
+      "question": "How does message size affect gRPC/HTTP/2?",
+      "answer": "Large messages span multiple DATA frames and increase memory pressure; protobuf docs caution against multi■MB object graphs. gRPC layers often have max receive/send size settings—tune explicitly rather than relying on tiny defaults in some stacks. Prefer streaming chunks for large blobs. Avoid huge error detail trailers."
+    },
+    {
+      "id": 75,
+      "section": "Versioning, Performance & Production",
+      "question": "What observability signals should you collect?",
+      "answer": "Per-method latency histograms, status code rates, request/response sizes, active streams, channel state changes, and retry counts. Propagate trace IDs in metadata. Alert on DEADLINE_EXCEEDED and UNAVAILABLE spikes. Access logs should include method names and peer identity, not full PII payloads."
+    },
+    {
+      "id": 76,
+      "section": "Versioning, Performance & Production",
+      "question": "How do health checks fit production gRPC?",
+      "answer": "Use the standard gRPC health checking protocol so clients/load balancers can mark backends not serving. Service config can enable client-side health checking by name. Combine with Kubernetes probes carefully—HTTP probes may need a separate endpoint or grpc_health_probe. Do not route traffic to SERVING=false instances."
+    },
+    {
+      "id": 77,
+      "section": "Versioning, Performance & Production",
+      "question": "Security checklist for production gRPC?",
+      "answer": "TLS everywhere; validate certs; prefer mTLS or mesh identity; authorize per method; sanitize status messages; limit metadata size; set max message sizes; keep protoc/plugins patched. Do not use insecure credentials outside local dev. Treat .proto as sensitive contract—it reveals your API surface."
+    },
+    {
+      "id": 78,
+      "section": "Versioning, Performance & Production",
+      "question": "How do you test gRPC services effectively?",
+      "answer": "Unit-test handlers with in-process servers or generated fakes; contract-test .proto breaking changes in CI; integration-test TLS and interceptors; chaos-test cancellations and deadlines. Use grpcurl/grpcui for manual checks. Replay golden protobuf binaries for wire compatibility. Mock time for deadline tests."
+    },
+    {
+      "id": 79,
+      "section": "Versioning, Performance & Production",
+      "question": "What deployment patterns work well?",
+      "answer": "Rolling updates with additive proto changes; canary new methods; keep v1/v2 packages during breaks; use xDS/Envoy or client LB with round_robin; autoscale on CPU/RPS/stream counts. Drain connections gracefully on shutdown (UNAVAILABLE for new RPCs). Document SLOs per critical method."
+    },
+    {
+      "id": 80,
+      "section": "Versioning, Performance & Production",
+      "question": "Common production footguns?",
+      "answer": "No deadlines; creating channels per request; retrying non-idempotent calls; unbounded client streams; forgetting trailers through proxies; field number reuse; enabling keepalive too aggressively; logging tokens; assuming serialization is deterministic for hashing; and pinning giant bidi streams that defeat load balancing. Good interviews mention two or three with mitigations."
+    }
+  ]
+}
