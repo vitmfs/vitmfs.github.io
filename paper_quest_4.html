@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Paper Quest 4: The Stolen Moon</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a2f28;font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body{background:repeating-linear-gradient(45deg,#3a2f28 0 6px,#362b25 6px 12px)}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1}
+#wrap{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:center;overflow:hidden;border-radius:10px;box-shadow:0 0 0 6px #f4ead5,0 0 0 9px #6b5444,0 20px 40px #000a}
+.paper{background-color:#f4ead5;background-image:repeating-linear-gradient(0deg,rgba(120,90,50,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,50,.04) 0 1px,transparent 1px 4px)}
+.cut{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(4px 5px 0 rgba(0,0,0,.28))}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+/* WORLD */
+#world{perspective:900px}
+.layer{position:absolute;left:0;top:0;height:540px;will-change:transform}
+.sprite{position:absolute;text-align:center;transform-origin:50% 100%}
+.sprite .flip{display:inline-block;transition:transform .22s ease;transform-style:preserve-3d}
+.hill{position:absolute;bottom:80px;border-radius:50% 50% 0 0;box-shadow:inset 0 6px 0 rgba(255,255,255,.35),0 4px 0 rgba(0,0,0,.15)}
+.ground{position:absolute;bottom:0;height:90px;border-top:6px solid #fff8;box-shadow:inset 0 10px 0 rgba(0,0,0,.08)}
+.block{position:absolute;width:48px;height:48px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 3px #fff,5px 6px 0 rgba(0,0,0,.25)}
+.block.q{background:linear-gradient(#ffd54a,#f0a51c)}
+.block.used{background:linear-gradient(#b48a5a,#8a6236)}
+.block.save{background:linear-gradient(#9ad0ff,#4b8fe0)}
+.bump{animation:bump .2s}
+@keyframes bump{50%{transform:translateY(-12px)}}
+.pop{position:absolute;font-size:30px;animation:pop 1s forwards;pointer-events:none}
+@keyframes pop{0%{transform:translateY(0)}60%{transform:translateY(-60px)}100%{transform:translateY(-70px);opacity:0}}
+.tab{position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:#c8a878;border-radius:2px}
+.bob{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-2deg)}}
+.prompt{position:absolute;font-size:22px;animation:bob .8s infinite}
+#hud{position:absolute;left:10px;top:8px;display:flex;gap:10px;z-index:20;font-weight:bold}
+.chip{padding:4px 12px;border-radius:18px;background:#fffdf5;box-shadow:0 0 0 2px #6b5444,3px 3px 0 #0003;font-size:18px;color:#4a3426}
+#areaName{position:absolute;right:12px;top:10px;z-index:20;font-weight:bold;color:#4a3426;padding:4px 12px;background:#fffdf5c0;border-radius:6px}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:8px 18px;background:#fffdf5;border-radius:8px;box-shadow:0 0 0 3px #6b5444,4px 4px 0 #0004;font-weight:bold;color:#4a3426;z-index:40;display:none;font-size:18px}
+/* DIALOG */
+#dialog{position:absolute;left:30px;right:30px;bottom:20px;min-height:130px;z-index:50;display:none;border-radius:14px;padding:16px 20px 16px 120px;box-shadow:0 0 0 4px #4a3426,6px 8px 0 rgba(0,0,0,.35);color:#3a2a1e;font-size:21px}
+#dialog .por{position:absolute;left:18px;top:18px;font-size:72px}
+#dialog .nm{position:absolute;left:110px;top:-16px;background:#e85d4a;color:#fff;padding:2px 14px;border-radius:10px;font-size:17px;box-shadow:0 0 0 3px #4a3426}
+#dialog .more{position:absolute;right:16px;bottom:8px;animation:bob .6s infinite}
+#choices{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+.opt{padding:5px 14px;border-radius:8px;background:#fff;box-shadow:0 0 0 2px #4a3426;cursor:pointer}
+.opt.sel{background:#ffd54a;transform:rotate(-2deg) scale(1.06)}
+.opt.dis{opacity:.4}
+/* FOLD transition */
+#fold{position:absolute;inset:0;z-index:90;pointer-events:none;background:#f4ead5;transform:scaleY(0);transform-origin:top;transition:transform .35s ease-in}
+#fold.on{transform:scaleY(1)}
+/* TITLE */
+#title{background:linear-gradient(#8fd3ff,#d8f1ff 60%,#9bd36a 60%)}
+#title h1{position:absolute;top:40px;width:100%;text-align:center;font-size:64px;margin:0;color:#e85d4a;text-shadow:3px 3px 0 #fff,-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,7px 8px 0 rgba(0,0,0,.25);transform:rotate(-2deg)}
+#title h2{position:absolute;top:130px;width:100%;text-align:center;font-size:24px;color:#4a3426;margin:0}
+#tmenu{position:absolute;top:330px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;align-items:center;font-size:24px}
+#title .foot{position:absolute;bottom:8px;width:100%;text-align:center;font-size:14px;color:#2d4a1e}
+/* BATTLE */
+#battle{background:radial-gradient(ellipse at 50% 30%,#3b2a5a,#160f24)}
+.curtL,.curtR{position:absolute;top:0;width:110px;height:430px;background:repeating-linear-gradient(90deg,#b0232b 0 18px,#8c1a20 18px 30px);box-shadow:0 0 20px #000;z-index:3;border-radius:0 0 50px 0}
+.curtL{left:0}.curtR{right:0;border-radius:0 0 0 50px}
+.valance{position:absolute;top:0;left:0;right:0;height:46px;background:repeating-radial-gradient(circle at 30px -10px,#c7303a 0 34px,#9e1f27 34px 40px);z-index:4;box-shadow:0 6px 10px #0008}
+.stagefloor{position:absolute;left:60px;right:60px;top:300px;height:130px;background:repeating-linear-gradient(90deg,#b77a40 0 60px,#a86c35 60px 62px);transform:perspective(500px) rotateX(35deg);transform-origin:top;box-shadow:0 0 0 4px #6b4220}
+.spot{position:absolute;top:0;width:300px;height:420px;background:radial-gradient(ellipse at 50% 100%,rgba(255,250,200,.22),transparent 70%);z-index:2;pointer-events:none}
+#aud{position:absolute;left:0;right:0;bottom:0;height:110px;background:#120b1c;z-index:5;display:flex;justify-content:center;align-items:flex-end;gap:6px;font-size:40px;padding-bottom:4px}
+#aud span{filter:brightness(.55);display:inline-block}
+#aud span.cheer{animation:cheer .5s 2;filter:brightness(1)}
+@keyframes cheer{50%{transform:translateY(-16px)}}
+.fighter{position:absolute;bottom:150px;text-align:center;z-index:6;transition:left .35s ease,bottom .35s ease}
+.fighter .bd{font-size:70px;display:inline-block}
+.fighter .hpb{font-size:13px;color:#fff;background:#0008;border-radius:6px;padding:1px 6px;margin-top:4px;white-space:nowrap}
+.fighter.dead{animation:fall .6s forwards}
+@keyframes fall{to{transform:rotateX(90deg);opacity:0}}
+.hurt .bd{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-6deg)}75%{transform:translateX(8px) rotate(6deg)}}
+#bhud{position:absolute;top:54px;left:120px;right:120px;display:flex;gap:8px;z-index:7;justify-content:center}
+#bmenu{position:absolute;left:130px;top:110px;z-index:8;display:flex;flex-direction:column;gap:6px;min-width:200px}
+#bmenu .opt{font-size:19px}
+#bmsg{position:absolute;left:50%;top:100px;transform:translateX(-50%);z-index:8;color:#fff;font-size:22px;font-weight:bold;text-shadow:2px 2px 0 #000;white-space:nowrap}
+#acbar{position:absolute;left:50%;top:150px;width:360px;margin-left:-180px;height:34px;border-radius:17px;background:#fffdf5;box-shadow:0 0 0 3px #4a3426;z-index:9;display:none;overflow:hidden}
+#acbar .zone{position:absolute;top:0;bottom:0;background:#6fd36f}
+#acbar .mk{position:absolute;top:-4px;width:8px;height:42px;background:#e85d4a;border-radius:4px}
+#aclabel{position:absolute;left:50%;top:190px;transform:translateX(-50%);color:#ffe066;font-weight:bold;z-index:9;font-size:18px;text-shadow:2px 2px 0 #000;white-space:nowrap}
+.dmg{position:absolute;z-index:12;font-size:34px;font-weight:bold;color:#fff;text-shadow:0 0 0 #000,3px 3px 0 #e85d4a;animation:pop 1s forwards;pointer-events:none}
+.rating{position:absolute;left:50%;top:230px;transform:translateX(-50%) rotate(-6deg);font-size:46px;font-weight:bold;color:#ffe066;text-shadow:3px 3px 0 #e85d4a,-2px -2px 0 #fff;z-index:12;animation:pop 1s forwards}
+#warn{position:absolute;z-index:12;font-size:44px;display:none}
+/* END */
+#ending{background:linear-gradient(#1b1440,#5b3f8f);color:#fff;text-align:center}
+#ending .big{font-size:120px;margin-top:40px}
+#ending p{font-size:22px;margin:10px 60px}
+/* TOUCH */
+#touch{position:absolute;inset:0;z-index:95;pointer-events:none;display:none}
+#touch button{pointer-events:auto;position:absolute;width:64px;height:64px;border-radius:50%;border:none;background:#fffdf5cc;font-size:26px;box-shadow:0 0 0 3px #4a3426;color:#4a3426}
+#hud .chip{font-size:16px}
+#pmenu{position:absolute;inset:30px 60px;z-index:60;display:none;border-radius:14px;box-shadow:0 0 0 4px #4a3426,8px 10px 0 rgba(0,0,0,.35);padding:18px 22px;color:#3a2a1e}
+#pmenu h3{margin:0 0 8px;font-size:26px;color:#e85d4a}
+#pmopts{display:flex;flex-direction:column;gap:6px;width:300px;max-height:400px;overflow:hidden;font-size:17px}
+#pminfo{position:absolute;left:350px;right:24px;top:60px;bottom:20px;font-size:17px;line-height:1.45;white-space:pre-wrap}
+#acseq{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:9;display:none;gap:8px}
+#acseq span{display:inline-block;width:46px;height:46px;border-radius:10px;background:#fffdf5;box-shadow:0 0 0 3px #4a3426;font-size:28px;text-align:center;line-height:46px;margin:0 4px}
+#acseq span.done{background:#6fd36f}#acseq span.bad{background:#e85d4a}#acseq span.cur{transform:scale(1.15)}
+#acbar .fill{position:absolute;left:0;top:0;bottom:0;background:#ffb347;width:0}
+#acbar .zone{z-index:1;opacity:.85}#acbar .mk{z-index:2}
+.fighter .st{font-size:22px;position:absolute;top:-10px;right:-10px}
+#crayons{letter-spacing:2px}
+#map{background-color:#efe2c0}
+#mapnodes .node{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#fffdf5;box-shadow:0 0 0 4px #6b5444,4px 5px 0 #0003;font-size:40px;display:flex;align-items:center;justify-content:center}
+#mapnodes .node.lock{filter:grayscale(1) opacity(.45)}
+#mapnodes .node.sel{box-shadow:0 0 0 5px #e85d4a,0 0 22px #ffd54a;transform:scale(1.15)}
+#mapnodes .node.done:after{content:'✔';position:absolute;right:-6px;top:-8px;font-size:20px;color:#2a8a2a}
+#mapnodes .dot{position:absolute;font-size:44px;margin:-90px 0 0 -22px;transition:left .4s,top .4s}
+#mapinfo{position:absolute;left:20px;bottom:16px;right:20px;padding:10px 16px;background:#fffdf5;border-radius:10px;box-shadow:0 0 0 3px #6b5444;font-size:19px;color:#4a3426}
+#maphint{position:absolute;right:16px;top:12px;font-size:14px;color:#6b5444}
+#card{background:#1b1440;color:#fff;text-align:center}
+#cardn{margin-top:170px;font-size:28px;color:#ffd54a;letter-spacing:4px}
+#cardt{font-size:54px;margin-top:10px;text-shadow:3px 3px 0 #e85d4a}
+.obs{position:absolute;text-align:center}
+.se{color:#ffd54a}
+#nightfx{position:absolute;inset:0;z-index:15;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 20%,rgba(40,50,140,.35),rgba(10,10,50,.62));mix-blend-mode:multiply}
+#world{overflow:hidden}
+.chasm{position:absolute;bottom:0;height:96px;background:linear-gradient(#1b1d3a,#05060f);border-radius:0 0 30px 30px;box-shadow:inset 0 8px 0 #0006}
+.chasm:after{content:'☁️  ☁️  ☁️';position:absolute;left:10%;top:40px;font-size:30px;opacity:.5;white-space:nowrap;font-family:"Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.bridge{position:absolute;left:0;bottom:66px;width:120px;height:26px;border-radius:6px;background:repeating-linear-gradient(90deg,#1e1e3a 0 14px,#33335a 14px 18px);box-shadow:0 0 0 3px #fff,0 6px 0 #0004}
+.outline{position:absolute;left:0;bottom:66px;width:120px;height:26px;border:3px dashed #fff;border-radius:6px}
+.gsign{position:absolute;left:14px;bottom:80px;font-size:30px}
+.block.moon{background:linear-gradient(#e8ecff,#a9b4ff);box-shadow:0 0 0 3px #fff,0 0 18px #c8d0ff}
+.block.moon.ghost{background:none;box-shadow:0 0 0 2px #fff8 inset;border:2px dashed #fff9;opacity:.6}
+.sprite .pl{position:absolute;left:-14px;bottom:-22px;font-size:66px;z-index:-1}
+.sprite.flying .flip{transform:none!important}
+#acbar .note{position:absolute;top:2px;font-size:24px;z-index:3;width:24px;text-align:center}
+#battle.nightb{background:radial-gradient(ellipse at 50% 30%,#1d2350,#06081a)}
+#battle.nightb .spot{background:radial-gradient(ellipse at 50% 100%,rgba(190,200,255,.2),transparent 70%)}
+#hTime{min-width:30px}
+#hTime{display:none}
+#areaName{font-size:15px}
+#bmenu{top:92px;gap:4px}#bmenu .opt{font-size:16px;padding-top:4px;padding-bottom:4px}
+</style></head>
+<body>
+<div id="wrap" class="paper">
+ <div id="title" class="screen on">
+  <div class="layer" id="tdeco"></div>
+  <h1>Paper Quest 4</h1>
+  <h2>~ The Stolen Moon ~</h2>
+  <div id="tmenu"></div>
+  <div class="foot">Arrows/WASD move · Space/Z jump & confirm · ↑/E talk & doors · X partner ability · C/Tab notebook · M mute</div>
+ </div>
+ <div id="world" class="screen">
+  <div id="hud"><span class="chip"><span class="emo">❤️</span> <b id="hHP"></b></span><span class="chip"><span class="emo">🌸</span> <b id="hFP"></b></span><span class="chip"><span class="emo">⭐</span> <b id="hSP"></b></span><span class="chip"><span class="emo">🪙</span> <b id="hC"></b></span><span class="chip">Lv <b id="hL"></b></span><span class="chip emo" id="hPa"></span><span class="chip emo" id="crayons"></span><span class="chip"><span class="emo">🌟</span> <b id="hStar"></b></span><span class="chip emo" id="hTime"></span></div>
+  <div id="nightfx"></div>
+  <div id="areaName"></div>
+ </div>
+ <div id="battle" class="screen">
+  <div class="valance"></div><div class="curtL"></div><div class="curtR"></div>
+  <div class="spot" style="left:150px"></div><div class="spot" style="left:500px"></div>
+  <div class="stagefloor"></div>
+  <div id="bhud"></div>
+  <div id="fighters"></div>
+  <div id="bmenu"></div><div id="bmsg"></div>
+  <div id="acbar"><div class="fill"></div><div class="zone"></div><div class="mk"></div></div><div id="acseq"></div><div id="aclabel"></div>
+  <div id="warn" class="emo">❗</div>
+  <div id="aud"></div>
+ </div>
+ <div id="card" class="screen"><div id="cardn"></div><div id="cardt"></div></div>
+ <div id="ending" class="screen">
+  <div class="big emo cut">🌕</div>
+  <h1>The Moon is home!</h1>
+  <p>The Hollow Moon cracks like an eggshell, and out rolls the real Moon, round, bright and very relieved. Duchess Dusk shrinks into an ordinary little evening.</p>
+  <p>Day comes back. Night comes back. Shelby, Plume, Pip and Splotch fly paper planes over Foldwick until the stars come out.</p>
+  <p id="endstats"></p>
+  <p style="font-size:16px;opacity:.8">An original game. Press Space to return to the title.</p>
+ </div>
+ <div id="pmenu" class="paper"><h3>📒 Notebook</h3><div id="pmopts"></div><div id="pminfo"></div></div>
+ <div id="dialog" class="paper"><div class="por emo cut"></div><div class="nm"></div><div class="tx"></div><div id="choices"></div><div class="more">▼</div></div>
+ <div id="toast"></div>
+ <div id="fold"></div>
+ <div id="touch">
+  <button data-k="left" style="left:16px;bottom:30px">◀</button>
+  <button data-k="right" style="left:92px;bottom:30px">▶</button>
+  <button data-k="up" style="left:54px;bottom:100px">▲</button>
+  <button data-k="down" style="left:54px;bottom:-30px">▼</button>
+  <button data-k="a" style="right:20px;bottom:40px">A</button>
+  <button data-k="b" style="right:96px;bottom:20px">B</button>
+  <button data-k="menu" style="right:20px;top:20px">☰</button>
+ </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const wrap=$('wrap');
+const DEBUG=/[?&]debug\b/.test(location.search);
+function fit(){const s=Math.min(innerWidth/980,innerHeight/560);wrap.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* ---------- AUDIO ---------- */
+let AC=null,muted=false,MASTER=null,MUSG=null,SFXG=null,NOISE=null;
+let VOL={music:.5,sfx:.8};
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.connect(AC.destination);MUSG=AC.createGain();MUSG.connect(MASTER);SFXG=AC.createGain();SFXG.connect(MASTER);applyVol();
+ const n=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NOISE=n;}catch(e){}}
+ if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function applyVol(){if(!AC)return;MASTER.gain.value=muted?0:1;MUSG.gain.value=VOL.music*.55;SFXG.gain.value=VOL.sfx;}
+function osc(f,d,type,v,t,slide,dest){const a=AC;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.02);}
+function tone(f,d,type='square',v=.12,when=0,slide=0){const a=ac();if(!a||muted)return;osc(f,d,type,v,a.currentTime+when,slide,SFXG);}
+function noise(t,d,v,dest){const s=AC.createBufferSource(),g=AC.createGain(),hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=6000;s.buffer=NOISE;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(hp);hp.connect(g);g.connect(dest);s.start(t);s.stop(t+d+.02);}
+const SFX={
+ jump:()=>tone(300,.18,'square',.08,0,500),
+ coin:()=>{tone(988,.08,'square',.08);tone(1319,.25,'square',.08,.08);},
+ bump:()=>tone(140,.12,'triangle',.25,0,-60),
+ menu:()=>tone(660,.05,'square',.05),
+ ok:()=>tone(880,.08,'square',.06),
+ back:()=>tone(330,.08,'square',.06),
+ hit:()=>tone(200,.15,'sawtooth',.15,0,-120),
+ nice:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.12,'square',.07,i*.06));},
+ guard:()=>{tone(1200,.1,'triangle',.15);tone(1600,.15,'triangle',.1,.05);},
+ hurt:()=>tone(160,.3,'sawtooth',.15,0,-100),
+ door:()=>{tone(440,.1,'triangle',.1);tone(330,.15,'triangle',.1,.1);},
+ lvl:()=>{[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.15,'square',.08,i*.1));},
+ win:()=>{[392,523,659,784,659,784].forEach((f,i)=>tone(f,.14,'square',.08,i*.11));},
+ lose:()=>{[392,330,262,196].forEach((f,i)=>tone(f,.3,'triangle',.12,i*.25));},
+ talk:()=>tone(500+Math.random()*200,.03,'square',.03),
+ battle:()=>{[262,330,392,523,392,523].forEach((f,i)=>tone(f,.09,'square',.07,i*.07));},
+ item:()=>{[784,988,1175].forEach((f,i)=>tone(f,.1,'triangle',.1,i*.08));},
+ tick:()=>tone(1400,.03,'square',.04),
+ charge:p=>tone(300+p*700,.04,'square',.04),
+ heal:()=>{[660,880,1100,1320].forEach((f,i)=>tone(f,.12,'sine',.12,i*.07));}
+};
+/* ---------- MUSIC (procedural chiptune) ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function buildSong(def){
+ const R=rng(def.seed),sc=def.scale,L=sc.length;const mel=[];let deg=L+2;
+ const bar=()=>{const b=[];for(let s=0;s<16;s++){
+  if(R()<def.rest&&s%4){b.push(null);continue;}
+  if(s%2&&R()<.5){b.push(null);continue;}
+  deg+=Math.round((R()-.5)*4);deg=Math.max(0,Math.min(L*2,deg));
+  const n=def.root+12+12*Math.floor(deg/L)+sc[deg%L];b.push(n);}return b;};
+ const A=bar(),Bb=bar(),C=bar(),D=bar();
+ const seq=[...A,...Bb,...A,...C,...A,...Bb,...A,...D];
+ return{bpm:def.bpm,len:seq.length,mel:seq,def};
+}
+const SONGS={
+ title:{bpm:104,root:60,scale:[0,2,4,7,9],prog:[0,5,7,0],seed:11,rest:.25,wave:'square'},
+ village:{bpm:112,root:60,scale:[0,2,4,7,9],prog:[0,9,5,7],seed:3,rest:.3,wave:'square'},
+ beach:{bpm:100,root:62,scale:[0,2,4,5,7,9,11],prog:[0,5,7,5],seed:21,rest:.35,wave:'triangle',drums:1},
+ caves:{bpm:80,root:57,scale:[0,3,5,7,10],prog:[0,8,3,7],seed:7,rest:.5,wave:'triangle'},
+ desert:{bpm:96,root:62,scale:[0,1,4,5,7,8,10],prog:[0,1,0,10],seed:42,rest:.35,wave:'square',drums:1},
+ peaks:{bpm:88,root:64,scale:[0,2,4,7,9],prog:[0,9,5,7],seed:15,rest:.45,wave:'sine'},
+ tower:{bpm:120,root:55,scale:[0,2,3,5,7,8,10],prog:[0,8,10,7],seed:99,rest:.3,wave:'sawtooth',drums:1},
+ battle:{bpm:150,root:57,scale:[0,2,3,5,7,8,10],prog:[0,0,8,10],seed:5,rest:.2,wave:'square',drums:1},
+ boss:{bpm:162,root:52,scale:[0,2,3,5,7,8,11],prog:[0,8,5,7],seed:66,rest:.15,wave:'sawtooth',drums:1},
+ ending:{bpm:96,root:60,scale:[0,2,4,5,7,9,11],prog:[0,5,9,7],seed:8,rest:.3,wave:'triangle'}
+};
+const Music={cur:null,timer:null,step:0,next:0,pat:null,cache:{},
+ play(name){if(this.cur===name)return;this.cur=name;this.step=0;const a=ac();if(!a)return;this.next=a.currentTime+.08;
+  this.pat=this.cache[name]||(this.cache[name]=buildSong(SONGS[name]));if(!this.timer)this.timer=setInterval(()=>this.tick(),45);},
+ stop(){this.cur=null;this.pat=null;},
+ tick(){const a=AC;if(!a||!this.pat||a.state!=='running')return;const P=this.pat,d=P.def,spb=60/P.bpm/4;
+  if(this.next<a.currentTime-.3)this.next=a.currentTime+.02;
+  while(this.next<a.currentTime+.18){const s=this.step,t=this.next;
+   if(!muted&&VOL.music>0){
+    const n=P.mel[s];if(n!=null)osc(mtof(n),spb*1.7,d.wave,d.wave==='sawtooth'?.05:.08,t,0,MUSG);
+    const barI=Math.floor(s/16)%d.prog.length,r=d.root-24+d.prog[barI];
+    if(s%4===0)osc(mtof(r),spb*3,'triangle',.16,t,0,MUSG);
+    else if(s%4===2)osc(mtof(r+(s%8===2?7:12)),spb*1.5,'triangle',.1,t,0,MUSG);
+    if(d.drums){if(s%2===1)noise(t,.04,.05,MUSG);if(s%8===4)noise(t,.12,.09,MUSG);}
+   }
+   this.next+=spb;this.step=(s+1)%P.len;}}
+};
+
+/* ---------- INPUT ---------- */
+const keys={},pressedQ=[];
+const KMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',KeyE:'up',ArrowDown:'down',KeyS:'down',Space:'a',KeyZ:'a',KeyJ:'a',Enter:'a',KeyX:'b',KeyK:'b',Escape:'b',Backspace:'b',KeyC:'menu',Tab:'menu',KeyI:'menu'};
+function press(k){pressedQ.push(k);keys[k]=true;ac();}
+function release(k){keys[k]=false;}
+addEventListener('keydown',e=>{if(e.code==='KeyM'){muted=!muted;applyVol();toast(muted?'🔇 Sound off':'🔊 Sound on');return;}const k=KMAP[e.code];if(k){e.preventDefault();if(!e.repeat)press(k);}});
+addEventListener('keyup',e=>{const k=KMAP[e.code];if(k)release(k);});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+if('ontouchstart' in window){$('touch').style.display='block';}
+document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;b.addEventListener('touchstart',e=>{e.preventDefault();press(k);});b.addEventListener('touchend',e=>{e.preventDefault();release(k);});});
+function takeKey(){return pressedQ.shift();}
+function clearKeys(){pressedQ.length=0;}
+function waitKeyOf(list){return new Promise(res=>{const f=()=>{let k;while((k=takeKey())!==undefined){if(list.includes(k)){res(k);return;}}requestAnimationFrame(f);};f();});}
+
+function toast(t,ms=1600){const e=$('toast');e.innerHTML=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms);}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+async function fold(fn){SFX.door();$('fold').classList.add('on');await sleep(380);await fn();$('fold').style.transformOrigin='bottom';$('fold').classList.remove('on');await sleep(380);$('fold').style.transformOrigin='top';}
+function el(cls,html,css){const d=document.createElement('div');d.className=cls;if(html!=null)d.innerHTML=html;if(css)d.style.cssText=css;return d;}
+
+/* ---------- DIALOG / MENUS ---------- */
+let dialogOpen=false,TEXTDELAY=22;
+async function say(who,por,lines){
+ dialogOpen=true;const d=$('dialog');d.style.display='block';d.querySelector('.por').textContent=por;d.querySelector('.nm').textContent=who;$('choices').innerHTML='';
+ for(const line of [].concat(lines)){
+  const tx=d.querySelector('.tx');tx.textContent='';d.querySelector('.more').style.visibility='hidden';clearKeys();
+  let i=0;
+  while(i<line.length){if(pressedQ.includes('a')||TEXTDELAY===0){clearKeys();tx.textContent=line;break;}tx.textContent=line.slice(0,++i);if(i%3==0)SFX.talk();await sleep(TEXTDELAY);}
+  d.querySelector('.more').style.visibility='visible';
+  await waitKeyOf(['a','b']);SFX.menu();
+ }
+ d.style.display='none';dialogOpen=false;clearKeys();
+}
+async function ask(who,por,q,opts,suggest){
+ dialogOpen=true;const d=$('dialog');d.style.display='block';d.querySelector('.por').textContent=por;d.querySelector('.nm').textContent=who;d.querySelector('.tx').textContent=q;d.querySelector('.more').style.visibility='hidden';
+ const r=await chooser($('choices'),opts.map(o=>typeof o==='string'?{label:o}:o),'h',true,suggest);
+ d.style.display='none';$('choices').innerHTML='';dialogOpen=false;clearKeys();return r;
+}
+let MENU=null;
+function chooser(box,opts,dir='v',noBack=false,suggest,onSel){
+ return new Promise(res=>{
+  let sel=opts.findIndex(o=>!o.dis);if(sel<0)sel=0;
+  const sug=(suggest!=null&&opts[suggest]&&!opts[suggest].dis)?suggest:sel;
+  MENU={sel,suggest:sug,dir,n:opts.length};
+  const draw=()=>{box.innerHTML='';MENU.sel=sel;opts.forEach((o,i)=>{const b=document.createElement('div');b.className='opt'+(i===sel?' sel':'')+(o.dis?' dis':'');b.innerHTML=o.label;b.onclick=()=>{if(o.dis){SFX.back();return;}sel=i;done(i);};box.appendChild(b);});if(onSel)onSel(sel);};
+  let fin=false;const done=i=>{if(fin)return;fin=true;MENU=null;SFX.ok();box.innerHTML='';res(i);};
+  draw();clearKeys();
+  const loop=()=>{if(fin)return;let k;while((k=takeKey())!==undefined){
+    const prev=(dir==='v')?'up':'left',next=(dir==='v')?'down':'right';
+    if(k===prev){sel=(sel-1+opts.length)%opts.length;SFX.menu();draw();}
+    else if(k===next){sel=(sel+1)%opts.length;SFX.menu();draw();}
+    else if(k==='a'){if(opts[sel].dis)SFX.back();else{done(sel);return;}}
+    else if(k==='b'&&!noBack){fin=true;MENU=null;SFX.back();box.innerHTML='';res(-1);return;}}
+   requestAnimationFrame(loop);};loop();
+ });
+}
+
+/* ================= PAPER QUEST 4 DATA ================= */
+Object.assign(SONGS,{
+ town:{bpm:104,root:60,scale:[0,2,4,7,9],prog:[0,5,9,7],seed:401,rest:.3,wave:'square'},
+ runway:{bpm:124,root:62,scale:[0,2,4,7,9],prog:[0,7,5,7],seed:402,rest:.28,wave:'square',drums:1},
+ grove:{bpm:92,root:57,scale:[0,2,3,5,7,9,10],prog:[0,10,8,7],seed:403,rest:.4,wave:'triangle'},
+ lake:{bpm:98,root:64,scale:[0,2,4,5,7,9,11],prog:[0,9,5,7],seed:404,rest:.35,wave:'sine',drums:1},
+ market:{bpm:112,root:62,scale:[0,2,4,5,7,9,10],prog:[0,5,10,7],seed:405,rest:.3,wave:'square',drums:1},
+ heights:{bpm:132,root:65,scale:[0,2,4,7,9],prog:[0,9,5,7],seed:406,rest:.25,wave:'triangle',drums:1},
+ observ:{bpm:84,root:59,scale:[0,2,3,5,7,8,10],prog:[0,8,3,7],seed:407,rest:.45,wave:'sine'},
+ bridge:{bpm:118,root:55,scale:[0,1,3,5,7,8,10],prog:[0,1,8,7],seed:408,rest:.3,wave:'sawtooth',drums:1},
+ palace:{bpm:100,root:53,scale:[0,1,3,5,6,8,10],prog:[0,1,6,0],seed:409,rest:.4,wave:'triangle',drums:1},
+ plane:{bpm:150,root:67,scale:[0,2,4,7,9],prog:[0,5,7,5],seed:410,rest:.2,wave:'square',drums:1},
+ final:{bpm:172,root:50,scale:[0,2,3,5,7,8,11],prog:[0,8,10,11],seed:411,rest:.12,wave:'sawtooth',drums:1}
+});
+for(const k of ['town','runway','grove','lake','market','heights','observ','bridge','palace']){const d=SONGS[k];SONGS[k+'N']={...d,bpm:Math.round(d.bpm*.78),root:d.root-3,scale:[0,2,3,5,7,8,10],wave:'triangle',rest:Math.min(.6,d.rest+.12),seed:d.seed+50,drums:0};}
+SFX.plane=()=>tone(520,.25,'triangle',.06,0,300);
+SFX.flip=()=>{tone(700,.06,'square',.06);tone(500,.08,'square',.06,.06);};
+SFX.night=()=>{[784,659,523,392].forEach((f,i)=>tone(f,.25,'sine',.1,i*.12));};
+SFX.day=()=>{[392,523,659,784].forEach((f,i)=>tone(f,.2,'square',.07,i*.1));};
+const FOES={
+ dart:{e:'🛩️',name:'Dartwing',hp:3,atk:1,def:0,sp:5,coins:2,fly:true},
+ cricket:{e:'🦗',name:'Chirpkite',hp:3,atk:1,def:0,sp:5,coins:2,drop:'honey'},
+ chip:{e:'🐿️',name:'Chiplet',hp:4,atk:1,def:0,sp:6,coins:2,drop:'apple'},
+ rat:{e:'🐀',name:'Ratscrap',hp:4,atk:2,def:0,sp:7,coins:3,drop:'egg'},
+ duck:{e:'🦆',name:'Quackfold',hp:4,atk:2,def:0,sp:7,coins:3,fly:true},
+ badger:{e:'🦡',name:'Brocklet',hp:6,atk:2,def:0,sp:8,coins:3,nf:'gwolf'},
+ gwolf:{e:'🐺',name:'Gloomfang',hp:8,atk:3,def:0,sp:12,coins:5,hits:2,atkh:1,night:1},
+ shroom:{e:'🍄',name:'Mushmug',hp:5,atk:2,def:1,sp:8,coins:3,nf:'spook',drop:'mush'},
+ spook:{e:'👻',name:'Spookshroom',hp:6,atk:2,def:0,sp:11,coins:4,fly:true,night:1},
+ ladybug:{e:'🐞',name:'Ladybop',hp:5,atk:2,def:0,sp:8,coins:3,nf:'spider'},
+ spider:{e:'🕷️',name:'Scribbler',hp:7,atk:2,def:1,sp:11,coins:4,night:1},
+ snail:{e:'🐌',name:'Inkslug',hp:5,atk:2,def:1,sp:7,coins:3,nf:'bat'},
+ bat:{e:'🦇',name:'Flapjack',hp:6,atk:2,def:0,sp:10,coins:4,fly:true,night:1},
+ card:{e:'🃏',name:'Flipcard',hp:7,atk:2,def:0,sp:10,coins:4,forms:[{e:'🃏',spiky:false,def:0},{e:'🎴',spiky:true,def:2}]},
+ frog:{e:'🐸',name:'Hopper',hp:7,atk:2,def:0,sp:10,coins:4,hits:2,atkh:1},
+ inkfish:{e:'🐟',name:'Inkfish',hp:6,atk:3,def:0,sp:10,coins:4,drop:'milk'},
+ otter:{e:'🦦',name:'Slipotter',hp:8,atk:3,def:1,sp:12,coins:5,drop:'egg'},
+ swan:{e:'🦢',name:'Honkfold',hp:7,atk:3,def:0,sp:11,coins:4,fly:true,nf:'owl'},
+ owl:{e:'🦉',name:'Nightscreech',hp:9,atk:4,def:0,sp:14,coins:5,fly:true,night:1},
+ eagle:{e:'🦅',name:'Talon',hp:8,atk:4,def:0,sp:13,coins:5,fly:true},
+ chime:{e:'🎐',name:'Chimelet',hp:7,atk:3,def:1,sp:12,coins:5,fly:true,healer:true},
+ storm:{e:'🌩️',name:'Stormlet',hp:8,atk:5,def:0,sp:13,coins:5,fly:true,bomb:true},
+ goat:{e:'🐐',name:'Billyfold',hp:10,atk:4,def:1,sp:14,coins:6,drop:'milk'},
+ coin:{e:'🪙',name:'Coinflip',hp:8,atk:4,def:1,sp:14,coins:9,forms:[{e:'🪙',fly:true,def:1,name:'Coinflip (heads)'},{e:'🟡',fly:false,def:0,name:'Coinflip (tails)'}]},
+ moonbug:{e:'🌝',name:'Moonface',hp:10,atk:4,def:0,sp:16,coins:6,forms:[{e:'🌝',def:0,spiky:false},{e:'🌚',def:3,spiky:false}]},
+ ufo:{e:'🛸',name:'Saucerling',hp:9,atk:4,def:1,sp:15,coins:6,fly:true},
+ comet:{e:'☄️',name:'Cometkin',hp:7,atk:8,def:0,sp:15,coins:6,fly:true,bomb:true},
+ alien:{e:'👽',name:'Glimmer',hp:10,atk:4,def:0,sp:16,coins:6,healer:true},
+ bot:{e:'🤖',name:'Telebot',hp:12,atk:5,def:2,sp:18,coins:7},
+ hourglass:{e:'⏳',name:'Sandflip',hp:11,atk:3,def:1,sp:18,coins:7,forms:[{e:'⏳',atk:3,def:1},{e:'⌛',atk:6,def:0}]},
+ mask:{e:'🎭',name:'Masquerade',hp:12,atk:5,def:1,sp:20,coins:8,forms:[{e:'🎭',healer:true,def:1},{e:'👺',healer:false,def:0,atk:6}]},
+ vamp:{e:'🧛',name:'Dusk Knight',hp:15,atk:5,def:2,sp:24,coins:9,drop:'cake'},
+ wick:{e:'🕯️',name:'Wickling',hp:8,atk:9,def:0,sp:18,coins:7,bomb:true},
+ ghost:{e:'👻',name:'Smudge',hp:12,atk:5,def:0,sp:20,coins:8,fly:true},
+ kite:{e:'🪁',name:'Kite Baron',hp:22,atk:2,def:0,sp:50,coins:20,boss:1,size:130,fly:true},
+ stag:{e:'🦌',name:'The Hollow Stag',hp:28,atk:2,def:0,sp:70,coins:25,boss:1,size:130,forms:[{e:'🦌',def:0,name:'Hollow Stag (day)'},{e:'🌲',def:3,name:'Hollow Stag (night)'}]},
+ croc:{e:'🐊',name:'Mossjaw',hp:38,atk:4,def:1,sp:90,coins:30,boss:1,size:140},
+ rascal:{e:'🦝',name:'Rascal the Star Thief',hp:44,atk:5,def:1,sp:110,coins:40,boss:1,size:130},
+ dusk:{e:'🦹',name:'Duchess Dusk',hp:40,atk:5,def:1,sp:0,coins:0,boss:'final',size:140,phases:['dusk','duskwing','hmoon']},
+ duskwing:{e:'🦇',name:'Duskwing',hp:34,atk:5,def:0,sp:0,coins:0,boss:'final',size:150,fly:true},
+ hmoon:{e:'🌑',name:'The Hollow Moon',hp:44,atk:6,def:1,sp:0,coins:0,boss:'final',size:160}
+};
+const ITEMS={
+ apple:{e:'🍎',name:'Crisp Apple',desc:'+5 HP',price:4,heal:5,ing:1},
+ honey:{e:'🍯',name:'Honey Pot',desc:'+5 FP',price:4,fp:5,ing:1},
+ mush:{e:'🍄',name:'Paper Shroom',desc:'+10 HP',price:8,heal:10,ing:1},
+ tea:{e:'🍵',name:'Folded Tea',desc:'+10 FP',price:8,fp:10,ing:1},
+ egg:{e:'🥚',name:'Origami Egg',desc:'+3 HP, +3 FP',price:5,heal:3,fp:3,ing:1},
+ milk:{e:'🥛',name:'Paper Milk',desc:'+6 FP',price:5,fp:6,ing:1},
+ berry:{e:'🫐',name:'Moonberry',desc:'+4 HP, +4 FP',price:6,heal:4,fp:4,ing:1},
+ cake:{e:'🍰',name:'Paper Cake',desc:'+10 HP, +5 FP',price:12,heal:10,fp:5,ing:1},
+ pop:{e:'💥',name:'Bang Bloom',desc:'4 dmg to all foes',price:9,battle:'all',dmg:4},
+ pepper:{e:'🌶️',name:'Fire Pepper',desc:'7 piercing dmg to one foe',price:10,battle:'one',dmg:7,ing:1},
+ snooze:{e:'💤',name:'Snooze Note',desc:'Dazes all foes for a turn',price:10,battle:'daze'},
+ pie:{e:'🥧',name:'Apple Pie',desc:'+15 HP, +5 FP',heal:15,fp:5,dish:1},
+ stew:{e:'🍲',name:'Shroom Stew',desc:'+22 HP',heal:22,dish:1},
+ btea:{e:'🧋',name:'Honey Bubble Tea',desc:'+15 FP',fp:15,dish:1},
+ custard:{e:'🍮',name:'Custard',desc:'+12 HP, +12 FP',heal:12,fp:12,dish:1},
+ jam:{e:'🥫',name:'Moonberry Jam',desc:'+10 HP, +10 FP',heal:10,fp:10,dish:1},
+ omelet:{e:'🍳',name:'Omelette',desc:'+14 HP, +4 FP',heal:14,fp:4,dish:1},
+ curry:{e:'🍛',name:'Fire Curry',desc:'12 piercing dmg to one foe',battle:'one',dmg:12,dish:1},
+ feast:{e:'🍱',name:'Folded Feast',desc:'Full HP and FP',heal:999,fp:999,dish:1},
+ mistake:{e:'🥨',name:'Mistake',desc:'+2 HP, +2 FP',heal:2,fp:2,dish:1}
+};
+const RECIPES=[['apple','honey','pie'],['mush','mush','stew'],['honey','tea','btea'],['egg','milk','custard'],['berry','honey','jam'],['egg','mush','omelet'],['pepper','mush','curry'],['cake','pie','feast']];
+const BADGES={
+ power:{e:'💪',name:'Power Plus',desc:'+1 damage on Jump and Hammer',bp:3,price:40},
+ defend:{e:'🛡️',name:'Defend Plus',desc:'Take 1 less damage',bp:3,price:40},
+ hpplus:{e:'❤️',name:'HP Plus',desc:'+5 max HP',bp:2,price:25},
+ fpplus:{e:'🌸',name:'FP Plus',desc:'+5 max FP',bp:2,price:25},
+ lucky:{e:'🍀',name:'Lucky Clover',desc:'Enemies miss 15% of the time',bp:1,price:15},
+ purse:{e:'👛',name:'Coin Purse',desc:'+50% coins from battles',bp:1,price:12},
+ quick:{e:'⚡',name:'Quick Draw',desc:'Always get a First Strike',bp:1,price:10},
+ starlit:{e:'🌠',name:'Starlit',desc:'+50% Moon Energy',bp:1,price:20},
+ saver:{e:'🔋',name:'FP Saver',desc:'Specials and partner moves cost 1 less FP',bp:3},
+ regen:{e:'🌱',name:'Happy Heart',desc:'+1 HP each turn',bp:2},
+ flower:{e:'🌼',name:'Happy Flower',desc:'+1 FP each turn',bp:2},
+ spike:{e:'🧤',name:'Spike Mitts',desc:'Jump on spiky foes safely',bp:1},
+ feather:{e:'🪶',name:'Feather Hammer',desc:'Hammer can hit flying foes',bp:1},
+ pierce:{e:'🎯',name:'Pin Point',desc:'Jump and Hammer ignore defence',bp:4},
+ chef:{e:'🥄',name:'Gourmet',desc:'Food heals 50% more',bp:1},
+ nightowl:{e:'🌙',name:'Night Owl',desc:'+1 damage in night battles',bp:2,price:30},
+ sunny:{e:'🌞',name:'Sunny Side',desc:'+1 HP each turn in day battles',bp:1,price:25},
+ flipper:{e:'🔄',name:'Card Sharp',desc:'Flipping foes lose their defence when they flip',bp:1},
+ encore:{e:'🎵',name:'Encore',desc:'Rhythm and timing zones are wider',bp:1,price:18},
+ pilot:{e:'🧭',name:'Ace Pilot',desc:'Plane coins are worth 3 and storms can\'t hurt you',bp:1}
+};
+const PARTNERS={
+ shelby:{e:'🐢',name:'Shelby',field:'rock',fdesc:'Shell Dash: smashes 🪨 boulders',bio:'Laminated turtle, your oldest friend. Strong against crowds.'},
+ plume:{e:'🕊️',name:'Plume',field:'pad',fdesc:'Fold Plane: at a 🛫 pad, fold a paper plane and fly over the chasm',bio:'A paper dove and ace pilot. Hits flying foes hard.'},
+ pip:{e:'🐭',name:'Pip',field:'hole',fdesc:'Squeeze: crawls through 🕳️ holes to open the latch',bio:'Tiny mouse, sharp teeth. Ignores defence.'},
+ splotch:{e:'🐙',name:'Splotch',field:'ink',fdesc:'Ink: paints ┅ bridges, drinks ⚫ ink blots and paints 🏺 urns',bio:'An octopus made of ink-stained napkins. Floods the stage with ink.'}
+};
+const PMOVES={
+ shelby:[{n:'🐢 Bonk',fp:0,cmd:'timing',dmg:2,bonus:1,tgt:'ground'},{n:'🌀 Shell Toss',fp:2,cmd:'mash',dmg:1,bonus:2,tgt:'allground',d:'mash, hits all ground foes'},{n:'🛡️ Shell Shield',fp:2,fx:'shield',d:'blocks the next hit'}],
+ plume:[{n:'🕊️ Dive',fp:0,cmd:'timing',dmg:2,bonus:1,tgt:'one',preferFly:1,flyx:1},{n:'✈️ Paper Squadron',fp:3,cmd:'rhythm',notes:5,dmg:1,pierce:1,tgt:'rand',d:'rhythm: each beat = 1 piercing hit'},{n:'🌬️ Tailwind',fp:2,fx:'tail',d:'Dot\'s next 2 Jumps bounce 3 times'}],
+ pip:[{n:'🧀 Nibble',fp:0,cmd:'timing',dmg:1,hits:2,bh:1,pierce:1,tgt:'one'},{n:'🐭 Scurry Swarm',fp:3,cmd:'seq',len:5,dmg:1,pierce:1,tgt:'rand',daze:1,d:'arrows; perfect dazes all'},{n:'🍪 Snack',fp:1,cmd:'timing',fx:'heal',amt:5,bonus:3,d:'heal Dot'}],
+ splotch:[{n:'🖋️ Ink Jab',fp:0,cmd:'timing',dmg:2,bonus:2,tgt:'one'},{n:'🌊 Ink Flood',fp:4,cmd:'hold',dmg:2,bonus:2,tgt:'all',blind:1,d:'hold, hits all and blinds them'},{n:'🧽 Absorb',fp:2,fx:'absorb',d:'-1 defence for good, Dot +3 HP'}]
+};
+const POWERS=[
+ {k:'refresh',e:'❤️',name:'Moonlit Refresh',se:1,desc:'Restore 10 HP and 10 FP'},
+ {k:'lullaby',e:'🎶',name:'Lullaby',se:1,desc:'Daze every foe (bosses for a turn)'},
+ {k:'storm',e:'🌠',name:'Shooting Stars',se:2,desc:'6 piercing damage to all (mash for more)'},
+ {k:'ice',e:'🌗',name:'Eclipse Veil',se:2,desc:'Block the next 3 hits'},
+ {k:'nova',e:'🌕',name:'Full Moon',se:3,desc:'12 piercing damage to all'}
+];
+const SHARDS=['Waxing','First Quarter','Gibbous','Last Quarter'];
+const SHOPS={nutmeg:['apple','honey','mush','tea','egg','milk','cake','pop','pepper','snooze'],pinella:['lucky','purse','quick','starlit','hpplus','fpplus','power'],gilda:['mush','tea','berry','cake','pop','pepper','snooze','apple','honey'],batsy:['nightowl','sunny','encore','defend']};
+const TWINKLE=[['spike',2],['regen',3],['flower',3],['feather',3],['flipper',4],['saver',6],['pierce',9]];
+const THEMES={
+ town:{sky:'linear-gradient(#ffb48a,#ffe6c8)',hill:['#9bd36a','#7cc157'],ground:'linear-gradient(#8bc34a,#6a9a35 20%,#a77b4f 21%,#8a6236)',far:['☁️','🌇','☁️'],deco:['🌳','🏡','🌷','🏠','🌻','🌲','🏘️']},
+ runway:{sky:'linear-gradient(#8fd3ff,#f2fbff)',hill:['#b9e08a','#a1d06c'],ground:'linear-gradient(#a9c75a,#86a33f 20%,#9c7448 21%,#7d5a33)',far:['☁️','🎈','☁️'],deco:['🌾','🚩','🌻','🏚️','🌾','📮']},
+ grove:{sky:'linear-gradient(#5fb0a0,#cfeedd)',hill:['#4c8a4a','#3b733a'],ground:'linear-gradient(#5d9a3c,#46792d 20%,#7a5a3a 21%,#5c4229)',far:['☁️','🌤️'],deco:['🌲','🌳','🍄','🌿','🌲','🪵']},
+ lake:{sky:'linear-gradient(#7fc8ff,#eaf7ff)',hill:['#6fb6d8','#5aa2c6'],ground:'linear-gradient(#b7d68a,#94b866 20%,#7a6a5a 21%,#5c5048)',far:['⛵','☁️','🌥️'],deco:['🌾','🪨','🎋','🌿','🛶','🌾']},
+ market:{sky:'linear-gradient(#ff9e7a,#ffe0b8)',hill:['#d9a35f','#c98f4b'],ground:'linear-gradient(#d8b07a,#c29660 20%,#a07748 21%,#835f36)',far:['🏮','☁️','🏮'],deco:['🏮','⛺','🏪','🎪','🏮','🛒']},
+ heights:{sky:'linear-gradient(#a9d8ff,#ffffff)',hill:['#e6f1ff','#d0e2f7'],ground:'linear-gradient(#ffffff,#e6eef7 20%,#a7b8c9 21%,#8597aa)',far:['☁️','🏔️','☁️'],deco:['☁️','🎐','🪁','☁️','🏳️','🌬️']},
+ observ:{sky:'linear-gradient(#3a3f7a,#9aa0d8)',hill:['#5b5f9a','#4a4e88'],ground:'linear-gradient(#8a8fc0,#6f74a6 20%,#4a4e75 21%,#35385a)',far:['🪐','🌙','✨'],deco:['🔭','🏛️','✨','📡','🔭','🗺️']},
+ bridge:{sky:'linear-gradient(#ff8a65,#6a4c93)',hill:['#7a5a9a','#684a88'],ground:'linear-gradient(#a08070,#86685a 20%,#5c4a44 21%,#433632)',far:['🌅','☁️','🌄'],deco:['🏮','⛩️','🪨','🌉','🏮','🗿']},
+ palace:{sky:'linear-gradient(#1a1a32,#4a3a6a)',hill:['#2c2c48','#22223a'],ground:'linear-gradient(#6a6a8a,#55557a 20%,#3a3a58 21%,#282843)',far:['🌑','✨','🌌'],deco:['🕯️','⛓️','🖼️','🗿','🕯️','🪞']}
+};
+/* area spec:
+ npcs [x,id,emoji,name,when('d'|'n')]; foes [x,'k,k',when]; blocks [x,y,content,when]; plats [x,y] moon platforms (solid only at night)
+ obs [x,kind,id,arg] kind: rock | hole | pad(arg=landing x) | gap | blot | mgate(night only) | sgate(day only) | gate(arg=flag)
+*/
+const AREAS={
+town:{name:'Foldwick at Dusk',theme:'town',song:'town',w:2600,stage:0,
+ npcs:[[400,'elder','👴','Elder Crease'],[640,'tilly','👧','Tilly'],[880,'nutmeg','🐿️','Nutmeg (Items)'],[1120,'pinella','🦚','Pinella (Badges)'],[1400,'twinkle','🧙','Twinkle (Star Pieces)'],[1680,'mayor','🐷','Mayor Oinkley'],[1950,'dial','🌗','Moon Dial'],[2200,'nightcat','🐈','Midnight the cat','n']],
+ foes:[],blocks:[[1260,130,'save'],[540,120,'coin'],[2080,120,'apple']],plats:[[2300,60],[2390,170]],stars:[[2470,300]],obs:[],
+ doors:[[2540,'runway',90,'🚪']]},
+runway:{name:'Paperfield Runway',theme:'runway',song:'runway',w:3200,stage:0,
+ npcs:[[420,'plume','🕊️','Plume'],[2140,'windsock','🐧','Captain Gust']],
+ foes:[[780,'cricket'],[1000,'chip,cricket'],[2300,'dart,chip'],[2550,'rat,dart']],
+ blocks:[[620,120,'apple'],[670,120,'coin'],[1120,130,'save'],[2420,150,'b:lucky'],[2700,130,'save']],plats:[],stars:[[1700,250]],
+ obs:[[880,'rock','r1'],[1200,'pad','p1',1950]],
+ doors:[[30,'town',2450,'🚪'],[3130,'grove',90,'🚪','kitedown']],boss:[2950,'kite']},
+grove:{name:'Gloomgrove',theme:'grove',song:'grove',w:3200,stage:1,
+ npcs:[[330,'sundial','🌗','Moon Dial'],[560,'fawn','🦌','Fawnley'],[1180,'pip','🐭','Pip','n'],[1700,'mothwick','🦋','Mothwick','n'],[2530,'sundial2','🌗','Moon Dial']],
+ foes:[[800,'badger'],[1000,'shroom,ladybug'],[1500,'snail,badger'],[2100,'ladybug,shroom'],[2450,'badger,snail,shroom']],
+ blocks:[[700,130,'save'],[1600,150,'k:candle'],[2250,130,'save'],[2300,150,'b:regen'],[920,120,'berry']],plats:[[1950,60],[2040,170]],stars:[[2120,300]],
+ obs:[[1350,'mgate','g1'],[1850,'hole','h1'],[2600,'sgate','g2']],
+ doors:[[30,'runway',3050,'🚪'],[3130,'lake',90,'🚪','stagdown']],boss:[2950,'stag']},
+lake:{name:'Inkfall Lake',theme:'lake',song:'lake',w:3300,stage:2,
+ npcs:[[400,'splotch','🐙','Splotch'],[1750,'mural','🖼️','Old Mural'],[1900,'urn1','🏺','Urn I'],[2000,'urn2','🏺','Urn II'],[2100,'urn3','🏺','Urn III'],[1200,'heron','🦩','Flossie']],
+ foes:[[700,'frog'],[1050,'inkfish,duck'],[1500,'otter,frog'],[2500,'swan,inkfish'],[2750,'otter,otter']],
+ blocks:[[1150,130,'save'],[1300,150,'k:candle'],[2650,130,'save'],[2400,150,'b:feather'],[950,120,'egg']],plats:[[1550,60]],stars:[[1600,190]],
+ obs:[[820,'gap','i1'],[1380,'blot','i2'],[2200,'gate','i3','urns'],[2900,'gap','i4']],
+ doors:[[30,'grove',3050,'🚪'],[3230,'market',90,'🚪','crocdown']],boss:[3120,'croc']},
+market:{name:'Lantern Market',theme:'market',song:'market',w:2800,stage:3,
+ npcs:[[380,'gilda','🦒','Gilda (Items)'],[620,'chef','🐻','Chef Bruin (Cooking)'],[860,'lou','🦙','Lamplighter Lou'],[1100,'batsy','🦇','Batsy (Night Badges)','n'],[1350,'marketdial','🌗','Moon Dial'],[1600,'kid','🧒','Little Folio','d'],[1850,'tortoise','🐢','Old Tortoise Tock'],[2100,'fortune','🔮','Madame Moth','n']],
+ foes:[],blocks:[[1240,130,'save'],[2300,120,'coin'],[2350,120,'tea']],plats:[[2450,60],[2540,170]],stars:[[2620,300]],obs:[],
+ doors:[[30,'lake',3150,'🚪'],[2730,'heights',90,'🚪']]},
+heights:{name:'Cloudfold Heights',theme:'heights',song:'heights',w:3600,stage:3,
+ npcs:[[350,'goatherd','🐑','Woolsey']],
+ foes:[[620,'eagle'],[1650,'goat,chime'],[1850,'storm,eagle'],[3000,'goat,storm'],[3250,'chime,eagle,goat']],
+ blocks:[[1550,130,'save'],[1600,150,'k:candle'],[2950,130,'save'],[3120,150,'b:power'],[520,120,'cake']],plats:[],stars:[[2100,320]],
+ obs:[[700,'pad','p2',1450],[2000,'pad','p3',2800],[3400,'rock','r2']],
+ doors:[[30,'market',2650,'🚪'],[3530,'observ',90,'🚪']]},
+observ:{name:'Starlit Observatory',theme:'observ',song:'observ',w:3300,stage:3,
+ npcs:[[350,'astra','🐹','Professor Orbit'],[600,'obsdial','🌗','Moon Dial'],[1700,'telescope','🔭','Great Telescope','n'],[1800,'obsdial2','🌗','Moon Dial']],
+ foes:[[850,'ufo'],[1150,'moonbug,alien'],[1550,'comet,ufo'],[2200,'bot,moonbug'],[2500,'alien,bot,comet']],
+ blocks:[[750,130,'save'],[2350,130,'save'],[2000,150,'b:defend'],[1250,120,'mush']],plats:[[1350,60],[1440,170],[1530,280]],stars:[[1610,410]],
+ obs:[[1000,'mgate','g3'],[1900,'sgate','g4'],[2650,'hole','h2']],
+ doors:[[30,'heights',3450,'🚪'],[3230,'bridge',90,'🚪','rascaldown']],boss:[3050,'rascal']},
+bridge:{name:'Twilight Bridge',theme:'bridge',song:'bridge',w:3400,stage:4,
+ npcs:[[400,'ferryman','🧓','Old Ferryman'],[2000,'mural2','🖼️','Twilight Mural'],[2150,'urn4','🏺','Urn IV'],[2250,'urn5','🏺','Urn V'],[2350,'urn6','🏺','Urn VI']],
+ foes:[[700,'card'],[1000,'coin,card'],[1550,'hourglass,coin'],[1800,'mask,card'],[3120,'hourglass,mask'],[3270,'card,coin,hourglass']],
+ blocks:[[600,130,'save'],[1650,130,'save'],[2400,130,'save'],[1700,130,'cake'],[1300,150,'b:encore']],plats:[[1200,60],[1290,170]],stars:[[1370,300]],
+ obs:[[850,'gap','i5'],[1400,'blot','i6'],[2450,'gate','i7','urns2'],[2580,'pad','p4',3060]],
+ doors:[[30,'observ',3150,'🚪'],[3370,'palace',90,'🚪']]},
+palace:{name:'Dusk Palace',theme:'palace',song:'palace',w:2800,stage:4,
+ npcs:[],
+ foes:[[600,'vamp'],[950,'wick,ghost'],[1450,'vamp,ghost'],[1800,'wick,vamp,ghost']],
+ blocks:[[420,130,'save'],[1300,130,'save'],[2150,130,'save'],[2200,130,'cake']],plats:[],stars:[],
+ obs:[[750,'blot','i8'],[1600,'rock','r3'],[2000,'hole','h3']],
+ doors:[[30,'bridge',3250,'🚪']],boss:[2500,'dusk']}
+};
+const AREAORDER=['town','runway','grove','lake','market','heights','observ','bridge','palace'];
+const BOSSTALK={
+ kite:['Tally-ho! I am the Kite Baron, lord of every breeze above Paperfield!','Duchess Dusk pays me in moonlight to keep the skies closed. A splendid deal, what?','Let us see how you fare against a fellow with no feet to stomp on!'],
+ stag:['...You walk in my grove by both sun and moon.','By day I am a stag. By night I am the grove itself, and bark does not bruise.','Show me you can tell the difference.'],
+ croc:['Mmmmrrgh. Mossjaw. This lake is my bath, and the Moon Shard is my rubber duck.','Ink keeps me hidden. When I go under, you will not find me.','Unless you are very, very clever. Which you are not.'],
+ rascal:['Heh heh! Rascal the Star Thief, at your service. Well. At MY service.','I nicked the moon for the Duchess, and every star I could reach. Shiny shiny.','Your pockets look heavy. Let me lighten them!'],
+ dusk:['So. The doodle from the old book has climbed all the way to my palace.','Day is too loud. Night is too honest. I want twilight. Forever. A world where nobody can read a single page.','I hold the moon itself, child. Kneel, or be folded into the dark.']
+};
+const BOSSDROP={kite:{up:'boots',msg:'👢 Super Boots! Jump power +1.'},stag:{up:'hammer',msg:'🔨 Super Hammer! Hammer power +1.'},croc:{bp:3,up:'boots',msg:'👢 Ultra Boots! Jump +1 and 🎖️ +3 BP!'},rascal:{up:'hammer',bp:3,msg:'🔨 Ultra Hammer! Hammer +1 and 🎖️ +3 BP!'}};
+const BOSSFLAG={kite:'kitedown',stag:'stagdown',croc:'crocdown',rascal:'rascaldown'};
+const STARTOTAL=(()=>{let n=3;for(const k in AREAS)n+=AREAS[k].stars.length;return n;})(); /* +3 quest rewards */
+const URNS={urns:{ids:['urn1','urn2','urn3'],ans:[0,2,1],hint:'🌹 → 🍋 → 🌊'},urns2:{ids:['urn4','urn5','urn6'],ans:[3,4,0],hint:'🍇 → 🍀 → 🍓'}};
+const COLOURS=['🔴 Red','🔵 Blue','🟡 Yellow','🟣 Purple','🟢 Green'];
+
+/* ---------- STATE / SAVES / SETTINGS ---------- */
+let S=null,mode='title',SLOT=0;
+const GAMEKEY='paperquest4';
+function newState(){return{area:'town',x:600,hp:10,mhp:10,fp:5,mfp:5,bp:3,boots:1,hammer:1,lvl:1,sp:0,coins:10,items:['apple','honey','mush'],badges:[],eq:[],party:['shelby'],pa:'shelby',key:{},q:{},shards:0,se:0,stars:0,starsUsed:0,recipes:[],flags:{},defeated:{},opened:{},visited:['town'],night:false,battles:0,time:0,candles:0};}
+const SKEY=n=>GAMEKEY+'_slot_'+n;
+function saveGame(){try{localStorage.setItem(SKEY(SLOT),JSON.stringify(S));}catch(e){}}
+function loadSlot(n){try{const d=localStorage.getItem(SKEY(n));return d?JSON.parse(d):null;}catch(e){return null;}}
+const SET={music:5,sfx:8,text:2};
+function loadSet(){try{Object.assign(SET,JSON.parse(localStorage.getItem(GAMEKEY+'_settings')||'{}'));}catch(e){}applySet();}
+function applySet(){VOL.music=SET.music/10;VOL.sfx=SET.sfx/10;TEXTDELAY=[45,30,15,0][SET.text];applyVol();}
+function saveSet(){try{localStorage.setItem(GAMEKEY+'_settings',JSON.stringify(SET));}catch(e){}applySet();}
+loadSet();
+async function settingsMenu(box,info){
+ const bars=v=>'■'.repeat(v)+'□'.repeat(10-v);
+ for(;;){
+  if(info)info.textContent='Select an option to change it.\nMusic and SFX cycle 0-10; text speed cycles Slow / Normal / Fast / Instant.';
+  const r=await chooser(box,[{label:`🎵 Music ${bars(SET.music)}`},{label:`🔊 SFX ${bars(SET.sfx)}`},{label:`💬 Text: ${['Slow','Normal','Fast','Instant'][SET.text]}`},{label:'↩️ Done'}],'v',false);
+  if(r<0||r===3)break;
+  if(r===0)SET.music=(SET.music+1)%11;if(r===1)SET.sfx=(SET.sfx+1)%11;if(r===2)SET.text=(SET.text+1)%4;saveSet();SFX.coin();
+ }
+}
+const BPused=()=>S.eq.reduce((a,k)=>a+BADGES[k].bp,0);
+const hasB=k=>S.eq.includes(k);
+const MHP=()=>S.mhp+(hasB('hpplus')?5:0);
+const MFP=()=>S.mfp+(hasB('fpplus')?5:0);
+const DEF=()=>hasB('defend')?1:0;
+const POW=()=>(hasB('power')?1:0)+(hasB('nightowl')&&B&&B.night?1:0);
+const cost=n=>n===0?0:hasB('saver')?Math.max(1,n-1):n;
+const nPowers=()=>Math.min(POWERS.length,S.shards+(S.shards>=4?1:0));
+function clampHP(){S.hp=Math.min(S.hp,MHP());S.fp=Math.min(S.fp,MFP());}
+function slotLabel(n){const d=loadSlot(n);if(!d)return`📄 Slot ${n+1}: (empty)`;return`📘 Slot ${n+1}: 🌙 ${d.shards}/4 · Lv ${d.lvl} · ${AREAS[d.area]?AREAS[d.area].name:'?'} · ${Math.round(d.time/60)} min${d.flags.won?' · ⭐ cleared':''}`;}
+
+/* ---------- TITLE ---------- */
+async function titleScreen(){
+ mode='title';show('title');Music.play('title');
+ const deco=$('tdeco');deco.innerHTML='';
+ [['🌙',110,50,70],['✨',260,90,40],['🧒',300,340,80],['🐢',380,360,56],['🕊️',220,300,50],['🐭',460,375,44],['🐙',530,350,58],['🦹',730,200,96],['✈️',820,110,60],['🌑',880,300,60]].forEach(([e,x,y,s])=>deco.appendChild(el('sprite emo cut bob',e,`left:${x}px;top:${y}px;font-size:${s}px;animation-delay:${Math.random()}s`)));
+ for(;;){
+  const any=[0,1,2].some(n=>loadSlot(n));
+  const opts=[{label:'📜 New Game'},{label:'📖 Continue',dis:!any},{label:'⚙️ Settings'}];if(DEBUG)opts.push({label:'🛠️ Debug: area select'});
+  const r=await chooser($('tmenu'),opts,'v',true);
+  if(r===2){$('tmenu').style.fontSize='20px';await settingsMenu($('tmenu'));$('tmenu').style.fontSize='';continue;}
+  if(r===3){$('tmenu').style.fontSize='17px';const c=await chooser($('tmenu'),AREAORDER.map(a=>({label:AREAS[a].name})).concat([{label:'Final boss'}]),'v',false);$('tmenu').style.fontSize='';if(c<0)continue;return c<AREAORDER.length?dbgArea(AREAORDER[c]):dbgFinal();}
+  $('tmenu').style.fontSize='18px';
+  const s=await chooser($('tmenu'),[0,1,2].map(n=>({label:slotLabel(n),dis:r===1&&!loadSlot(n)})),'v',false);
+  $('tmenu').style.fontSize='';
+  if(s<0)continue;SLOT=s;
+  if(r===0){if(loadSlot(s)){const c=await chooser($('tmenu'),[{label:'⚠️ Overwrite this slot'},{label:'↩️ Cancel'}],'v',false,1);if(c!==0)continue;}
+   S=newState();saveGame();await fold(async()=>{enterArea(S.area,S.x);});await intro();return;}
+  S=Object.assign(newState(),loadSlot(s));await fold(async()=>{enterArea(S.area,S.x);});toast('Welcome back! 📖');return;
+ }
+}
+async function intro(){
+ W.busy=true;
+ await say('Narrator','📜',['After the Grand Eraser crumbled, the Storybook enjoyed one long, lovely chapter of peace.','Then, one evening, the Moon vanished from the sky. The page got stuck at dusk: too dark to read, too bright to sleep.','Somewhere a voice laughed: Duchess Dusk, who wants a twilight that never ends, so nobody can ever read another page.','Dot and Shelby step outside. Only the old Moon Dials still work, flipping the page between day and night for anyone who turns them.','(←/→ move, Space jump, ↑ talk/doors, X partner ability, C notebook. Talk to Elder Crease to begin.)']);
+ W.busy=false;
+}
+
+/* ---------- WORLD ---------- */
+let W=null;const GROUND=90;
+function decoFor(A){const T=THEMES[A.theme];const out=[];let r=rng(A.w+A.name.length*7);for(let x=60;x<A.w-40;x+=170+Math.floor(r()*120)){const e=T.deco[Math.floor(r()*T.deco.length)];out.push([x,e,40+Math.floor(r()*90)]);}return out;}
+const when=w=>!w||(w==='n'?S.night:!S.night);
+function obsBlocks(o){
+ if(o.kind==='mgate')return !S.night;if(o.kind==='sgate')return S.night;if(o.kind==='gate')return !S.flags[o.arg];return true;}
+function obsRange(o){
+ switch(o.kind){case 'rock':return[o.x,o.x+70];case 'hole':return[o.x+40,o.x+100];case 'pad':return[o.x+70,o.arg-10];case 'gap':return[o.x,o.x+120];case 'blot':return[o.x,o.x+80];case 'mgate':case 'sgate':case 'gate':return[o.x,o.x+60];}return null;}
+function enterArea(name,x){
+ const A=AREAS[name],T=THEMES[A.theme];S.area=name;S.x=x;mode='world';show('world');Music.play(A.song+(S.night?'N':''));
+ if(!S.visited.includes(name))S.visited.push(name);
+ const w=$('world');w.querySelectorAll('.layer').forEach(l=>l.remove());
+ w.style.background=T.sky;$('areaName').textContent='📍 '+A.name+(S.night?' · 🌙 Night':' · ☀️ Day');
+ $('nightfx').style.display=S.night?'block':'none';
+ const far=el('layer');far.style.width=A.w+'px';
+ const farE=S.night?['🌙','✨','✨','⭐']:T.far;
+ farE.forEach((e,i)=>far.appendChild(el('sprite emo cut',e,`left:${150+i*Math.floor(A.w/3.6)}px;bottom:${e==='🏔️'||e==='🌄'||e==='🌅'?240:330+(i*37)%70}px;font-size:${e==='🏔️'?130:e==='✨'?36:70}px`)));
+ const hills=el('layer');hills.style.width=A.w+'px';
+ for(let i=0;i<A.w/250+2;i++){const h=120+((i*53)%90);hills.appendChild(el('hill','',`left:${i*250-60}px;width:${300+((i*37)%120)}px;height:${h}px;background:${T.hill[i%2]}`));}
+ const near=el('layer');near.style.width=A.w+'px';
+ near.appendChild(el('ground','',`left:0;width:${A.w}px;background:${T.ground}`));
+ const chasms=A.obs.filter(o=>o[1]==='pad').map(o=>[o[0]+70,o[3]-10]);
+ decoFor(A).filter(([x])=>!chasms.some(([a,b])=>x>a-60&&x<b)).forEach(([x,e,s])=>near.appendChild(el('sprite emo cut',e+'<div class="tab"></div>',`left:${x}px;bottom:${GROUND-4}px;font-size:${s}px;opacity:.95`)));
+ W={A,name,near,far,hills,ents:[],blocks:[],plats:[],coins:[],doors:[],obs:[],vx:0,vy:0,y:0,face:1,inv:0,onGround:true,busy:false,cam:0,plane:null};
+ A.doors.forEach(([dx,to,tx,e,lock])=>{const d=el('sprite emo cut',e+'<div class="tab"></div>',`left:${dx-30}px;bottom:${GROUND-4}px;font-size:70px`);near.appendChild(d);W.doors.push({x:dx,to,tx,e,lock,el:d});});
+ A.blocks.forEach(([bx,by,c,wh],i)=>{if(!when(wh))return;const id=name+'b'+i;const used=c!=='save'&&S.opened[id];const d=el('block emo '+(c==='save'?'save':used?'used':'q'),c==='save'?'💾':used?'':'❓',`left:${bx}px;bottom:${GROUND+by}px`);near.appendChild(d);W.blocks.push({id,x:bx,y:by,c,el:d});});
+ (A.plats||[]).forEach(([px,py])=>{const d=el('block moon emo'+(S.night?'':' ghost'),S.night?'🌙':'',`left:${px}px;bottom:${GROUND+py}px`);near.appendChild(d);if(S.night)W.plats.push({x:px,y:py,el:d});});
+ A.stars.forEach(([sx,sy],i)=>{const id=name+'s'+i;if(S.opened[id])return;const d=el('sprite emo cut bob','🌟',`left:${sx}px;bottom:${GROUND+sy}px;font-size:34px`);near.appendChild(d);W.coins.push({id,x:sx,y:sy,el:d,star:1});});
+ A.obs.forEach(([ox,kind,id,arg])=>{
+  const gone=(kind==='rock'||kind==='blot')&&S.opened[id];if(gone)return;
+  const o={x:ox,kind,id,arg};let html='',wd=80;
+  if(kind==='rock')html='<span style="font-size:80px">🪨</span>';
+  if(kind==='hole')html='<span style="font-size:34px;position:absolute;left:0;bottom:0">🕳️</span><span style="font-size:60px;position:absolute;left:44px;bottom:0;line-height:.9">🧱<br>🧱<br>🧱</span>';
+  if(kind==='pad'){wd=o.arg-ox;html=`<div class="chasm" style="left:70px;width:${o.arg-ox-80}px"></div><span style="font-size:54px;position:absolute;left:0;bottom:6px">🛫</span><span style="font-size:54px;position:absolute;left:${o.arg-ox-10}px;bottom:6px">🛬</span>`;}
+  if(kind==='gap'){wd=120;html=S.opened[id]?'<div class="bridge"></div>':'<div class="chasm" style="left:0;width:120px"></div><div class="outline"></div>';}
+  if(kind==='blot')html='<span style="font-size:96px;filter:brightness(0)">⚫</span>';
+  if(kind==='mgate')html=S.night?'<span style="font-size:70px;opacity:.35">🚧</span><span class="gsign">🌙</span>':'<span style="font-size:70px">🚧</span><span class="gsign">🌙</span>';
+  if(kind==='sgate')html=!S.night?'<span style="font-size:70px;opacity:.35">🚧</span><span class="gsign">☀️</span>':'<span style="font-size:70px">🚧</span><span class="gsign">☀️</span>';
+  if(kind==='gate')html=S.flags[arg]?'<span style="font-size:70px;opacity:.3">⛩️</span>':'<span style="font-size:70px">⛩️</span><span class="gsign">🔒</span>';
+  const d=el('obs emo cut',html,`left:${ox}px;bottom:${GROUND-6}px;width:${wd}px;height:10px`);if(kind==='pad'||kind==='gap'){d.classList.remove('cut');d.style.bottom='0px';d.style.height=GROUND+'px';}
+  near.appendChild(d);o.el=d;W.obs.push(o);});
+ A.npcs.forEach(([nx,id,e,nm,wh])=>{if(S.party.includes(id)||!when(wh))return;if(id==='nightcat'&&S.q.cat===2)return;const d=el('sprite emo cut',`<span class="flip bob">${e}</span><div class="tab"></div>`,`left:${nx-30}px;bottom:${GROUND-4}px;font-size:${id.startsWith('urn')?54:60}px`);near.appendChild(d);W.ents.push({type:'npc',id,e,name:nm,x:nx,el:d});if(id.startsWith('urn'))urnPaint(id,d);});
+ A.foes.forEach(([fx,g,wh],i)=>{const id=name+'f'+i;if(S.defeated[id]||!when(wh))return;const gl=g.split(',').map(k=>S.night&&FOES[k].nf?FOES[k].nf:k);const fo=FOES[gl[0]];const by=fo.fly?GROUND+50:GROUND-4;const d=el('sprite emo cut',`<span class="flip bob">${fo.e}</span><div class="tab"></div>`,`left:${fx-25}px;bottom:${by}px;font-size:54px`);near.appendChild(d);W.ents.push({type:'foe',id,g:gl,x:fx,x0:fx,el:d,dir:1,fly:fo.fly,spiky:fo.spiky||(fo.forms&&fo.forms[0].spiky)});});
+ if(A.boss){const[bx,bk]=A.boss;const id=name+'boss';if(!S.defeated[id]){const fo=FOES[bk];const d=el('sprite emo cut',`<span class="flip bob">${fo.e}</span><div class="tab"></div>`,`left:${bx-40}px;bottom:${GROUND-4+(fo.fly?60:0)}px;font-size:${fo.size}px`);near.appendChild(d);W.ents.push({type:'foe',id,g:[bk],x:bx,el:d,boss:true});}}
+ W.partnerEl=el('sprite emo cut',`<span class="flip">${PARTNERS[S.pa].e}</span><div class="tab"></div>`,`bottom:${GROUND-4}px;font-size:44px`);near.appendChild(W.partnerEl);W.px=x-60;
+ W.hero=el('sprite emo cut','<span class="flip">🧒</span><span class="pl"></span><div class="tab"></div>',`bottom:${GROUND-4}px;font-size:60px`);near.appendChild(W.hero);
+ W.prompt=el('prompt emo','💬','display:none');near.appendChild(W.prompt);
+ w.appendChild(far);w.appendChild(hills);w.appendChild(near);
+ updHUD();clearKeys();
+}
+function urnPaint(id,d){const c=S.flags['urn_'+id];if(c==null)return;d.firstChild.style.filter=['drop-shadow(0 0 0 red) hue-rotate(-30deg) saturate(3)','hue-rotate(180deg) saturate(2)','hue-rotate(20deg) saturate(3) brightness(1.3)','hue-rotate(250deg) saturate(2)','hue-rotate(80deg) saturate(2)'][c];d.querySelector('.tab').insertAdjacentHTML('beforebegin',`<div style="font-size:18px">${COLOURS[c].split(' ')[0]}</div>`);}
+function setPartnerEl(){if(W&&W.partnerEl)W.partnerEl.firstChild.textContent=PARTNERS[S.pa].e;updHUD();}
+function updHUD(){$('hHP').textContent=S.hp+'/'+MHP();$('hFP').textContent=S.fp+'/'+MFP();$('hSP').textContent=S.sp+'/60';$('hC').textContent=S.coins;$('hL').textContent=S.lvl;$('hPa').textContent=PARTNERS[S.pa].e+(S.party.length>1?'+'+(S.party.length-1):'');$('crayons').textContent='🌙'+S.shards+'/4';$('hStar').textContent=S.stars;$('hTime').textContent=S.night?'🌙':'☀️';}
+function popAt(x,y,e){const d=el('pop emo cut',e,`left:${x}px;bottom:${y}px`);W.near.appendChild(d);setTimeout(()=>d.remove(),1000);}
+function giveItem(k,quiet){if(S.items.length>=16){toast('Bag is full! (16 max)');return false;}S.items.push(k);if(!quiet)toast(`Got ${ITEMS[k].e} ${ITEMS[k].name}!`);SFX.item();return true;}
+function giveBadge(k){if(S.badges.includes(k))return;S.badges.push(k);toast(`🎖️ Got badge ${BADGES[k].e} ${BADGES[k].name}! (wear it in the Notebook)`,2600);SFX.lvl();}
+function giveStar(){S.stars++;SFX.lvl();toast(`🌟 Star Piece! (${S.stars}/${STARTOTAL})`);updHUD();}
+function hitBlock(b){
+ b.el.classList.remove('bump');void b.el.offsetWidth;b.el.classList.add('bump');SFX.bump();
+ if(b.c==='save'){S.hp=MHP();S.fp=MFP();saveGame();toast(`💾 Saved to slot ${SLOT+1}! HP and FP restored.`);SFX.heal();updHUD();return;}
+ if(S.opened[b.id])return;S.opened[b.id]=1;b.el.className='block used bump';b.el.textContent='';
+ const X=b.x+8,Y=GROUND+b.y+50;
+ if(b.c==='coin'){S.coins+=5;SFX.coin();popAt(X,Y,'🪙');toast('+5 coins');}
+ else if(b.c==='k:candle'){S.candles++;popAt(X,Y,'🕯️');SFX.lvl();toast(`🕯️ Found a Moonwax Candle! (${S.candles}/3)${S.q.lou?'':' Someone in Lantern Market might want these.'}`,2600);}
+ else if(b.c.startsWith('b:')){const k=b.c.slice(2);popAt(X,Y,BADGES[k].e);giveBadge(k);}
+ else{popAt(X,Y,ITEMS[b.c].e);giveItem(b.c);}
+ updHUD();
+}
+const HW=36,HH=60;
+function nearObs(){for(const o of W.obs){
+  if(o.kind==='pad'){if(S.x>o.x-60&&S.x<o.x+80)return o;if(S.x>o.arg-30&&S.x<o.arg+90)return o;continue;}
+  if(o.kind==='gap'&&S.opened[o.id])continue;
+  if((o.kind==='mgate'||o.kind==='sgate'||o.kind==='gate')&&!obsBlocks(o))continue;
+  const c=o.kind==='hole'?o.x+20:o.kind==='gap'?o.x+60:o.x+35;const reach=o.kind==='gap'?120:o.kind==='rock'||o.kind==='blot'?100:80;if(Math.abs(S.x+18-c)<reach)return o;}return null;}
+function blockedBy(o){if(o.kind==='gap'&&S.opened[o.id])return false;if(o.kind==='pad'&&W.plane)return false;return obsBlocks(o);}
+function obsHint(o){
+ if(o.kind==='mgate')return'🌙 A gate of solid daylight. It fades away at night. Find a 🌗 Moon Dial!';
+ if(o.kind==='sgate')return'☀️ A gate of solid night-shadow. It melts in daylight. Find a 🌗 Moon Dial!';
+ if(o.kind==='gate')return'⛩️ Sealed. The 🏺 urns nearby must be painted to match the 🖼️ mural.';
+ const kind=o.kind==='gap'||o.kind==='blot'?'ink':o.kind;const P=Object.values(PARTNERS).find(p=>p.field===kind);
+ return`${P.e} Press X: ${P.fdesc}${S.party.some(p=>PARTNERS[p].field===kind)?'':' (you need a new partner for this)'}`;}
+function worldStep(){
+ if(mode!=='world'||!W||W.busy||dialogOpen)return;
+ if(W.plane){planeStep();return;}
+ const A=W.A;let k;let interact=false,jumpP=false,menu=false,abil=false;
+ while((k=takeKey())!==undefined){if(k==='up')interact=true;if(k==='a')jumpP=true;if(k==='menu')menu=true;if(k==='b')abil=true;}
+ if(menu){pauseMenu();return;}
+ if(abil){useAbility();return;}
+ const sp=4.6;W.vx=(keys.left?-sp:0)+(keys.right?sp:0);
+ if(W.vx)W.face=W.vx>0?1:-1;
+ if(jumpP&&W.onGround){W.vy=13;W.onGround=false;SFX.jump();}
+ let nx=Math.max(10,Math.min(A.w-50,S.x+W.vx));
+ const solids=W.blocks.concat(W.plats);
+ for(const b of solids){if(W.y+HH>b.y+4&&W.y<b.y+44&&nx+HW>b.x&&nx<b.x+48){nx=S.x;}}
+ for(const o of W.obs){if(!blockedBy(o))continue;const r=obsRange(o);if(!r)continue;if(nx+HW>r[0]&&nx<r[1]){nx=S.x;if(!W.hintT||performance.now()-W.hintT>4000){W.hintT=performance.now();toast(obsHint(o),2600);}}}
+ S.x=nx;
+ W.vy-=0.7;let ny=W.y+W.vy;W.onGround=false;
+ for(const b of solids){const ov=S.x+HW>b.x+4&&S.x<b.x+44;if(!ov)continue;
+  if(W.vy>0&&W.y+HH<=b.y+1&&ny+HH>b.y){ny=b.y-HH;W.vy=-1;if(b.c)hitBlock(b);else SFX.bump();}
+  else if(W.vy<=0&&W.y>=b.y+48-1&&ny<b.y+48){ny=b.y+48;W.vy=0;W.onGround=true;}}
+ if(ny<=0){ny=0;W.vy=0;W.onGround=true;}
+ W.y=ny;
+ for(const c of W.coins){if(!c.got&&Math.abs(S.x+18-(c.x+15))<30&&Math.abs(W.y+30-(c.y+15))<40){c.got=1;S.opened[c.id]=1;c.el.remove();if(c.star)giveStar();else{S.coins++;SFX.coin();}updHUD();}}
+ W.px+=((S.x-50*W.face)-W.px)*0.08;W.partnerEl.style.left=W.px+'px';W.partnerEl.firstChild.style.transform=`rotateY(${W.face>0?180:0}deg)`;
+ if(W.inv>0)W.inv--;
+ let near=null;
+ for(const e of W.ents){
+  if(e.type==='foe'&&!e.boss){e.x+=e.dir*0.8;if(Math.abs(e.x-e.x0)>70)e.dir*=-1;e.el.style.left=(e.x-25)+'px';e.el.firstChild.style.transform=`rotateY(${e.dir>0?180:0}deg)`;}
+  const dx=Math.abs((S.x+18)-e.x);
+  if(e.type==='npc'&&dx<(e.id.startsWith('urn')?45:60)&&(!near||dx<Math.abs(S.x+18-near.x)))near=e;
+  if(e.type==='foe'&&W.inv===0){
+   if(e.boss&&dx<170){startBoss(e);return;}
+   const ey=e.fly?50:0;if(dx<40&&W.y<ey+50&&W.y+HH>ey){const first=hasB('quick')||(W.vy<0&&W.y>ey+15&&!(e.spiky&&!hasB('spike')));startBattle(e,first);return;}}
+ }
+ let door=null;for(const d of W.doors){if(Math.abs(S.x+18-d.x)<40)door=d;}
+ const ob=!near&&!door?nearObs():null;
+ if(near||door){W.prompt.style.display='block';W.prompt.style.left=((near?near.x:door.x)-12)+'px';W.prompt.style.bottom=(GROUND+(near?75:90))+'px';W.prompt.textContent=near?(near.id.includes('dial')?'🔄':'💬'):'⬆️';}
+ else if(ob){W.prompt.style.display='block';W.prompt.style.left=((ob.kind==='pad'&&S.x>ob.arg-40?ob.arg:ob.x)+10)+'px';W.prompt.style.bottom=(GROUND+90)+'px';W.prompt.textContent='❕';}
+ else W.prompt.style.display='none';
+ if(interact&&near)talk(near);else if(interact&&door)useDoor(door);
+ drawHero();
+}
+function drawHero(){
+ W.hero.style.left=S.x-12+'px';W.hero.style.bottom=(GROUND-4+W.y)+'px';
+ W.hero.firstChild.style.transform=`rotateY(${W.face>0?0:180}deg) rotate(${W.vx&&W.onGround&&!W.plane?Math.sin(performance.now()/80)*5:0}deg)`;
+ W.hero.style.opacity=W.inv>0&&(W.inv>>2)%2?0.4:1;
+ W.cam=Math.max(0,Math.min(W.A.w-960,S.x-460));
+ W.near.style.transform=`translateX(${-W.cam}px)`;W.hills.style.transform=`translateX(${-W.cam*0.5}px)`;W.far.style.transform=`translateX(${-W.cam*0.2}px)`;
+}
+/* ---------- PAPER PLANE ---------- */
+function startPlane(o,dir){
+ const P=W.plane={dir,end:dir>0?o.arg+10:o.x-HW-10,vy:0,got:0,items:[],o};
+ const a=o.x+80,b=o.arg-20,R=rng(o.x*7+(dir>0?1:2));
+ for(let x=a+40;x<b-30;x+=60){const y=150+Math.sin((x-a)/120)*90+(R()-.5)*30;const haz=R()<.18&&x>a+150;
+  const d=el('sprite emo cut'+(haz?'':' bob'),haz?'🌩️':'🪙',`left:${x}px;bottom:${GROUND+(haz?y+70:y)}px;font-size:${haz?52:30}px`);W.near.appendChild(d);P.items.push({x,y:haz?y+70:y,haz,el:d});}
+ W.y=130;W.vy=0;W.face=dir;W.hero.querySelector('.pl').textContent='✈️';W.hero.classList.add('flying');W.partnerEl.style.display='none';
+ Music.play('plane');SFX.plane();toast('✈️ Hold ↑ or Space to climb, let go to glide. Grab 🪙, dodge 🌩️!',3000);clearKeys();
+}
+function planeStep(){
+ const P=W.plane;let k;while((k=takeKey())!==undefined){}
+ const up=keys.up||keys.a;P.vy+=up?.42:-.2;P.vy=Math.max(-4,Math.min(4,P.vy));W.y+=P.vy;
+ if(W.y<15){W.y=15;P.vy=2.5;}if(W.y>330){W.y=330;P.vy=0;}
+ S.x+=P.dir*5.5;if(W.inv>0)W.inv--;
+ for(const it of P.items){if(it.done)continue;if(Math.abs(S.x+18-(it.x+15))<34&&Math.abs(W.y+30-(it.y+15))<38){
+  if(it.haz){if(W.inv)continue;it.done=1;W.inv=40;if(hasB('pilot')){SFX.guard();toast('🧭 Ace Pilot! The storm can\'t touch you.');}else{S.hp=Math.max(1,S.hp-1);SFX.hurt();toast('⚡ Zapped! -1 HP');}updHUD();}
+  else{it.done=1;it.el.remove();P.got++;const v=hasB('pilot')?3:1;S.coins+=v;SFX.coin();updHUD();}}}
+ for(const c of W.coins){if(!c.got&&Math.abs(S.x+18-(c.x+15))<34&&Math.abs(W.y+30-(c.y+15))<44){c.got=1;S.opened[c.id]=1;c.el.remove();giveStar();}}
+ W.px=S.x;
+ if((P.dir>0&&S.x>=P.end)||(P.dir<0&&S.x<=P.end)){S.x=P.end;landPlane();}
+ drawHero();
+}
+async function landPlane(){
+ const P=W.plane;W.plane=null;W.busy=true;P.items.forEach(i=>i.el.remove());
+ const steps=12,y0=W.y;for(let i=1;i<=steps;i++){W.y=y0*(1-i/steps);drawHero();await sleep(25);}
+ W.y=0;W.vy=0;W.hero.querySelector('.pl').textContent='';W.hero.classList.remove('flying');W.partnerEl.style.display='';W.px=S.x-50*P.dir;
+ Music.play(W.A.song+(S.night?'N':''));SFX.bump();
+ const n=P.items.filter(i=>!i.haz).length;toast(`🛬 Landed! Collected ${P.got}/${n} 🪙`);
+ if(P.got>=10)S.flags.ace=1;S.flags['flew_'+P.o.id]=1;
+ W.busy=false;clearKeys();
+}
+async function toggleNight(n){
+ W.busy=true;await say(n.name,'🌗',S.night?'The dial points to the moon. Turn it to bring back the DAY?':'The dial points to the sun. Turn it to bring the NIGHT?');
+ const r=await ask(n.name,'🌗',S.night?'Turn the Moon Dial to day?':'Turn the Moon Dial to night?',['🔄 Turn it','✋ Leave it'],0);
+ if(r!==0){W.busy=false;return;}
+ S.night=!S.night;(S.night?SFX.night:SFX.day)();const x=S.x;
+ await fold(async()=>{enterArea(S.area,x);});toast(S.night?'🌙 Night falls. Moonlight platforms appear and night creatures stir...':'☀️ The page flips to day.',2600);
+ if(!S.flags.dialtip){S.flags.dialtip=1;W.busy=true;await say('Shelby','🐢',['Whoa! Everything changed! At night, some enemies turn into scarier night forms, but they give more Star Points.','Some gates only open by day, others only by night. And look for 🌙 moonlight platforms!']);W.busy=false;}
+ saveGame();
+}
+async function useAbility(){
+ const o=nearObs();const P=PARTNERS[S.pa];
+ if(!o||o.kind==='mgate'||o.kind==='sgate'||o.kind==='gate'){W.busy=true;SFX.menu();if(o)toast(obsHint(o),2600);else toast(`${P.e} ${P.name}: ${P.fdesc}. Nothing to use it on here.`);await sleep(300);W.busy=false;return;}
+ const need=o.kind==='gap'||o.kind==='blot'?'ink':o.kind;let who=S.party.find(p=>PARTNERS[p].field===need);
+ if(!who){toast(`Nobody in your party can do that yet.`);SFX.back();return;}
+ W.busy=true;if(who!==S.pa){S.pa=who;setPartnerEl();toast(`${PARTNERS[who].e} ${PARTNERS[who].name} steps up!`);await sleep(500);}
+ const pe=W.partnerEl;pe.style.transition='left .3s,bottom .3s';
+ const r=obsRange(o),left=r?S.x<r[0]:true;
+ if(o.kind==='rock'){pe.style.left=(o.x-30)+'px';await sleep(350);SFX.hit();SFX.bump();o.el.style.transition='transform .4s,opacity .4s';o.el.style.transform='scale(1.4) rotate(30deg)';o.el.style.opacity='0';await sleep(400);o.el.remove();W.obs=W.obs.filter(q=>q!==o);S.opened[o.id]=1;toast('💥 The boulder crumbles!');}
+ else if(o.kind==='hole'){pe.style.left=(o.x)+'px';pe.style.bottom=(GROUND-30)+'px';await sleep(500);SFX.door();
+  await fold(async()=>{S.x=left?r[1]+20:o.x-50;W.px=S.x;});pe.style.bottom=(GROUND-4)+'px';toast('🐭 Pip squeezes through and opens the latch for you!');}
+ else if(o.kind==='pad'){const dir=S.x<o.x+100?1:-1;pe.style.transition='';W.busy=false;
+  SFX.item();toast('🕊️ Plume folds a paper plane! ✈️');await sleep(300);startPlane(o,dir);return;}
+ else if(o.kind==='gap'){pe.style.left=(o.x+30)+'px';await sleep(350);for(let i=0;i<3;i++){SFX.tick();await sleep(120);}S.opened[o.id]=1;o.el.innerHTML='<div class="bridge"></div>';SFX.item();toast('🐙 Splotch paints a bridge out of ink!');}
+ else if(o.kind==='blot'){pe.style.left=(o.x-20)+'px';await sleep(350);o.el.style.transition='transform .8s,opacity .8s';o.el.style.transform='scale(.1)';o.el.style.opacity='0';for(let i=0;i<4;i++){tone(300-i*40,.12,'sine',.12);await sleep(150);}o.el.remove();W.obs=W.obs.filter(q=>q!==o);S.opened[o.id]=1;toast('🐙 Slurp! Splotch drinks the whole ink blot.');}
+ pe.style.transition='';W.busy=false;clearKeys();
+}
+async function useDoor(d){
+ if(d.lock&&!S.flags[d.lock]){W.busy=true;await say('Hmm','🔒','The way is blocked. The boss of this area must be beaten first.');W.busy=false;return;}
+ W.busy=true;await fold(async()=>{enterArea(d.to,d.tx);});saveGame();toast('📍 '+AREAS[d.to].name+' (autosaved)');
+}
+async function shop(n,list){
+ for(;;){
+  const opts=list.filter(k=>!(BADGES[k]&&S.badges.includes(k))).map(k=>{
+   if(BADGES[k])return{k,label:`${BADGES[k].e} ${BADGES[k].name} ${BADGES[k].price}🪙 <small>(${BADGES[k].bp} BP: ${BADGES[k].desc})</small>`,price:BADGES[k].price};
+   return{k,label:`${ITEMS[k].e} ${ITEMS[k].name} ${ITEMS[k].price}🪙 <small>(${ITEMS[k].desc})</small>`,price:ITEMS[k].price};});
+  opts.push({label:'👋 Bye'});
+  const r=await listDialog(n,`What'll it be? You have 🪙 ${S.coins}.`,opts,opts.length-1);
+  if(r<0||r===opts.length-1)break;const o=opts[r];
+  if(S.coins<o.price){await say(n.name,n.e,'A little light on coins, friend!');continue;}
+  if(BADGES[o.k]){S.coins-=o.price;giveBadge(o.k);}
+  else if(giveItem(o.k))S.coins-=o.price;
+  updHUD();
+ }
+}
+async function listDialog(n,q,opts,sug){
+ dialogOpen=true;const d=$('dialog');d.style.display='block';d.querySelector('.por').textContent=n.e;d.querySelector('.nm').textContent=n.name;d.querySelector('.tx').innerHTML=q;d.querySelector('.more').style.visibility='hidden';
+ const c=$('choices');c.style.flexDirection='column';c.style.maxHeight='330px';c.style.overflow='hidden';d.style.top='auto';
+ const r=await chooser(c,opts,'v',false,sug,i=>{const kids=c.children;if(kids[i])kids[i].scrollIntoView({block:'nearest'});});
+ c.style.flexDirection='';c.style.maxHeight='';d.style.display='none';dialogOpen=false;clearKeys();return r;
+}
+function cookResult(a,b){for(const[x,y,r]of RECIPES){if((a===x&&b===y)||(a===y&&b===x))return r;}return 'mistake';}
+async function cooking(n){
+ for(;;){
+  const ings=S.items.map((k,i)=>({k,i})).filter(o=>ITEMS[o.k].ing);
+  if(ings.length<2){await say(n.name,n.e,'You need at least two ingredients. Fruit, shrooms, eggs, milk, honey, tea, peppers... and cake, of course.');return;}
+  const r1=await listDialog(n,'Pick the FIRST ingredient (X to stop):',ings.map(o=>({label:`${ITEMS[o.k].e} ${ITEMS[o.k].name}`})));if(r1<0)return;
+  const rest=ings.filter((o,j)=>j!==r1);
+  const r2=await listDialog(n,`${ITEMS[ings[r1].k].e} + ... pick the SECOND ingredient:`,rest.map(o=>({label:`${ITEMS[o.k].e} ${ITEMS[o.k].name}`})));if(r2<0)continue;
+  const a=ings[r1],b=rest[r2];const res=cookResult(a.k,b.k);
+  S.items=S.items.filter((k,i)=>i!==a.i&&i!==b.i);S.items.push(res);
+  const isNew=res!=='mistake'&&!S.recipes.includes(res);if(isNew)S.recipes.push(res);
+  for(let i=0;i<4;i++){SFX.tick();await sleep(150);}SFX.item();
+  await say(n.name,n.e,[`*sizzle sizzle* Voilà: ${ITEMS[res].e} ${ITEMS[res].name}! (${ITEMS[res].desc})`,isNew?`A new recipe for your notebook! (${S.recipes.length}/${RECIPES.length})`:res==='mistake'?'Hmm. That one didn\'t quite work. Still edible!':'A classic.']);
+  if(S.recipes.length>=4&&!S.q.chef){S.q.chef=2;await say(n.name,n.e,'Four recipes! You\'re a real cook now. Take my Gourmet badge: food heals 50% more.');giveBadge('chef');}
+ }
+}
+function joinParty(n,k,msg){S.party.push(k);n.el.remove();W.ents=W.ents.filter(e=>e!==n);SFX.lvl();toast(msg,2600);updHUD();}
+async function urnTalk(n){
+ const set=Object.entries(URNS).find(([,u])=>u.ids.includes(n.id));const [sk,U]=set;
+ if(S.flags[sk]){await say(n.name,'🏺','The urn glows softly. The gate is open.');return;}
+ if(!S.party.includes('splotch')){await say(n.name,'🏺','A plain paper urn. If only you had some ink to paint it...');return;}
+ const i=U.ids.indexOf(n.id);
+ const r=await ask('Splotch','🐙',`What colour should I squirt on ${n.name}?`,COLOURS.slice(0,sk==='urns'?3:5).concat(['✋ None']),U.ans[i]);
+ if(r<0||r>=(sk==='urns'?3:5))return;
+ S.flags['urn_'+n.id]=r;SFX.item();const x=S.x;enterArea(S.area,x);W.busy=true;
+ const done=U.ids.every((id,j)=>S.flags['urn_'+id]===U.ans[j]);const all=U.ids.every(id=>S.flags['urn_'+id]!=null);
+ if(done){S.flags[sk]=1;SFX.lvl();enterArea(S.area,x);W.busy=true;await say('Narrator','⛩️','The urns shimmer in the mural\'s colours. With a deep paper creak, the gate swings open!');}
+ else if(all){SFX.back();await say('Splotch','🐙',['Hmm, nothing happened. The colours must match the mural, in order, left to right.','Let me wash them off so we can try again. Glug!']);U.ids.forEach(id=>delete S.flags['urn_'+id]);enterArea(S.area,x);W.busy=true;}
+}
+async function talk(n){
+ W.busy=true;const F=S.flags,Q=S.q,K=S.key;
+ if(n.id.includes('dial')){W.busy=false;return toggleNight(n);}
+ if(n.id.startsWith('urn')){await urnTalk(n);W.busy=false;clearKeys();return;}
+ switch(n.id){
+ case 'elder':{
+  const L=[['Dot! The Moon is gone, and the whole page is stuck at dusk. Duchess Dusk broke it into four Moon Shards and gave them to her henchfolk.','The first shard was seen flapping above Paperfield Runway, just east of town. Something with a long tail...','And if you need it to be properly day or night, use the 🌗 Moon Dial at the edge of town. Old magic, still ticking.'],
+   ['One shard back! The night is a little brighter. The next one is in Gloomgrove. Folks say the grove changes completely after dark.'],
+   ['Two shards! Next is Inkfall Lake. The ink there is thick enough to paint with. Bring someone who likes a mess.'],
+   ['Three shards! The last is at the Starlit Observatory, beyond Lantern Market and the Cloudfold Heights. A thief has been seen there.'],
+   ['All four shards! Cross the Twilight Bridge to the Dusk Palace and put the Moon back where it belongs!']];
+  await say(n.name,n.e,F.won?['The Moon is home, Dot. I\'ve started writing Book Five. You\'re in it, of course.']:L[Math.min(4,S.shards)]);
+  if(!Q.kite)Q.kite=1;break;}
+ case 'tilly':
+  if(Q.kite===3)await say(n.name,n.e,'My kite flies every day now! Well. Every day the dial says it\'s day.');
+  else if(K.string){delete K.string;Q.kite=3;await say(n.name,n.e,['You beat the Kite Baron and brought me his golden string? It\'s PERFECT for my kite!','Here, I found this in my sock drawer. It\'s a Star Piece. Probably.']);giveStar();}
+  else{Q.kite=1;await say(n.name,n.e,['Battle tips! ⏱️ Press Space in the green. ✊ HOLD and release in the green. 👊 MASH. 🎯 Arrows in order. 🎵 Tap Space on each beat as it crosses the line!','When the ❗ flashes, press Space to GUARD. 🃏 Some foes FLIP every turn: jump on the soft side, hammer the hard side!','Oh, and my kite string snapped. The Kite Baron has a golden one. Just saying.']);}
+  break;
+ case 'nutmeg':await say(n.name,n.e,'Nutmeg\'s Nook! Snacks, ingredients and things that go bang.');await shop(n,SHOPS.nutmeg);break;
+ case 'pinella':await say(n.name,n.e,'Darling! Badges cost BP to wear. Level up and choose +3 BP to wear more.');await shop(n,SHOPS.pinella);break;
+ case 'twinkle':{
+  await say(n.name,n.e,['Twinkle, at your service. I trade badges for 🌟 Star Pieces.','They hide on moonlight platforms, in the sky above chasms, and with people who need a hand.']);
+  for(;;){const left=S.stars-S.starsUsed;const opts=TWINKLE.filter(([k])=>!S.badges.includes(k)).map(([k,c])=>({k,c,label:`${BADGES[k].e} ${BADGES[k].name} - ${c}🌟 <small>(${BADGES[k].bp} BP: ${BADGES[k].desc})</small>`,dis:left<c}));opts.push({label:'👋 Bye'});
+   const r=await listDialog(n,`You have ${left} 🌟 to spend.`,opts,opts.length-1);if(r<0||r===opts.length-1)break;S.starsUsed+=opts[r].c;giveBadge(opts[r].k);}
+  break;}
+ case 'mayor':await say(n.name,n.e,F.won?['A parade! For Dot! Everyone, oink in celebration!']:['I am Mayor Oinkley. I am very worried about the Moon. And my cat. Mostly the Moon.','A little one from Lantern Market lost a cat too. Black cats only come out at night, you know.']);break;
+ case 'nightcat':
+  if(Q.cat===1){Q.cat=2;await say(n.name,n.e,['Mrrrow? Folio is looking for me? In Lantern Market? ...Fine. I\'ll go home. I was only exploring.']);n.el.remove();W.ents=W.ents.filter(e=>e!==n);toast('🐈 Midnight heads home to Lantern Market!');}
+  else await say(n.name,n.e,'Mrrrow. I only come out at night. Do not tell anyone. Especially small children called Folio.');
+  break;
+ case 'plume':
+  await say(n.name,n.e,['Coo! A traveller! I\'m Plume, a paper dove and Paperfield\'s best pilot. Well, only pilot.','The Kite Baron cut the runway in half and stole the sky. There\'s a big chasm ahead.','Stand on the 🛫 launch pad and press X. I\'ll fold you a paper plane! Hold ↑ or Space to climb, let go to glide.']);
+  joinParty(n,'plume','🕊️ Plume joined the party!');break;
+ case 'windsock':
+  if(Q.ace===2)await say(n.name,n.e,'Ace Pilot! Ace Pilot! The skies are yours, kid.');
+  else if(F.ace){Q.ace=2;await say(n.name,n.e,['Ten coins in one flight?! You\'re a natural! Here, a real pilot\'s compass badge.']);giveBadge('pilot');}
+  else{Q.ace=1;await say(n.name,n.e,['Captain Gust, retired flying penguin. Yes, flying. Don\'t make that face.','Grab 10 or more 🪙 in a single plane ride and I\'ll give you my Ace Pilot badge.']);}
+  break;
+ case 'fawn':await say(n.name,n.e,['The grove is two places, you know. A day place and a night place.','The moonlight gate only opens after dark. And I heard a tiny voice near it at night... squeak squeak.']);break;
+ case 'pip':
+  await say(n.name,n.e,['Dot?! It\'s me, Pip! I came looking for the Moon and got lost in the dark. I only found my way because the moonlight gate was glowing.','I\'m coming with you! Holes with brick walls? Leave them to me: press X next to one.']);
+  joinParty(n,'pip','🐭 Pip joined the party!');break;
+ case 'mothwick':
+  if(Q.moth===2)await say(n.name,n.e,'The honey glows like a tiny moon. Thank you, dear.');
+  else{const i=S.items.indexOf('honey');if(i>=0){S.items.splice(i,1);Q.moth=2;await say(n.name,n.e,['Honey! Sweet, sweet moonlit honey! You are a treasure.','Take these Moonberries, and a few coins. Moths don\'t need money anyway.']);S.coins+=25;giveItem('berry',1);giveItem('berry');toast('+25 coins and 2 🫐');}
+   else{Q.moth=1;await say(n.name,n.e,['Without the Moon, I keep flying into lanterns. It\'s very embarrassing.','If you have a 🍯 Honey Pot, I\'d trade you something nice for it.']);}}
+  break;
+ case 'splotch':
+  await say(n.name,n.e,['Oh! Hello! Sorry about the mess. I\'m Splotch. I\'m made of napkins that soaked up a whole bottle of ink.','I can paint ┅ bridges over gaps, slurp up ⚫ ink blots, and paint the 🏺 urns. Press X near a gap or a blot!','Mossjaw stole the third Moon Shard. I\'ve wanted to give him a piece of my mind for ages.']);
+  joinParty(n,'splotch','🐙 Splotch joined the party!');break;
+ case 'mural':await say(n.name,n.e,['An old mural shows three things, left to right:','🌹 a rose  →  🍋 a lemon  →  🌊 a wave','Beneath it: "Paint the urns as the mural, and the gate will listen."']);break;
+ case 'mural2':await say(n.name,n.e,['A twilight mural shows three things, left to right:','🍇 grapes  →  🍀 a clover  →  🍓 a strawberry','Beneath it: "Colour the urns in the mural\'s order."']);break;
+ case 'heron':await say(n.name,n.e,['Mossjaw hides under the ink when he\'s hurt. While he\'s submerged, attacks just splash off!','Splotch\'s Ink Flood can flush him out. Or just wait, he has to come up for air.']);break;
+ case 'gilda':await say(n.name,n.e,'Gilda\'s Goods! Moonberries are fresh today. Well, freshly folded.');await shop(n,SHOPS.gilda);break;
+ case 'chef':await say(n.name,n.e,['Chef Bruin! I moved my kitchen here for the market crowds.','Bring me two ingredients and I\'ll cook something better than both. Recipes found: '+S.recipes.length+'/'+RECIPES.length+'. Find four and I\'ll give you a gift.']);await cooking(n);break;
+ case 'batsy':await say(n.name,n.e,'Psst. Night badges. Very rare, very stylish. Only open after dark.');await shop(n,SHOPS.batsy);break;
+ case 'lou':
+  if(Q.lou===2)await say(n.name,n.e,'The market lanterns burn bright all night now. Beautiful.');
+  else if(S.candles>=3){Q.lou=2;await say(n.name,n.e,['Three Moonwax Candles! Now I can light the market lanterns again.','Here: a Star Piece I found inside the biggest lantern, and 30 coins.']);S.coins+=30;giveStar();}
+  else{Q.lou=1;await say(n.name,n.e,[`Lamplighter Lou. Without the Moon, regular candles won\'t stay lit. I need 🕯️ Moonwax Candles. You have ${S.candles}/3.`,'They\'re hidden in ❓ blocks in Gloomgrove, Inkfall Lake and Cloudfold Heights.']);}
+  break;
+ case 'kid':
+  if(Q.cat===2&&!F.catdone){F.catdone=1;await say(n.name,n.e,['MIDNIGHT! You came home! Thank you, thank you!','Here, my best badge. I don\'t know what it does. Something with flowers.']);giveBadge('fpplus');}
+  else if(F.catdone)await say(n.name,n.e,'Midnight sleeps on my bed all day now. Then goes out all night. Cats!');
+  else{Q.cat=1;await say(n.name,n.e,['My cat Midnight ran away! She\'s black, and she only goes out at night.','I think she likes Foldwick. Could you look for her there after dark?']);}
+  break;
+ case 'tortoise':
+  if(Q.tock===2)await say(n.name,n.e,'Craters, you say. Marvellous. Ha!');
+  else if(F.telescope){Q.tock=2;await say(n.name,n.e,['You looked through the Great Telescope? And you saw the Moon, hiding in the Dusk Palace? Marvellous!','Here, take my lucky Star Piece. I\'m too slow to use it.']);giveStar();}
+  else{Q.tock=1;await say(n.name,n.e,['Old Tock. I\'d love to know where the Moon went, but I\'m too slow to climb to the Observatory.','Look through the Great Telescope at night and tell me what you see!']);}
+  break;
+ case 'fortune':await say(n.name,n.e,[['The cards say... a Kite Baron with no feet. Hammers cannot reach him. Jump, or let the dove dive.','The cards say... a stag who becomes a tree at night. Strike the stag, not the bark.','The cards say... a crocodile who sinks. Flood his hiding place.','The cards say... a raccoon with sticky fingers. Keep your bag light and your guard tight.','The cards say... three faces of dusk. The last one swallows Moon Energy. Spend yours before it does.'][Math.min(4,S.shards)]]);break;
+ case 'goatherd':await say(n.name,n.e,['Baa! The sky road has two big gaps. Plume\'s planes are the only way across.','Stormlets explode after a turn. Guard well or hit them first!']);break;
+ case 'astra':await say(n.name,n.e,['Professor Orbit, astronomer. Hamster. Both very important.','By day, the moonlight gate is shut. By night, the sun gate is shut. Use both dials, young one!','Moonfaces are tough when they\'re dark 🌚. Wait for them to flip bright 🌝, then strike.']);break;
+ case 'telescope':if(!F.telescope){F.telescope=1;}await say(n.name,n.e,['You peer through the Great Telescope...','Far away, inside the Dusk Palace, a huge pale shape is chained up and dimmed. The Moon! It looks sad.']);break;
+ case 'ferryman':await say(n.name,n.e,['The Twilight Bridge, between day and night. The creatures here are two-faced. Literally.','🃏 Flipcards are soft face-up and spiky face-down. 🪙 Coinflips fly on heads. ⏳ Sandflips hit hard when they turn ⌛.']);break;
+ default:await say(n.name,n.e,'...');
+ }
+ W.busy=false;clearKeys();
+}
+
+/* ---------- NOTEBOOK ---------- */
+async function pauseMenu(){
+ if(W)W.busy=true;const P=$('pmenu');P.style.display='block';const info=$('pminfo');const box=$('pmopts');
+ for(;;){
+  info.textContent=`Dot  Lv ${S.lvl}   ${S.night?'🌙 Night':'☀️ Day'}\n❤️ ${S.hp}/${MHP()}   🌸 ${S.fp}/${MFP()}   ⭐ ${S.sp}/60\n🪙 ${S.coins}   🌟 Star Pieces ${S.stars}/${STARTOTAL} (${S.stars-S.starsUsed} unspent)\n👢 Jump ${S.boots}   🔨 Hammer ${S.hammer}   🎖️ BP ${BPused()}/${S.bp}\n🌙 Moon Shards ${S.shards}/4   Moon Energy ${(S.se/100).toFixed(1)}/${S.shards}\nPartner: ${PARTNERS[S.pa].e} ${PARTNERS[S.pa].name}\nSlot ${SLOT+1} · ${Math.round(S.time/60)} min played`;
+  const r=await chooser(box,[{label:'🎒 Items'},{label:'🎖️ Badges'},{label:'🐾 Party'},{label:'📋 Quests'},{label:'📚 Collection'},{label:'🧭 Travel'},{label:'⚙️ Settings'},{label:'❌ Close'}],'v',false);
+  if(r<0||r===7)break;
+  if(r===0){for(;;){if(!S.items.length){info.textContent='Your bag is empty.';await sleep(700);break;}
+    const ir=await chooser(box,S.items.map(k=>({label:`<span class="emo">${ITEMS[k].e}</span> ${ITEMS[k].name}`})),'v',false,null,i=>{const it=ITEMS[S.items[i]];info.textContent=`${it.name}\n${it.desc}${it.battle?'\n(Battle only)':'\nPress Space to use.'}\n\n❤️ ${S.hp}/${MHP()}  🌸 ${S.fp}/${MFP()}\n\nBag ${S.items.length}/16`;if(box.children[i])box.children[i].scrollIntoView({block:'nearest'});});
+    if(ir<0)break;const k=S.items[ir],it=ITEMS[k];if(it.battle){SFX.back();continue;}
+    S.items.splice(ir,1);const m=hasB('chef')&&it.dish?1.5:1;S.hp=Math.min(MHP(),S.hp+Math.round((it.heal||0)*m));S.fp=Math.min(MFP(),S.fp+Math.round((it.fp||0)*m));SFX.heal();updHUD();}}
+  if(r===1){for(;;){if(!S.badges.length){info.textContent='No badges yet.';await sleep(900);break;}
+    const br=await chooser(box,S.badges.map(k=>({label:`${S.eq.includes(k)?'✅':'⬜'} <span class="emo">${BADGES[k].e}</span> ${BADGES[k].name} (${BADGES[k].bp})`})),'v',false,null,i=>{const b=BADGES[S.badges[i]];info.textContent=`${b.e} ${b.name}  ·  ${b.bp} BP\n${b.desc}\n\nBP used: ${BPused()}/${S.bp}\nPress Space to wear/remove.`;if(box.children[i])box.children[i].scrollIntoView({block:'nearest'});});
+    if(br<0)break;const k=S.badges[br];
+    if(S.eq.includes(k))S.eq=S.eq.filter(x=>x!==k);else if(BPused()+BADGES[k].bp<=S.bp)S.eq.push(k);else{toast('Not enough BP!');SFX.back();}
+    clampHP();updHUD();}}
+  if(r===2){const pr=await chooser(box,S.party.map(p=>({label:`${p===S.pa?'⭐':'▫️'} <span class="emo">${PARTNERS[p].e}</span> ${PARTNERS[p].name}`})),'v',false,null,i=>{const p=PARTNERS[S.party[i]];info.textContent=`${p.e} ${p.name}\n${p.bio}\n\nField (X): ${p.fdesc}\n\nBattle:\n`+PMOVES[S.party[i]].map(m=>`${m.n}${m.fp?` (${m.fp} FP)`:''}${m.d?' - '+m.d:''}`).join('\n');});
+    if(pr>=0){S.pa=S.party[pr];setPartnerEl();toast(`${PARTNERS[S.pa].e} ${PARTNERS[S.pa].name} is now following you.`);}}
+  if(r===3){const Q=S.q,lines=[`MAIN: Recover the Moon Shards ${'🌙'.repeat(S.shards)}${'▫️'.repeat(4-S.shards)}`,S.shards<4?`  Next: ${['Paperfield Runway','Gloomgrove','Inkfall Lake','Starlit Observatory'][S.shards]}`:'  Next: the Dusk Palace, past the Twilight Bridge',''];
+    if(Q.kite)lines.push(`🪁 Golden kite string for Tilly (Foldwick) ${Q.kite===3?'✔':S.key.string?'(have it!)':''}`);
+    if(Q.ace)lines.push(`✈️ Grab 10 🪙 in one plane ride for Captain Gust ${Q.ace===2?'✔':S.flags.ace?'(done! tell him)':''}`);
+    if(Q.moth)lines.push(`🍯 Bring Mothwick a Honey Pot (Gloomgrove, night) ${Q.moth===2?'✔':''}`);
+    if(Q.lou)lines.push(`🕯️ Moonwax Candles for Lou (${S.candles}/3) ${Q.lou===2?'✔':''}`);
+    if(Q.cat)lines.push(`🐈 Find Folio's cat Midnight ${S.flags.catdone?'✔':Q.cat===2?'(she went home!)':'(Foldwick at night?)'}`);
+    if(Q.tock)lines.push(`🔭 Tell Old Tock what the Great Telescope shows ${Q.tock===2?'✔':S.flags.telescope?'(seen it!)':''}`);
+    lines.push(`🍳 Discover 4 recipes for Chef Bruin ${S.q.chef===2?'✔':`(${S.recipes.length}/4)`}`);
+    info.textContent=lines.join('\n');await waitKeyOf(['a','b']);}
+  if(r===4){info.textContent=`📚 Recipes ${S.recipes.length}/${RECIPES.length}\n${RECIPES.map(([a,b,c])=>S.recipes.includes(c)?`${ITEMS[c].e} ${ITEMS[c].name} = ${ITEMS[a].e}+${ITEMS[b].e}`:'❔ ???').join('\n')}\n\n🌟 Star Pieces ${S.stars}/${STARTOTAL}\n🎖️ Badges ${S.badges.length}/${Object.keys(BADGES).length}\n🌙 Moon Powers: ${POWERS.slice(0,nPowers()).map(p=>p.e+p.name).join(', ')||'none yet'}`;await waitKeyOf(['a','b']);}
+  if(r===5){const vs=AREAORDER.filter(a=>S.visited.includes(a));const tr=await chooser(box,vs.map(a=>({label:`📍 ${AREAS[a].name}`})),'v',false,vs.indexOf(S.area),()=>{info.textContent='Fold the page and travel to the start of any area you have visited.';});
+    if(tr>=0&&vs[tr]){P.style.display='none';await fold(async()=>{enterArea(vs[tr],90);});saveGame();clearKeys();return;}}
+  if(r===6){await settingsMenu(box,info);}
+ }
+ P.style.display='none';if(W)W.busy=false;clearKeys();
+}
+
+/* ---------- BATTLE ---------- */
+let B=null;
+const AUD=['🐭','🐰','🐻','🐼','🐸','🐷','🐨','🦊','🐱','🐶','🐹','🐮','🐵','🐯','🦝','🦔'];
+function renderAudience(){const a=$('aud');a.innerHTML='';for(let i=0;i<16;i++)a.insertAdjacentHTML('beforeend',`<span class="emo">${AUD[(i*5+S.battles*3)%AUD.length]}</span>`);}
+function cheer(n=6){const sp=[...$('aud').children];for(let i=0;i<n;i++){const s=sp[(Math.random()*sp.length)|0];s.classList.remove('cheer');void s.offsetWidth;s.classList.add('cheer');}}
+function bmsg(t){$('bmsg').innerHTML=t;}
+function bhud(){$('bhud').innerHTML=`<span class="chip"><span class="emo">❤️</span> ${S.hp}/${MHP()}</span><span class="chip"><span class="emo">🌸</span> ${S.fp}/${MFP()}</span><span class="chip"><span class="emo">⭐</span> ${S.sp}/60</span><span class="chip se">🌙 ${(S.se/100).toFixed(1)}/${S.shards}</span><span class="chip emo">${PARTNERS[S.pa].e}</span><span class="chip emo">${B.night?'🌙':'☀️'}</span>${B.shield?'<span class="chip"><span class="emo">🛡️</span>'+B.shield+'</span>':''}${B.atkup?'<span class="chip">💪+2 ('+B.atkup+')</span>':''}${B.tail?'<span class="chip">🌬️'+B.tail+'</span>':''}`;
+ B.foes.forEach(f=>{f.el.querySelector('.hpb').textContent=`${f.name} ${Math.max(0,f.hp)}/${f.maxhp}${f.def?' 🛡'+f.def:''}${f.forms?' 🔄':''}`;f.el.querySelector('.st').textContent=(f.daze>0?'💫':'')+(f.blind>0?'🖤':'')+(f.under?'🌊':'')+(f.charge!=null?'⏳'+f.charge:'');});}
+function mkFighter(e,x,size,label,fly){const d=el('fighter','',`left:${x}px;bottom:${fly?230:150}px`);d.innerHTML=`<div class="bd emo cut" style="font-size:${size}px">${e}</div><div class="hpb">${label||''}</div><div class="st emo"></div>`;$('fighters').appendChild(d);return d;}
+function dmgPop(f,n,txt){const r=f.el;const d=el('dmg',txt!=null?txt:n,`left:${parseInt(r.style.left)+20}px;top:${540-parseInt(r.style.bottom)-120}px`);$('battle').appendChild(d);setTimeout(()=>d.remove(),1000);}
+function gainSE(n){if(!S.shards)return;S.se=Math.min(S.shards*100,S.se+Math.round(n*(hasB('starlit')?1.5:1)));}
+function rating(t){gainSE(t==='Guard!'?6:8);const d=el('rating',t);$('battle').appendChild(d);setTimeout(()=>d.remove(),1000);}
+function hurtAnim(e){e.classList.remove('hurt');void e.offsetWidth;e.classList.add('hurt');}
+async function startBattle(ent,first){W.busy=true;SFX.battle();await fold(async()=>{setupBattle(ent);});const res=await battleLoop(first);await endBattle(ent,res);}
+async function startBoss(ent){
+ W.busy=true;const k=ent.g[0],fo=FOES[k];Music.stop();
+ await say(fo.name,fo.e,BOSSTALK[k]);
+ SFX.battle();await fold(async()=>{setupBattle(ent);});
+ const res=await battleLoop(false);await endBattle(ent,res);
+}
+function setupBattle(ent){
+ mode='battle';show('battle');S.battles++;$('fighters').innerHTML='';$('bmenu').innerHTML='';bmsg('');renderAudience();
+ $('battle').classList.toggle('nightb',S.night);
+ Music.play(ent.boss?(FOES[ent.g[0]].boss==='final'?'final':'boss'):'battle');
+ B={ent,foes:[],shield:0,turn:0,sp:0,coins:0,fled:false,drops:[],atkup:0,tail:0,night:S.night};
+ B.hero=mkFighter('🧒',190,72,'Dot');B.hero.querySelector('.bd').style.transform='rotateY(180deg)';
+ B.pt=mkFighter(PARTNERS[S.pa].e,110,52,PARTNERS[S.pa].name);B.pt.style.bottom='140px';
+ ent.g.forEach((k,i)=>addFoe(k,FOES[k].boss?600:540+i*110));
+ bhud();
+}
+function applyForm(f,i){const fm=f.forms[i];f.form=i;f.e=fm.e;f.el.querySelector('.bd').textContent=fm.e;
+ if('spiky' in fm)f.spiky=fm.spiky;if('fly' in fm){f.fly=fm.fly;f.el.style.bottom=(f.fly?230:150)+'px';}
+ f.def=hasB('flipper')?0:(fm.def!=null?fm.def:f.def0);f.atk=fm.atk!=null?fm.atk:f.atk0;if('healer' in fm)f.healer=fm.healer;if(fm.name)f.name=fm.name;}
+function addFoe(k,x){const fo=FOES[k];const f={...fo,key:k,maxhp:fo.hp,x,daze:0,def0:fo.def,atk0:fo.atk};f.el=mkFighter(fo.e,x,fo.boss?fo.size:66,'',fo.fly);B.foes.push(f);
+ if(f.forms)applyForm(f,(k==='stag'&&B.night)?1:0);return f;}
+const alive=()=>B.foes.filter(f=>f.hp>0);
+async function transformFoe(f){
+ const nk=f.phases[f.phases.indexOf(f.key)+1];const nf=FOES[nk];
+ f.hp=0;bmsg(`${f.name} is beaten... but the darkness gathers!`);SFX.lose();await sleep(900);
+ B.foes.forEach(o=>{if(o!==f&&o.hp>0){o.hp=0;o.el.classList.add('dead');}});
+ const bd=f.el.querySelector('.bd');bd.animate([{transform:'scale(1) rotate(0)'},{transform:'scale(.2) rotate(720deg)',opacity:.2},{transform:'scale(1) rotate(0)'}],{duration:1100});await sleep(550);
+ Object.assign(f,{...nf,key:nk,maxhp:nf.hp,hp:nf.hp,daze:0,blind:0,def0:nf.def,atk0:nf.atk,enr:false,charge:null,phase2:true});f.el.style.bottom=(nf.fly?230:150)+'px';bd.textContent=nf.e;bd.style.fontSize=nf.size+'px';
+ B.turn=0;await sleep(600);SFX.battle();cheer(16);
+ const lines={duskwing:'"You think you\'ve won? I am the wings of the dusk!" Duchess Dusk becomes DUSKWING!',hmoon:'"Then I will become the dark itself." The stolen Moon turns hollow and black. THE HOLLOW MOON rises!'};
+ bmsg(lines[nk]||`${nf.name} appears!`);bhud();await sleep(2000);
+}
+async function damageFoe(f,n,pierce,opt={}){
+ if(f.hp<=0)return 0;
+ if(f.under&&!opt.flood){SFX.back();dmgPop(f,0,'💦');bmsg(`${f.name} is under the ink! The attack splashes off.`);await sleep(500);return 0;}
+ if(f.dodge){f.dodge=0;dmgPop(f,0,'MISS');bmsg(`${f.name} dodges in a puff of smoke!`);SFX.back();await sleep(500);return 0;}
+ const d=Math.max(0,n-(pierce?0:f.def));f.hp-=d;SFX.hit();hurtAnim(f.el);dmgPop(f,d);bhud();
+ if(f.hp<=0){
+  if(f.phases&&f.phases.indexOf(f.key)<f.phases.length-1){await transformFoe(f);return d;}
+  f.el.classList.add('dead');B.sp+=f.sp;B.coins+=f.coins;if(f.drop&&Math.random()<.4)B.drops.push(f.drop);if(f.boss){B.foes.forEach(o=>{if(o!==f&&o.hp>0){o.hp=0;o.el.classList.add('dead');}});bmsg('The minions flee!');}await sleep(300);}
+ return d;
+}
+/* --- action commands --- */
+let AC_STATE={active:false,inZone:false};
+const WIDE=()=>hasB('encore')?.05:0;
+function acEnd(){AC_STATE={active:false,inZone:false};const bar=$('acbar');bar.style.display='none';$('acseq').style.display='none';$('aclabel').textContent='';bar.querySelector('.fill').style.width='0';bar.querySelector('.mk').style.display='';bar.querySelector('.zone').style.display='';bar.querySelectorAll('.note').forEach(n=>n.remove());}
+function acTiming(label,dur=1000,z0=.72,z1=.9){
+ z0-=WIDE();z1+=WIDE();
+ return new Promise(res=>{
+  const bar=$('acbar');bar.style.display='block';$('aclabel').textContent='⏱️ '+label;
+  bar.querySelector('.zone').style.cssText=`left:${z0*100}%;width:${(z1-z0)*100}%`;
+  const mk=bar.querySelector('.mk');clearKeys();const t0=performance.now();AC_STATE={active:true,type:'timing',inZone:false};
+  const fin=ok=>{acEnd();res(ok);};
+  const loop=()=>{const p=(performance.now()-t0)/dur;mk.style.left=`calc(${Math.min(p,1)*100}% - 4px)`;AC_STATE.inZone=p>=z0&&p<=z1;
+   let k,pa=false;while((k=takeKey())!==undefined)if(k==='a')pa=true;
+   if(pa){fin(p>=z0&&p<=z1);return;}if(p>1.05){fin(false);return;}requestAnimationFrame(loop);};loop();
+ });
+}
+function acHold(label,dur=1300,z0=.75,z1=.93){
+ return new Promise(res=>{
+  const bar=$('acbar');bar.style.display='block';$('aclabel').textContent='✊ HOLD Space, release in the green! '+label;
+  bar.querySelector('.zone').style.cssText=`left:${z0*100}%;width:${(z1-z0)*100}%`;bar.querySelector('.mk').style.display='none';
+  const fill=bar.querySelector('.fill');clearKeys();let t0=performance.now(),phase='wait',lt=0;AC_STATE={active:true,type:'hold',phase,inZone:false};
+  const fin=ok=>{acEnd();res(ok);};
+  const loop=()=>{const now=performance.now();let k;
+   if(phase==='wait'){while((k=takeKey())!==undefined)if(k==='a'){phase='fill';AC_STATE.phase='fill';t0=now;}
+    if(phase==='wait'&&now-t0>3000){fin(false);return;}}
+   if(phase==='fill'){const p=(now-t0)/dur;fill.style.width=Math.min(p,1)*100+'%';AC_STATE.inZone=p>=z0&&p<=z1;fill.style.background=AC_STATE.inZone?'#6fd36f':p>z1?'#e85d4a':'#ffb347';
+    if(now-lt>70){SFX.charge(Math.min(p,1));lt=now;}
+    if(!keys.a){fin(p>=z0&&p<=z1);return;}if(p>1.15){fin(false);return;}}
+   requestAnimationFrame(loop);};loop();
+ });
+}
+function acMash(label,dur=2000,target=11){
+ return new Promise(res=>{
+  const bar=$('acbar');bar.style.display='block';$('aclabel').textContent='👊 MASH Space! '+label;
+  bar.querySelector('.zone').style.display='none';bar.querySelector('.mk').style.display='none';
+  const fill=bar.querySelector('.fill');clearKeys();const t0=performance.now();let n=0;AC_STATE={active:true,type:'mash',inZone:true};
+  const loop=()=>{let k;while((k=takeKey())!==undefined)if(k==='a'){n++;SFX.tick();}
+   const r=Math.min(1,n/target);fill.style.width=r*100+'%';fill.style.background=r>=1?'#6fd36f':'#ffb347';
+   if(performance.now()-t0>dur||r>=1){acEnd();res(r);return;}requestAnimationFrame(loop);};loop();
+ });
+}
+const ARW={up:'⬆️',down:'⬇️',left:'⬅️',right:'➡️'};
+function acSeq(label,n=4,dur=2800){
+ return new Promise(res=>{
+  const dirs=['up','down','left','right'];const seq=[];for(let i=0;i<n;i++)seq.push(dirs[(Math.random()*4)|0]);
+  const box=$('acseq');box.style.display='flex';$('aclabel').textContent='🎯 Press the arrows in order! '+label;
+  const bar=$('acbar');bar.style.display='block';bar.style.top='210px';bar.querySelector('.zone').style.display='none';bar.querySelector('.mk').style.display='none';const fill=bar.querySelector('.fill');
+  let i=0;const draw=(bad)=>{box.innerHTML=seq.map((d,j)=>`<span class="emo ${j<i?'done':j===i?(bad?'bad':'cur'):''}">${ARW[d]}</span>`).join('');};draw();
+  clearKeys();const t0=performance.now();AC_STATE={active:true,type:'seq',next:seq[0],inZone:true};
+  const fin=async(bad)=>{draw(bad);AC_STATE.active=false;await sleep(250);bar.style.top='';acEnd();res(i);};
+  const loop=()=>{let k;const p=(performance.now()-t0)/dur;fill.style.width=(1-Math.min(1,p))*100+'%';fill.style.background='#9ad0ff';
+   while((k=takeKey())!==undefined){if(!dirs.includes(k))continue;if(k===seq[i]){i++;SFX.tick();AC_STATE.next=seq[i];draw();if(i>=n){fin(false);return;}}else{SFX.back();fin(true);return;}}
+   if(p>1){fin(true);return;}requestAnimationFrame(loop);};loop();
+ });
+}
+/* NEW: rhythm - notes slide toward the line; tap Space as each crosses it */
+function acRhythm(label,n=4,gap=430){
+ return new Promise(res=>{
+  const bar=$('acbar');bar.style.display='block';$('aclabel').textContent='🎵 Tap SPACE as each note hits the line! '+label;
+  const L=.8,win=95+(hasB('encore')?45:0),travel=1100;
+  bar.querySelector('.zone').style.cssText=`left:${L*100-2}%;width:4%`;bar.querySelector('.mk').style.display='none';
+  const t0=performance.now()+travel;const notes=[];for(let i=0;i<n;i++){const d=el('note','🎵');bar.appendChild(d);notes.push({t:t0+i*gap+(i%2?40:0),el:d,j:null});}
+  clearKeys();AC_STATE={active:true,type:'rhythm',inZone:false};let hits=0;
+  const loop=()=>{const now=performance.now();let k;
+   while((k=takeKey())!==undefined){if(k!=='a')continue;const c=notes.filter(o=>o.j==null).sort((a,b)=>Math.abs(a.t-now)-Math.abs(b.t-now))[0];
+    if(c&&Math.abs(c.t-now)<=win){c.j=1;hits++;SFX.nice();c.el.textContent='✨';}else if(c&&c.t-now<400){c.j=0;SFX.back();c.el.textContent='💢';}}
+   let inz=false;for(const o of notes){const p=L-(o.t-now)/travel*L;o.el.style.left=`calc(${Math.max(-5,Math.min(102,p*100))}% - 12px)`;if(o.j==null&&Math.abs(o.t-now)<=win-15)inz=true;if(o.j==null&&now-o.t>win){o.j=0;o.el.textContent='💢';}}
+   AC_STATE.inZone=inz;
+   if(notes.every(o=>o.j!=null)){setTimeout(()=>{acEnd();res(hits);},250);AC_STATE.active=false;return;}
+   requestAnimationFrame(loop);};loop();
+ });
+}
+async function pickTarget(filter,prefer){
+ const list=alive().filter(filter||(()=>true));if(!list.length)return null;
+ if(list.length===1)return list[0];
+ bmsg('Choose a target');let sug=prefer?list.findIndex(prefer):0;if(sug<0)sug=0;
+ const r=await chooser($('bmenu'),list.map(f=>({label:`<span class="emo">${f.e}</span> ${f.name} (${f.hp} HP)${f.spiky?' ⚠️':''}${f.under?' 🌊':''}`})),'v',false,sug);bmsg('');
+ return r<0?undefined:list[r];
+}
+const jumpDmg=()=>S.boots+POW()+(B.atkup?2:0);
+const hamDmg=()=>S.hammer+POW()+1+(B.atkup?2:0);
+const canJump=f=>!f.spiky||hasB('spike');
+const goodT=f=>canJump(f)&&!f.under;
+async function doJump(t,bounces=2,label='Press SPACE in the green to bounce again!'){
+ if(B.tail){bounces=3;B.tail--;}
+ const ox=B.hero.style.left;let n=0;
+ B.hero.style.left=(t.x-10)+'px';B.hero.style.bottom=(t.fly?300:260)+'px';
+ for(;;){
+  const ok=n<bounces-1?await acTiming(label,850):false;
+  B.hero.style.bottom=(t.fly?240:160)+'px';await sleep(220);
+  if(!canJump(t)){S.hp=Math.max(0,S.hp-1);SFX.hurt();hurtAnim(B.hero);dmgPop({el:B.hero},1);bmsg('Ouch! It\'s spiky!');bhud();await sleep(700);break;}
+  await damageFoe(t,jumpDmg(),hasB('pierce'));n++;
+  if(ok&&t.hp>0&&n<bounces){rating('Nice!');SFX.nice();cheer();B.sp+=1;B.hero.style.bottom=(t.fly?300:260)+'px';await sleep(250);continue;}
+  if(ok){rating('Nice!');SFX.nice();cheer();}break;
+ }
+ B.hero.style.bottom='150px';B.hero.style.left=ox;await sleep(350);
+}
+const canHam=f=>!f.fly||hasB('feather');
+async function hammerAt(t,dmg,label,dur,z0,z1,bonus){
+ const ox=B.hero.style.left;B.hero.style.left=(t.x-80)+'px';await sleep(350);B.hero.querySelector('.bd').textContent='🔨';
+ const ok=await acHold(label,dur,z0,z1);B.hero.querySelector('.bd').textContent='🧒';
+ await damageFoe(t,dmg+(ok?bonus:0),hasB('pierce'));B.hero.style.left=ox;await sleep(350);return ok;
+}
+async function heroTurn(){
+ for(;;){
+  bmsg('Dot\'s turn!');
+  const hm=alive().filter(canHam),jumpable=alive().some(canJump);
+  const avail=POWERS.slice(0,nPowers()).filter(p=>S.se>=p.se*100);
+  const hamBetter=hm.length&&alive().every(f=>!goodT(f)||(f.def>0&&!f.fly));
+  let sug=0;if((!jumpable||hamBetter)&&hm.length)sug=1;else if(B.ent.boss&&avail.length&&S.hp<MHP()*.5)sug=3;else if(B.ent.boss&&S.fp>=cost(2)&&hm.length&&!alive().some(f=>f.under))sug=2;
+  if(B.ent.boss&&avail.length&&alive().some(f=>f.charge===1))sug=3;
+  const r=await chooser($('bmenu'),[{label:'🦘 Jump'},{label:'🔨 Hammer (hold)',dis:!hm.length},{label:'✨ Specials',dis:S.fp<1},{label:`🌙 Moon Powers`,dis:!avail.length},{label:`🎒 Items (${S.items.length})`,dis:!S.items.length},{label:'🏃 Flee',dis:!!B.ent.boss}],'v',true,sug);
+  if(r===0){const t=await pickTarget(null,goodT);if(t===undefined)continue;if(!t)return;bmsg('');await doJump(t);return;}
+  if(r===1){const t=await pickTarget(canHam,f=>f.spiky||f.def>0);if(t===undefined)continue;if(!t)return;
+   const ok=await hammerAt(t,hamDmg()-1,'',1300,.75,.93,1);if(ok){rating('Great!');SFX.nice();cheer(9);B.sp+=1;}return;}
+  if(r===2){const c1=cost(2),c2=cost(3),c3=cost(3),c4=cost(4);
+   const opts=[{label:`💥 Power Smash (${c1} FP) - big hammer hit`,dis:S.fp<c1||!hm.length},{label:`🌟 Multibounce (${c2} FP) - jump on every foe`,dis:S.fp<c2}];
+   if(S.lvl>=3)opts.push({label:`🥁 Drumroll (${c3} FP) - rhythm: each beat = 1 hammer hit`,dis:S.fp<c3||!hm.length});
+   if(S.lvl>=6)opts.push({label:`🌀 Quake Hammer (${c4} FP) - hits all ground foes`,dis:S.fp<c4});
+   let ss=hm.length&&S.fp>=c1?0:1;if(opts[2]&&!opts[2].dis&&hm.length===1&&hm[0].boss)ss=2;if(opts[3]&&alive().filter(f=>!f.fly).length>=3&&S.fp>=c4)ss=3;
+   const sr=await chooser($('bmenu'),opts,'v',false,ss);
+   if(sr<0)continue;
+   if(sr===0){const t=await pickTarget(canHam,f=>f.spiky||f.boss);if(!t)continue;S.fp-=c1;bhud();
+    const ok=await hammerAt(t,hamDmg(),'POWER SMASH!',1100,.8,.95,2);if(ok){rating('Smashing!');SFX.nice();cheer(12);B.sp+=2;}return;}
+   if(sr===1){S.fp-=c2;bhud();const list=alive();const got=await acSeq('Each arrow = one bounce',list.length+1,2600);
+    const ox=B.hero.style.left;let hits=0;
+    for(const t of list){if(hits>=got&&hits>0)break;if(t.hp<=0)continue;B.hero.style.left=(t.x-10)+'px';B.hero.style.bottom=(t.fly?300:260)+'px';await sleep(250);B.hero.style.bottom=(t.fly?240:160)+'px';await sleep(150);
+     if(!canJump(t)){S.hp=Math.max(0,S.hp-1);SFX.hurt();dmgPop({el:B.hero},1);bhud();hits++;continue;}await damageFoe(t,jumpDmg(),hasB('pierce'));hits++;}
+    if(got>list.length){rating('Perfect!');SFX.nice();cheer(12);B.sp+=2;const t=alive().find(goodT);if(t){B.hero.style.left=(t.x-10)+'px';await sleep(200);await damageFoe(t,jumpDmg(),hasB('pierce'));}}
+    B.hero.style.bottom='150px';B.hero.style.left=ox;await sleep(400);return;}
+   if(sr===2){const t=await pickTarget(canHam,f=>f.boss||f.def>0);if(!t)continue;S.fp-=c3;bhud();const ox=B.hero.style.left;B.hero.style.left=(t.x-80)+'px';await sleep(300);B.hero.querySelector('.bd').textContent='🔨';
+    const n=await acRhythm('Drumroll!',4);B.hero.querySelector('.bd').textContent='🧒';
+    for(let i=0;i<Math.max(1,n);i++){if(t.hp<=0)break;await damageFoe(t,S.hammer+(B.atkup?2:0)+(i===3?1:0),hasB('pierce'));await sleep(120);}
+    if(n>=4){rating('Encore!');SFX.nice();cheer(12);B.sp+=2;}B.hero.style.left=ox;await sleep(350);return;}
+   if(sr===3){S.fp-=c4;bhud();B.hero.querySelector('.bd').textContent='🔨';const m=await acMash('QUAKE!',1800,12);B.hero.querySelector('.bd').textContent='🧒';
+    document.getElementById('battle').animate([{transform:'translateY(0)'},{transform:'translateY(8px)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:400});
+    for(const f of alive().filter(f=>!f.fly))await damageFoe(f,S.hammer+Math.floor(m*2)+(B.atkup?2:0),true);if(m>=1){rating('Quake!');SFX.nice();cheer(12);}await sleep(300);return;}
+  }
+  if(r===3){const pr=await chooser($('bmenu'),avail.map(p=>({label:`${p.e} ${p.name} (${p.se}🌙) - ${p.desc}`})),'v',false,avail.length-1);if(pr<0)continue;
+   const p=avail[pr];S.se-=p.se*100;bhud();await starPower(p);return;}
+  if(r===4){const ir=await chooser($('bmenu'),S.items.map(k=>({label:`<span class="emo">${ITEMS[k].e}</span> ${ITEMS[k].name} - ${ITEMS[k].desc}`})));if(ir<0)continue;
+   const k=S.items[ir],it=ITEMS[k];let t=null;
+   if(it.battle==='one'){t=await pickTarget();if(!t)continue;}
+   S.items.splice(ir,1);SFX.item();const m=hasB('chef')&&(it.dish||it.ing)?1.5:1;
+   if(it.heal||it.fp){S.hp=Math.min(MHP(),S.hp+Math.round((it.heal||0)*m));S.fp=Math.min(MFP(),S.fp+Math.round((it.fp||0)*m));SFX.heal();bmsg(`${it.e} ${it.desc}!`);}
+   if(it.battle==='all'){bmsg('KA-BLOOM!');for(const f of alive())await damageFoe(f,it.dmg,true);}
+   if(it.battle==='one'){bmsg('SIZZLE!');await damageFoe(t,it.dmg,true);}
+   if(it.battle==='daze'){bmsg('Zzzz... all foes are dazed!');alive().forEach(f=>{if(!f.boss)f.daze=1;});}
+   bhud();await sleep(800);return;}
+  if(r===5){bmsg('Running away...');const ok=await acTiming('Press SPACE in the green to escape!',900,.5,.85);
+   if(ok){bmsg('Got away!');B.fled=true;await sleep(600);return;}bmsg('Couldn\'t escape!');await sleep(700);return;}
+ }
+}
+async function starPower(p){
+ const fx=el('rating',p.e+' '+p.name);$('battle').appendChild(fx);setTimeout(()=>fx.remove(),1000);SFX.lvl();cheer(16);await sleep(700);
+ switch(p.k){
+ case 'refresh':S.hp=Math.min(MHP(),S.hp+10);S.fp=Math.min(MFP(),S.fp+10);SFX.heal();bmsg('Refreshed! +10 HP, +10 FP');break;
+ case 'lullaby':alive().forEach(f=>{if(!f.boss)f.daze=2;else f.daze=Math.max(f.daze,1);});bmsg('🎶 A gentle lullaby... foes are dazed!');break;
+ case 'storm':{const m=await acMash('Call the stars!',1800,12);for(const f of alive())await damageFoe(f,6+Math.floor(m*2),true,{flood:1});break;}
+ case 'ice':B.shield=3;SFX.guard();bmsg('🌗 An eclipse veil blocks the next 3 hits!');break;
+ case 'nova':for(const f of alive())await damageFoe(f,12,true,{flood:1});break;
+ }
+ bhud();await sleep(700);
+}
+async function partnerTurn(){
+ if(!alive().length)return;
+ for(;;){
+  const P=PARTNERS[S.pa],M=PMOVES[S.pa];bmsg(`${P.name}'s turn!`);
+  const others=S.party.filter(p=>p!==S.pa);
+  const opts=M.map(m=>{const c=cost(m.fp);let dis=S.fp<c;if(m.fx==='shield'&&B.shield)dis=true;if((m.fx==='heal'||m.fx==='healboth')&&S.hp>=MHP())dis=true;if((m.tgt==='ground'||m.tgt==='allground')&&!alive().some(f=>!f.fly))dis=true;if(m.fx==='atkup'&&B.atkup)dis=true;if(m.fx==='tail'&&B.tail)dis=true;return{label:`${m.n}${c?` (${c} FP)`:''}${m.d?' - '+m.d:''}`,dis};});
+  if(others.length)opts.push({label:'🔄 Switch partner'});
+  let sug=0;
+  if(S.hp<=MHP()*.35){const hi=M.findIndex(m=>m.fx==='heal'||m.fx==='healboth');if(hi>=0&&!opts[hi].dis)sug=hi;}
+  if(sug===0&&alive().length>=2){const ai=M.findIndex(m=>m.tgt==='all'||m.tgt==='allground'||m.tgt==='rand');if(ai>=0&&!opts[ai].dis&&S.fp>=cost(M[ai].fp)+2)sug=ai;}
+  if(sug===0&&alive().some(f=>f.under)){const fi=M.findIndex(m=>m.blind);if(fi>=0&&!opts[fi].dis)sug=fi;}
+  if(opts[sug].dis)sug=opts.findIndex(o=>!o.dis);if(sug<0)sug=opts.length-1;
+  const r=await chooser($('bmenu'),opts,'v',true,sug);
+  if(others.length&&r===M.length){const pr=await chooser($('bmenu'),others.map(p=>({label:`${PARTNERS[p].e} ${PARTNERS[p].name}`})),'v',false);if(pr<0)continue;
+   S.pa=others[pr];B.pt.querySelector('.bd').textContent=PARTNERS[S.pa].e;B.pt.querySelector('.hpb').textContent=PARTNERS[S.pa].name;SFX.lvl();bmsg(`${PARTNERS[S.pa].name} jumps in!`);bhud();await sleep(600);continue;}
+  if(opts[r].dis){continue;}
+  const m=M[r];const c=cost(m.fp);const ox=B.pt.style.left;
+  let t=null;
+  if(m.tgt==='one'||m.tgt==='ground'||m.fx==='absorb'){t=await pickTarget(m.tgt==='ground'?f=>!f.fly:null,m.preferFly?f=>f.fly&&!f.under:m.pierce?f=>f.def>0:m.fx==='absorb'?f=>f.def>0:f=>!f.under);if(!t)continue;}
+  S.fp-=c;bhud();
+  if(m.fx==='shield'){B.shield=1;SFX.guard();bmsg(`${P.name} shields Dot! The next hit is blocked.`);bhud();await sleep(900);return;}
+  if(m.fx==='heal'){const ok=await acTiming('SPACE in the green for a bigger heal!',900);const h=m.amt+(ok?m.bonus:0);S.hp=Math.min(MHP(),S.hp+h);SFX.heal();dmgPop({el:B.hero},'+'+h);if(ok)rating('Yum!');bhud();await sleep(700);return;}
+  if(m.fx==='tail'){B.tail=2;SFX.plane();bmsg('🌬️ A tailwind! Dot\'s next 2 Jumps bounce 3 times.');bhud();await sleep(900);return;}
+  if(m.fx==='absorb'){B.pt.style.left=(t.x-40)+'px';await sleep(300);const ok=await acTiming('SPACE in the green!',850);if(t.def>0){t.def--;t.def0=Math.max(0,t.def0-1);bmsg(`Splotch soaks up ${t.name}'s armour! Defence now ${t.def}.`);}else bmsg(`${t.name} has no armour, but Splotch drinks a little ink.`);
+   const h=3+(ok?2:0);S.hp=Math.min(MHP(),S.hp+h);dmgPop({el:B.hero},'+'+h);SFX.heal();if(ok)rating('Slurp!');bhud();await sleep(1000);B.pt.style.left=ox;return;}
+  if(m.cmd==='timing'){B.pt.style.left=(t.x-40)+'px';const ok=await acTiming('Press SPACE in the green!',850,.7,.9);
+   const hits=(m.hits||1)+(ok&&m.bh?m.bh:0);let dmg=m.dmg+(ok&&m.bonus?m.bonus:0);if(m.flyx&&t.fly)dmg+=1;
+   for(let i=0;i<hits;i++){await damageFoe(t,dmg,!!m.pierce);if(t.hp<=0)break;await sleep(100);}
+   if(ok){rating('Nice!');SFX.nice();cheer();}B.pt.style.left=ox;await sleep(400);return;}
+  if(m.cmd==='mash'){const v=await acMash(m.n.slice(2)+'!',1800,11);const dmg=m.dmg+Math.floor(v*m.bonus);
+   for(const f of alive().filter(f=>m.tgt!=='allground'||!f.fly)){B.pt.style.left=(f.x-30)+'px';await sleep(200);await damageFoe(f,dmg);}
+   if(v>=1){rating('Great!');SFX.nice();cheer(9);B.sp+=1;}B.pt.style.left=ox;await sleep(400);return;}
+  if(m.cmd==='hold'){const ok=await acHold(m.n.slice(2)+'!',1300,.72,.92);const dmg=m.dmg+(ok?m.bonus:0);
+   bmsg('🌊 A flood of ink washes over the stage!');
+   for(const f of alive()){B.pt.style.left=(f.x-30)+'px';if(f.under){f.under=0;bmsg(`${f.name} is flushed out of the ink!`);await sleep(400);}await sleep(150);await damageFoe(f,dmg,false,{flood:1});if(m.blind&&f.hp>0)f.blind=2;}
+   if(ok){rating('Splash!');SFX.nice();cheer(9);B.sp+=1;}bhud();B.pt.style.left=ox;await sleep(400);return;}
+  if(m.cmd==='seq'||m.cmd==='rhythm'){const n=m.cmd==='seq'?await acSeq(m.n.slice(2)+'!',m.len,2800):await acRhythm(m.n.slice(2)+'!',m.notes);const full=m.cmd==='seq'?m.len:m.notes;
+   for(let i=0;i<n;i++){const a=alive().filter(f=>!f.under);if(!a.length)break;const tt=a[(Math.random()*a.length)|0];B.pt.style.left=(tt.x-30)+'px';await sleep(150);await damageFoe(tt,m.dmg+(tt.fly&&S.pa==='plume'?1:0),!!m.pierce);}
+   if(n>=full){if(m.daze)alive().forEach(f=>{if(f.boss!=='final')f.daze=1;});rating('Perfect!');SFX.nice();cheer(9);B.sp+=1;bhud();}
+   B.pt.style.left=ox;await sleep(400);return;}
+ }
+}
+async function enemyAttack(f,dmg,name,hits=1){
+ bmsg(name?`${f.name} uses ${name}!`:`${f.name} attacks!`);await sleep(450);
+ const ox=f.el.style.left,ob=f.el.style.bottom;
+ for(let h=0;h<hits;h++){
+  if(S.hp<=0)break;
+  const windup=(h?250:450)+Math.random()*(h?400:700);
+  clearKeys();let pressT=0;let watching=true;(function w(){if(!watching)return;let k;while((k=takeKey())!==undefined){if(k==='a'&&!pressT)pressT=performance.now();}requestAnimationFrame(w);})();
+  f.el.style.left=(parseInt(ox)-60)+'px';await sleep(windup);pressT=0;
+  f.el.style.left='260px';f.el.style.bottom='150px';
+  const warn=$('warn');warn.style.display='block';warn.style.left='240px';warn.style.top='160px';const impact=performance.now()+300;
+  AC_STATE.guard=true;await sleep(360);watching=false;AC_STATE.guard=false;warn.style.display='none';
+  const guarded=pressT&&pressT>=impact-330&&pressT<=impact+60;
+  let d=Math.max(0,dmg-DEF());
+  if(B.shield){d=0;B.shield--;SFX.guard();rating('Shielded!');}
+  else if(f.blind>0&&Math.random()<.5){d=0;rating('Missed!');}
+  else if(hasB('lucky')&&Math.random()<.15){d=0;rating('Miss!');}
+  else if(guarded){d=Math.max(0,d-1);SFX.guard();rating('Guard!');cheer(4);}
+  else SFX.hurt();
+  S.hp=Math.max(0,S.hp-d);hurtAnim(B.hero);dmgPop({el:B.hero},d);bhud();
+  await sleep(250);if(h<hits-1){f.el.style.left=(parseInt(ox)-30)+'px';await sleep(200);}
+ }
+ f.el.style.left=ox;f.el.style.bottom=ob;await sleep(400);
+}
+async function summon(f,keysArr,msg){bmsg(msg);await sleep(700);for(const k of keysArr){if(alive().length>=4)break;const used=alive().map(a=>a.x);let x=[440,780,860,520].find(x=>!used.includes(x)&&Math.abs(x-f.x)>60)||460;addFoe(k,x);}bhud();await sleep(500);}
+async function flipFoe(f){const bd=f.el.querySelector('.bd');bd.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}],{duration:400});SFX.flip();await sleep(200);applyForm(f,(f.form+1)%f.forms.length);bhud();await sleep(250);}
+async function bossTurn(f){
+ const half=f.hp<=f.maxhp/2;const t=B.turn;
+ if(half&&!f.enr&&f.key!=='hmoon'){f.enr=true;bmsg(`${f.name} is getting serious!`);SFX.lose();await sleep(1100);}
+ const a=f.atk+(half?1:0);
+ switch(f.key){
+ case 'kite':{const p=t%3;if(p===1)return enemyAttack(f,a,'String Lash',2);if(p===2&&alive().length<3)return summon(f,['dart'],'The Kite Baron whistles for a Dartwing!');return enemyAttack(f,a+1,'Nosedive');}
+ case 'stag':{const night=f.form===1;
+  if(t%2===1){bmsg(night?'The bark softens... the Hollow Stag returns to day form!':'Dusk falls over the stage... the Hollow Stag becomes the grove!');await flipFoe(f);await sleep(300);}
+  if(f.form===1){if(t%3===0&&f.hp<f.maxhp){bmsg('The grove drinks the moonlight. +4 HP');f.hp=Math.min(f.maxhp,f.hp+4);SFX.heal();dmgPop(f,'+4');bhud();await sleep(800);return;}return enemyAttack(f,a,'Root Grab',2);}
+  return enemyAttack(f,a+1,'Antler Charge');}
+ case 'croc':{
+  if(f.under){f.under=0;bmsg('Mossjaw bursts out of the ink!');bhud();await sleep(500);return enemyAttack(f,a+2,'Ambush Chomp');}
+  const p=t%4;if(p===1){f.under=1;bmsg('Mossjaw sinks under the ink! 🌊 Attacks will splash off...');SFX.back();bhud();await sleep(1000);return;}
+  if(p===2&&alive().length<3)return summon(f,['inkfish'],'Mossjaw calls an Inkfish!');if(p===3)return enemyAttack(f,a-1,'Tail Slap',2);return enemyAttack(f,a+1,'Chomp');}
+ case 'rascal':{const p=t%4;
+  if(p===1){const st=S.items.filter(k=>!ITEMS[k].battle);if(st.length){const k=st[(Math.random()*st.length)|0];S.items.splice(S.items.indexOf(k),1);bmsg(`Rascal swipes your ${ITEMS[k].e} ${ITEMS[k].name} and gobbles it! +5 HP`);f.hp=Math.min(f.maxhp,f.hp+5);dmgPop(f,'+5');SFX.coin();bhud();await sleep(1100);return;}return enemyAttack(f,a,'Pickpocket Jab',2);}
+  if(p===2){f.dodge=1;bmsg('Rascal throws a smoke bomb! 💨 He\'ll dodge the next attack.');SFX.back();await sleep(1000);return enemyAttack(f,a-2,'Sneak Swipe');}
+  if(p===3)return enemyAttack(f,a-2,'Star Toss',3);return enemyAttack(f,a+1,'Sack Slam');}
+ case 'dusk':{const p=t%4;
+  if(p===1&&alive().length<3)return summon(f,['bat','bat'],'"My little night-wings! Attend me!"');
+  if(p===2){bmsg('Duchess Dusk dims the stage! Moon Energy fades...');S.se=Math.max(0,S.se-50);bhud();await sleep(900);return enemyAttack(f,a-1,'Twilight Lash',2);}
+  if(p===3&&f.hp<f.maxhp-6){bmsg('Duchess Dusk wraps herself in shadow. +6 HP');f.hp=Math.min(f.maxhp,f.hp+6);SFX.heal();dmgPop(f,'+6');bhud();await sleep(900);return;}
+  return enemyAttack(f,a,'Dusk Blade');}
+ case 'duskwing':{const p=t%3;if(p===1)return enemyAttack(f,a-2,'Wing Storm',3);if(p===2){bmsg('Duskwing SCREECHES! Your flower petals wilt... -3 FP');S.fp=Math.max(0,S.fp-3);SFX.hurt();bhud();await sleep(900);return enemyAttack(f,a-1,'Swoop');}return enemyAttack(f,a+1,'Talon Dive');}
+ case 'hmoon':{
+  if(f.charge==null)f.charge=3;
+  f.charge--;
+  if(f.charge<=0){f.charge=3;bmsg('🌑 THE HOLLOW MOON RELEASES ITS ECLIPSE!');SFX.lose();await sleep(900);bhud();return enemyAttack(f,a+3,'Total Eclipse');}
+  if(f.charge===2){bmsg(`The Hollow Moon drinks your Moon Energy! (eclipse in ${f.charge})`);const dr=Math.min(S.se,60);S.se-=dr;if(dr>0){f.hp=Math.min(f.maxhp,f.hp+Math.round(dr/10));dmgPop(f,'+'+Math.round(dr/10));}bhud();await sleep(1000);return enemyAttack(f,a-2,'Moon Drain');}
+  bmsg(`The Hollow Moon is gathering darkness... eclipse in ${f.charge}!`);bhud();await sleep(900);
+  if(alive().length<3&&t%2===0)return summon(f,['ghost'],'Shadows peel off the Hollow Moon!');return enemyAttack(f,a-1,'Crescent Cut',2);}
+ }
+}
+async function enemiesTurn(){
+ for(const f of alive()){
+  if(S.hp<=0)return;
+  if(f.blind>0)f.blind--;
+  if(f.daze>0){f.daze--;bmsg(`${f.name} is dazed! 💫`);bhud();await sleep(600);continue;}
+  if(f.boss){await bossTurn(f);continue;}
+  if(f.forms){await flipFoe(f);}
+  if(f.bomb){f.fuse=(f.fuse||0)+1;if(f.fuse<2){bmsg(`${f.name} is charging up... 🔥`);await sleep(700);continue;}await enemyAttack(f,f.atk,'KABOOM');f.hp=0;f.el.classList.add('dead');bhud();continue;}
+  if(f.healer){const hurt=alive().filter(o=>o!==f&&o.hp<o.maxhp).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];
+   if(hurt&&Math.random()<.6){const h=hurt.boss?5:4;hurt.hp=Math.min(hurt.maxhp,hurt.hp+h);bmsg(`${f.name} patches up ${hurt.name}! +${h}`);SFX.heal();dmgPop(hurt,'+'+h);bhud();await sleep(800);continue;}}
+  await enemyAttack(f,f.hits?(f.atkh||f.atk-1||1):f.atk,null,f.hits||1);
+ }
+}
+async function battleLoop(first){
+ await sleep(400);
+ if(first){bmsg('First Strike!');const t=alive()[0];if(!canJump(t))bmsg('Spiky! No first strike.');else await damageFoe(t,jumpDmg(),hasB('pierce'));await sleep(600);}
+ for(;;){
+  if(!alive().length)return 'win';
+  if(hasB('regen')&&S.hp<MHP()&&S.hp>0)S.hp++;if(hasB('sunny')&&!B.night&&S.hp<MHP()&&S.hp>0)S.hp++;if(hasB('flower')&&S.fp<MFP())S.fp++;gainSE(3);bhud();
+  await heroTurn();if(B.fled)return 'flee';if(!alive().length)return 'win';if(S.hp<=0)return 'lose';
+  await partnerTurn();if(!alive().length)return 'win';
+  await enemiesTurn();if(S.hp<=0)return 'lose';B.turn++;if(B.atkup>0){B.atkup--;bhud();}
+ }
+}
+async function endBattle(ent,res){window.lastResult=res;
+ $('bmenu').innerHTML='';
+ if(res==='win'){
+  const coins=Math.round(B.coins*(hasB('purse')?1.5:1)*(B.night?1.25:1));const sp=Math.round(B.sp*(B.night?1.25:1));
+  SFX.win();Music.stop();bmsg(`Victory! +${sp} ⭐ Star Points, +${coins} 🪙${B.night?' (night bonus!)':''}`);cheer(16);S.coins+=coins;S.sp+=sp;S.defeated[ent.id]=1;await sleep(1500);
+  for(const d of B.drops){if(giveItem(d,true)){bmsg(`Found ${ITEMS[d].e} ${ITEMS[d].name}!`);await sleep(800);}}
+  while(S.sp>=60){S.sp-=60;S.lvl++;SFX.lvl();bmsg(`LEVEL UP! Dot is now level ${S.lvl}! Choose an upgrade:`);
+   const r=await chooser($('bmenu'),[{label:'❤️ Max HP +5'},{label:'🌸 Max FP +5'},{label:'🎖️ BP +3'}],'v',true,S.lvl%3===0?2:S.lvl%3===1?0:1);
+   if(r===0)S.mhp+=5;if(r===1)S.mfp+=5;if(r===2)S.bp+=3;S.hp=MHP();S.fp=MFP();}
+  const k=ent.g[0],fo=FOES[k];
+  if(fo.boss==='final'){S.flags.won=1;saveGame();await sleep(300);B=null;return ending();}
+  if(fo.boss){B=null;await shardClear(k);return;}
+  await fold(async()=>{enterArea(S.area,S.x);});W.busy=false;
+ } else if(res==='flee'){
+  await fold(async()=>{enterArea(S.area,Math.max(20,S.x-140));});W.inv=90;W.busy=false;
+ } else {
+  SFX.lose();Music.stop();bmsg('Dot crumples up...');await sleep(1500);
+  const sv=loadSlot(SLOT);
+  await fold(async()=>{show('world');});
+  const r=await ask('Narrator','📜','Your story got crumpled. Smooth it out and try again?',[sv?'📖 Load last save':'📜 Start over','🏠 Title']);
+  if(r===0){S=sv?Object.assign(newState(),sv):newState();S.hp=MHP();S.fp=MFP();await fold(async()=>{enterArea(S.area,S.x);});W.busy=false;}
+  else titleScreen();
+ }
+ B=null;
+}
+async function shardClear(k){
+ S.shards++;S.se=S.shards*100;S.flags[BOSSFLAG[k]]=1;if(k==='kite')S.key.string=1;
+ const D=BOSSDROP[k];if(D){if(D.up)S[D.up]++;if(D.bp)S.bp+=D.bp;}
+ S.hp=MHP();S.fp=MFP();
+ mode='card';await fold(async()=>{show('card');$('cardn').textContent=`MOON SHARD ${S.shards} OF 4`;$('cardt').textContent=`🌙 The ${SHARDS[S.shards-1]} Shard!`;});
+ Music.play('ending');SFX.lvl();await sleep(2200);
+ $('cardn').textContent='NEW MOON POWER';$('cardt').textContent=`${POWERS[S.shards-1].e} ${POWERS[S.shards-1].name}`;await sleep(1800);
+ if(S.shards===4){$('cardn').textContent='THE SHARDS RESONATE';$('cardt').textContent='🌕 You learned Full Moon!';await sleep(1800);}
+ if(D){$('cardn').textContent='BONUS';$('cardt').textContent=D.msg;await sleep(1800);}
+ if(k==='kite'){$('cardn').textContent='KEY ITEM';$('cardt').textContent='🧵 Golden Kite String';await sleep(1500);}
+ saveGame();await fold(async()=>{enterArea(S.area,S.x);});W.busy=false;saveGame();
+ toast('The way forward is open! 🚪');
+}
+async function ending(){
+ mode='end';Music.play('ending');await fold(async()=>{show('ending');const m=Math.round(S.time/60);$('endstats').textContent=`Level ${S.lvl} · ${S.battles} battles · 🌟 ${S.stars}/${STARTOTAL} · 🎖️ ${S.badges.length}/${Object.keys(BADGES).length} · 📚 ${S.recipes.length}/${RECIPES.length} recipes · ${m} min`;});
+ SFX.lvl();await sleep(800);clearKeys();await waitKeyOf(['a']);
+ S.area='town';S.x=600;S.night=false;saveGame();titleScreen();
+}
+/* ---------- DEBUG (only with ?debug in the URL) ---------- */
+function presetFor(area){
+ const s=newState();const st=AREAS[area].stage;const idx=AREAORDER.indexOf(area);
+ s.shards=st;s.se=st*100;s.lvl=1+st*3;s.mhp=10+st*6;s.mfp=5+st*3;s.bp=3+st*3;
+ s.boots=1+(st>=1?1:0)+(st>=3?1:0);s.hammer=1+(st>=2?1:0)+(st>=4?1:0);if(st>=3)s.bp+=3;if(st>=4)s.bp+=3;
+ s.party=['shelby'];if(idx>=2)s.party.push('plume');if(idx>=3)s.party.push('pip');if(idx>=4)s.party.push('splotch');
+ ['kite','stag','croc','rascal'].slice(0,st).forEach(k=>s.flags[BOSSFLAG[k]]=1);
+ const bl=['lucky','power','regen','feather','defend','hpplus','flower','saver'];s.badges=bl.slice(0,Math.min(bl.length,1+st*2));s.eq=[];for(const b of s.badges){if(s.eq.reduce((a,k)=>a+BADGES[k].bp,0)+BADGES[b].bp<=s.bp)s.eq.push(b);}
+ s.items=['mush','mush','honey','tea','cake','pie'];s.coins=50;s.visited=AREAORDER.slice(0,idx+1);s.area=area;
+ s.hp=s.mhp+(s.eq.includes('hpplus')?5:0);s.fp=s.mfp+(s.eq.includes('fpplus')?5:0);return s;
+}
+async function dbgArea(a,x=90){if(!DEBUG)return;S=presetFor(a);await fold(async()=>{enterArea(a,x);});}
+async function dbgFinal(){if(!DEBUG)return;S=presetFor('palace');S.night=true;await fold(async()=>{enterArea('palace',2200);});}
+window.GAME={get mode(){return mode},get state(){return S},get ac(){return AC_STATE},get busy(){return W&&W.busy},get dialog(){return dialogOpen},get menu(){return MENU},get music(){return Music.cur},
+ get foes(){return B?B.foes.map(f=>({name:f.name,hp:f.hp,key:f.key})):null},get plane(){return !!(W&&W.plane)}};
+if(DEBUG)window.GAME.dbg={area:dbgArea,final:dbgFinal,warp(a,x){enterArea(a,x);},heal(){S.hp=MHP();S.fp=MFP();updHUD();},preset(a){S=presetFor(a);},night(v){S.night=v;enterArea(S.area,S.x);}};
+let lastT=performance.now();
+function frame(t){try{worldStep();if(S&&mode!=='title'){S.time+=(t-lastT)/1000;}}catch(e){console.error(e);}lastT=t;requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+titleScreen();
+
+
+</script>
+</body></html>

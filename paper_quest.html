@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Paper Quest: The Inkwyrm's Shadow</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a2f28;font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body{background:repeating-linear-gradient(45deg,#3a2f28 0 6px,#362b25 6px 12px)}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1}
+#wrap{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:center;overflow:hidden;border-radius:10px;box-shadow:0 0 0 6px #f4ead5,0 0 0 9px #6b5444,0 20px 40px #000a}
+.paper{background-color:#f4ead5;background-image:repeating-linear-gradient(0deg,rgba(120,90,50,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,50,.04) 0 1px,transparent 1px 4px)}
+.cut{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(4px 5px 0 rgba(0,0,0,.28))}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+/* WORLD */
+#world{perspective:900px}
+.layer{position:absolute;left:0;top:0;height:540px;will-change:transform}
+.sprite{position:absolute;text-align:center;transform-origin:50% 100%}
+.sprite .flip{display:inline-block;transition:transform .22s ease;transform-style:preserve-3d}
+.hill{position:absolute;bottom:80px;border-radius:50% 50% 0 0;box-shadow:inset 0 6px 0 rgba(255,255,255,.35),0 4px 0 rgba(0,0,0,.15)}
+.ground{position:absolute;bottom:0;height:90px;border-top:6px solid #fff8;box-shadow:inset 0 10px 0 rgba(0,0,0,.08)}
+.block{position:absolute;width:48px;height:48px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 3px #fff,5px 6px 0 rgba(0,0,0,.25)}
+.block.q{background:linear-gradient(#ffd54a,#f0a51c)}
+.block.used{background:linear-gradient(#b48a5a,#8a6236)}
+.block.save{background:linear-gradient(#9ad0ff,#4b8fe0)}
+.bump{animation:bump .2s}
+@keyframes bump{50%{transform:translateY(-12px)}}
+.pop{position:absolute;font-size:30px;animation:pop 1s forwards;pointer-events:none}
+@keyframes pop{0%{transform:translateY(0)}60%{transform:translateY(-60px)}100%{transform:translateY(-70px);opacity:0}}
+.tab{position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:#c8a878;border-radius:2px}
+.bob{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-2deg)}}
+.prompt{position:absolute;font-size:22px;animation:bob .8s infinite}
+#hud{position:absolute;left:10px;top:8px;display:flex;gap:10px;z-index:20;font-weight:bold}
+.chip{padding:4px 12px;border-radius:18px;background:#fffdf5;box-shadow:0 0 0 2px #6b5444,3px 3px 0 #0003;font-size:18px;color:#4a3426}
+#areaName{position:absolute;right:12px;top:10px;z-index:20;font-weight:bold;color:#4a3426;padding:4px 12px;background:#fffdf5c0;border-radius:6px}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:8px 18px;background:#fffdf5;border-radius:8px;box-shadow:0 0 0 3px #6b5444,4px 4px 0 #0004;font-weight:bold;color:#4a3426;z-index:40;display:none;font-size:18px}
+/* DIALOG */
+#dialog{position:absolute;left:30px;right:30px;bottom:20px;min-height:130px;z-index:50;display:none;border-radius:14px;padding:16px 20px 16px 120px;box-shadow:0 0 0 4px #4a3426,6px 8px 0 rgba(0,0,0,.35);color:#3a2a1e;font-size:21px}
+#dialog .por{position:absolute;left:18px;top:18px;font-size:72px}
+#dialog .nm{position:absolute;left:110px;top:-16px;background:#e85d4a;color:#fff;padding:2px 14px;border-radius:10px;font-size:17px;box-shadow:0 0 0 3px #4a3426}
+#dialog .more{position:absolute;right:16px;bottom:8px;animation:bob .6s infinite}
+#choices{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+.opt{padding:5px 14px;border-radius:8px;background:#fff;box-shadow:0 0 0 2px #4a3426;cursor:pointer}
+.opt.sel{background:#ffd54a;transform:rotate(-2deg) scale(1.06)}
+.opt.dis{opacity:.4}
+/* FOLD transition */
+#fold{position:absolute;inset:0;z-index:90;pointer-events:none;background:#f4ead5;transform:scaleY(0);transform-origin:top;transition:transform .35s ease-in}
+#fold.on{transform:scaleY(1)}
+/* TITLE */
+#title{background:linear-gradient(#8fd3ff,#d8f1ff 60%,#9bd36a 60%)}
+#title h1{position:absolute;top:40px;width:100%;text-align:center;font-size:64px;margin:0;color:#e85d4a;text-shadow:3px 3px 0 #fff,-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,7px 8px 0 rgba(0,0,0,.25);transform:rotate(-2deg)}
+#title h2{position:absolute;top:130px;width:100%;text-align:center;font-size:24px;color:#4a3426;margin:0}
+#tmenu{position:absolute;top:330px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;align-items:center;font-size:24px}
+#title .foot{position:absolute;bottom:8px;width:100%;text-align:center;font-size:14px;color:#2d4a1e}
+/* BATTLE */
+#battle{background:radial-gradient(ellipse at 50% 30%,#3b2a5a,#160f24)}
+.curtL,.curtR{position:absolute;top:0;width:110px;height:430px;background:repeating-linear-gradient(90deg,#b0232b 0 18px,#8c1a20 18px 30px);box-shadow:0 0 20px #000;z-index:3;border-radius:0 0 50px 0}
+.curtL{left:0}.curtR{right:0;border-radius:0 0 0 50px}
+.valance{position:absolute;top:0;left:0;right:0;height:46px;background:repeating-radial-gradient(circle at 30px -10px,#c7303a 0 34px,#9e1f27 34px 40px);z-index:4;box-shadow:0 6px 10px #0008}
+.stagefloor{position:absolute;left:60px;right:60px;top:300px;height:130px;background:repeating-linear-gradient(90deg,#b77a40 0 60px,#a86c35 60px 62px);transform:perspective(500px) rotateX(35deg);transform-origin:top;box-shadow:0 0 0 4px #6b4220}
+.spot{position:absolute;top:0;width:300px;height:420px;background:radial-gradient(ellipse at 50% 100%,rgba(255,250,200,.22),transparent 70%);z-index:2;pointer-events:none}
+#aud{position:absolute;left:0;right:0;bottom:0;height:110px;background:#120b1c;z-index:5;display:flex;justify-content:center;align-items:flex-end;gap:6px;font-size:40px;padding-bottom:4px}
+#aud span{filter:brightness(.55);display:inline-block}
+#aud span.cheer{animation:cheer .5s 2;filter:brightness(1)}
+@keyframes cheer{50%{transform:translateY(-16px)}}
+.fighter{position:absolute;bottom:150px;text-align:center;z-index:6;transition:left .35s ease,bottom .35s ease}
+.fighter .bd{font-size:70px;display:inline-block}
+.fighter .hpb{font-size:13px;color:#fff;background:#0008;border-radius:6px;padding:1px 6px;margin-top:4px;white-space:nowrap}
+.fighter.dead{animation:fall .6s forwards}
+@keyframes fall{to{transform:rotateX(90deg);opacity:0}}
+.hurt .bd{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-6deg)}75%{transform:translateX(8px) rotate(6deg)}}
+#bhud{position:absolute;top:54px;left:120px;right:120px;display:flex;gap:8px;z-index:7;justify-content:center}
+#bmenu{position:absolute;left:130px;top:110px;z-index:8;display:flex;flex-direction:column;gap:6px;min-width:200px}
+#bmenu .opt{font-size:19px}
+#bmsg{position:absolute;left:50%;top:100px;transform:translateX(-50%);z-index:8;color:#fff;font-size:22px;font-weight:bold;text-shadow:2px 2px 0 #000;white-space:nowrap}
+#acbar{position:absolute;left:50%;top:150px;width:360px;margin-left:-180px;height:34px;border-radius:17px;background:#fffdf5;box-shadow:0 0 0 3px #4a3426;z-index:9;display:none;overflow:hidden}
+#acbar .zone{position:absolute;top:0;bottom:0;background:#6fd36f}
+#acbar .mk{position:absolute;top:-4px;width:8px;height:42px;background:#e85d4a;border-radius:4px}
+#aclabel{position:absolute;left:50%;top:190px;transform:translateX(-50%);color:#ffe066;font-weight:bold;z-index:9;font-size:18px;text-shadow:2px 2px 0 #000;white-space:nowrap}
+.dmg{position:absolute;z-index:12;font-size:34px;font-weight:bold;color:#fff;text-shadow:0 0 0 #000,3px 3px 0 #e85d4a;animation:pop 1s forwards;pointer-events:none}
+.rating{position:absolute;left:50%;top:230px;transform:translateX(-50%) rotate(-6deg);font-size:46px;font-weight:bold;color:#ffe066;text-shadow:3px 3px 0 #e85d4a,-2px -2px 0 #fff;z-index:12;animation:pop 1s forwards}
+#warn{position:absolute;z-index:12;font-size:44px;display:none}
+/* END */
+#ending{background:linear-gradient(#1b1440,#5b3f8f);color:#fff;text-align:center}
+#ending .big{font-size:120px;margin-top:40px}
+#ending p{font-size:22px;margin:10px 60px}
+/* TOUCH */
+#touch{position:absolute;inset:0;z-index:95;pointer-events:none;display:none}
+#touch button{pointer-events:auto;position:absolute;width:64px;height:64px;border-radius:50%;border:none;background:#fffdf5cc;font-size:26px;box-shadow:0 0 0 3px #4a3426;color:#4a3426}
+</style></head>
+<body>
+<div id="wrap" class="paper">
+ <div id="title" class="screen on">
+  <div class="layer" id="tdeco"></div>
+  <h1>Paper Quest</h1>
+  <h2>~ The Inkwyrm's Shadow ~</h2>
+  <div id="tmenu"></div>
+  <div class="foot">Arrows/WASD move · Space/Z jump & confirm · ↑/E talk & doors · X back · M mute</div>
+ </div>
+ <div id="world" class="screen">
+  <div id="hud"><span class="chip"><span class="emo">❤️</span> <b id="hHP"></b></span><span class="chip"><span class="emo">🌸</span> <b id="hFP"></b></span><span class="chip"><span class="emo">⭐</span> <b id="hSP"></b></span><span class="chip"><span class="emo">🪙</span> <b id="hC"></b></span><span class="chip">Lv <b id="hL"></b></span></div>
+  <div id="areaName"></div>
+ </div>
+ <div id="battle" class="screen">
+  <div class="valance"></div><div class="curtL"></div><div class="curtR"></div>
+  <div class="spot" style="left:150px"></div><div class="spot" style="left:500px"></div>
+  <div class="stagefloor"></div>
+  <div id="bhud"></div>
+  <div id="fighters"></div>
+  <div id="bmenu"></div><div id="bmsg"></div>
+  <div id="acbar"><div class="zone"></div><div class="mk"></div></div><div id="aclabel"></div>
+  <div id="warn" class="emo">❗</div>
+  <div id="aud"></div>
+ </div>
+ <div id="ending" class="screen">
+  <div class="big emo cut">⭐</div>
+  <h1>The Paper Star shines again!</h1>
+  <p>The Inkwyrm dissolves into a harmless puddle of ink, which Elder Crease later uses to write a very long thank-you letter.</p>
+  <p>Foldwick's colours come back, one crayon stroke at a time.</p>
+  <p id="endstats"></p>
+  <p style="font-size:16px;opacity:.8">An original game. Press Space to return to the title.</p>
+ </div>
+ <div id="dialog" class="paper"><div class="por emo cut"></div><div class="nm"></div><div class="tx"></div><div id="choices"></div><div class="more">▼</div></div>
+ <div id="toast"></div>
+ <div id="fold"></div>
+ <div id="touch">
+  <button data-k="left" style="left:16px;bottom:30px">◀</button>
+  <button data-k="right" style="left:92px;bottom:30px">▶</button>
+  <button data-k="up" style="left:54px;bottom:100px">▲</button>
+  <button data-k="down" style="left:54px;bottom:-30px;display:none">▼</button>
+  <button data-k="a" style="right:20px;bottom:40px">A</button>
+  <button data-k="b" style="right:96px;bottom:20px">B</button>
+ </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const wrap=$('wrap');
+function fit(){const s=Math.min(innerWidth/980,innerHeight/560);wrap.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* ---------- AUDIO ---------- */
+let AC=null,muted=false;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f,d,type='square',v=.12,when=0,slide=0){const a=ac();if(!a||muted)return;const t=a.currentTime+when;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);}
+const SFX={
+ jump:()=>tone(300,.18,'square',.08,0,500),
+ coin:()=>{tone(988,.08,'square',.08);tone(1319,.25,'square',.08,.08);},
+ bump:()=>tone(140,.12,'triangle',.25,0,-60),
+ menu:()=>tone(660,.05,'square',.05),
+ ok:()=>tone(880,.08,'square',.06),
+ back:()=>tone(330,.08,'square',.06),
+ hit:()=>{tone(200,.15,'sawtooth',.15,0,-120);},
+ nice:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.12,'square',.07,i*.06));},
+ guard:()=>{tone(1200,.1,'triangle',.15);tone(1600,.15,'triangle',.1,.05);},
+ hurt:()=>tone(160,.3,'sawtooth',.15,0,-100),
+ door:()=>{tone(440,.1,'triangle',.1);tone(330,.15,'triangle',.1,.1);},
+ lvl:()=>{[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.15,'square',.08,i*.1));},
+ win:()=>{[392,523,659,784,659,784].forEach((f,i)=>tone(f,.14,'square',.08,i*.11));},
+ lose:()=>{[392,330,262,196].forEach((f,i)=>tone(f,.3,'triangle',.12,i*.25));},
+ talk:()=>tone(500+Math.random()*200,.03,'square',.03),
+ battle:()=>{[262,330,392,523,392,523].forEach((f,i)=>tone(f,.09,'square',.07,i*.07));},
+ item:()=>{[784,988,1175].forEach((f,i)=>tone(f,.1,'triangle',.1,i*.08));}
+};
+
+/* ---------- INPUT ---------- */
+const keys={},pressedQ=[];let lastA=0;
+const KMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',KeyE:'up',ArrowDown:'down',KeyS:'down',Space:'a',KeyZ:'a',KeyJ:'a',Enter:'a',KeyX:'b',KeyK:'b',Escape:'b',Backspace:'b'};
+function press(k){if(!keys[k]){pressedQ.push(k);if(k==='a')lastA=performance.now();}keys[k]=true;ac();}
+function release(k){keys[k]=false;}
+addEventListener('keydown',e=>{if(e.code==='KeyM'){muted=!muted;toast(muted?'🔇 Sound off':'🔊 Sound on');return;}const k=KMAP[e.code];if(k){e.preventDefault();press(k);}});
+addEventListener('keyup',e=>{const k=KMAP[e.code];if(k)release(k);});
+if('ontouchstart' in window){$('touch').style.display='block';}
+document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;b.addEventListener('touchstart',e=>{e.preventDefault();press(k);});b.addEventListener('touchend',e=>{e.preventDefault();release(k);});});
+function takeKey(){return pressedQ.shift();}
+function clearKeys(){pressedQ.length=0;}
+function waitKeyOf(list){return new Promise(res=>{const f=()=>{let k;while((k=takeKey())!==undefined){if(list.includes(k)){res(k);return;}}requestAnimationFrame(f);};f();});}
+
+/* ---------- DATA ---------- */
+const FOES={
+ snail:{e:'🐌',name:'Inkslug',hp:3,atk:1,def:0,sp:8,coins:2,line:'leaves a smear of ink!'},
+ lady:{e:'🐞',name:'Dotbug',hp:4,atk:1,def:1,sp:10,coins:3,line:'headbutts with polka-dot fury!'},
+ hog:{e:'🦔',name:'Pinprick',hp:4,atk:2,def:0,sp:12,coins:3,spiky:true,line:'rolls into a prickly ball!'},
+ bat:{e:'🦇',name:'Flapjack',hp:3,atk:2,def:0,sp:12,coins:3,fly:true,line:'swoops down!'},
+ ghost:{e:'👻',name:'Smudge',hp:5,atk:2,def:0,sp:15,coins:4,fly:true,line:'goes BOO-ish!'},
+ spider:{e:'🕷️',name:'Scribbler',hp:6,atk:2,def:1,sp:16,coins:4,line:'scribbles all over you!'},
+ boss:{e:'🐉',name:'The Inkwyrm',hp:24,atk:3,def:0,sp:60,coins:30,boss:true}
+};
+const ITEMS={
+ apple:{e:'🍎',name:'Crisp Apple',desc:'Restores 5 HP'},
+ honey:{e:'🍯',name:'Honey Pot',desc:'Restores 5 FP'},
+ pop:{e:'💥',name:'Bang Bloom',desc:'3 damage to all foes'},
+ cake:{e:'🍰',name:'Paper Cake',desc:'Restores 10 HP and 5 FP'}
+};
+// Areas: x positions in px; ground height 90
+const AREAS={
+village:{name:'Foldwick Village',w:2300,sky:'linear-gradient(#8fd3ff,#e6f6ff)',hill:['#9bd36a','#7cc157'],ground:'linear-gradient(#8bc34a,#6a9a35 20%,#a77b4f 21%,#8a6236)',
+ far:[[100,'☀️',90,330],[400,'☁️',70,380],[900,'☁️',90,400],[1500,'☁️',70,370],[2100,'☁️',80,390]],
+ deco:[[60,'🌳',110],[260,'🏡',120],[480,'🌷',40],[520,'🌻',50],[700,'🏠',130],[980,'⛲',90],[1150,'🌳',110],[1300,'🏘️',130],[1600,'🌷',40],[1640,'🌼',40],[1900,'🌳',120],[2150,'🌲',110]],
+ npcs:[{id:'elder',x:420,e:'👴',name:'Elder Crease'},{id:'tilly',x:850,e:'👧',name:'Tilly'},{id:'dog',x:1050,e:'🐕',name:'Biscuit'},{id:'shelby',x:1450,e:'🐢',name:'Shelby'}],
+ foes:[{id:'v1',x:1780,g:['snail']}],
+ blocks:[{id:'vb1',x:620,y:120,c:'coin'},{id:'vb2',x:670,y:120,c:'apple'},{id:'vs',x:1220,y:120,c:'save'}],
+ coins:[[900,40],[940,40],[1700,40],[1740,80],[1780,120]],
+ doors:[{x:2230,to:'forest',tx:80,e:'🚪',label:'To Crinkle Woods'}]},
+forest:{name:'Crinkle Woods',w:2700,sky:'linear-gradient(#5fb0a0,#cfeedd)',hill:['#4c8a4a','#3b733a'],ground:'linear-gradient(#5d9a3c,#46792d 20%,#7a5a3a 21%,#5c4229)',
+ far:[[300,'☁️',70,390],[1200,'☁️',80,410],[2000,'🌤️',80,400]],
+ deco:[[40,'🌲',130],[200,'🌳',120],[330,'🍄',50],[560,'🌲',140],[760,'🌿',50],[900,'🌳',130],[1150,'🌲',150],[1350,'🍄',50],[1500,'🌳',120],[1720,'🌲',140],[1900,'🌿',50],[2100,'🌳',130],[2300,'🌲',150],[2500,'🪨',60]],
+ npcs:[{id:'owl',x:700,e:'🦉',name:'Professor Hoot'},{id:'squirrel',x:1280,e:'🐿️',name:'Nutmeg (Shop)'}],
+ foes:[{id:'f1',x:500,g:['lady']},{id:'f2',x:1000,g:['hog','snail']},{id:'f3',x:1650,g:['bat','lady']},{id:'f4',x:2200,g:['hog','bat']}],
+ blocks:[{id:'fb1',x:880,y:120,c:'coin'},{id:'fb2',x:1820,y:150,c:'key'},{id:'fb3',x:1870,y:150,c:'honey'},{id:'fb4',x:2400,y:120,c:'pop'},{id:'fs',x:1400,y:120,c:'save'}],
+ coins:[[300,40],[340,40],[1100,90],[1140,90],[1960,40],[2000,40]],
+ doors:[{x:30,to:'village',tx:2160,e:'🚪',label:'To Foldwick'},{x:2630,to:'castle',tx:80,e:'🚪',label:'To Inkspire Keep',lock:'key'}]},
+castle:{name:'Inkspire Keep',w:2000,sky:'linear-gradient(#1b1440,#5b3f8f)',hill:['#3b2d5c','#2c2147'],ground:'linear-gradient(#77708a,#5d576e 20%,#3d384a 21%,#2b2735)',
+ far:[[200,'🌙',80,390],[500,'⭐',30,440],[800,'✨',30,420],[1300,'⭐',30,450],[1700,'✨',30,430]],
+ deco:[[120,'🏰',170],[420,'🕯️',50],[700,'🗿',90],[900,'🕯️',50],[1200,'🏯',150],[1450,'🕯️',50],[1800,'⛓️',60]],
+ npcs:[{id:'mouse',x:330,e:'🐭',name:'Pip the Prisoner'}],
+ foes:[{id:'c1',x:620,g:['ghost']},{id:'c2',x:1050,g:['spider','ghost']},{id:'c3',x:1350,g:['spider','bat','ghost']},{id:'boss',x:1820,g:['boss'],boss:true}],
+ blocks:[{id:'cs',x:820,y:120,c:'save'},{id:'cb1',x:1150,y:120,c:'cake'},{id:'cb2',x:1200,y:120,c:'apple'}],
+ coins:[[500,40],[540,40],[1500,60],[1540,60]],
+ doors:[{x:30,to:'forest',tx:2560,e:'🚪',label:'To Crinkle Woods'}]}
+};
+
+/* ---------- STATE ---------- */
+let S=null,mode='title';
+function newState(){return{area:'village',x:200,hp:10,maxhp:10,fp:5,maxfp:5,atk:2,lvl:1,sp:0,coins:0,items:['apple','honey'],flags:{},defeated:{},opened:{},partner:false,battles:0};}
+const SAVEKEY='paperquest_save_v1';
+function saveGame(){try{localStorage.setItem(SAVEKEY,JSON.stringify(S));}catch(e){} }
+function loadGame(){try{const d=localStorage.getItem(SAVEKEY);return d?JSON.parse(d):null;}catch(e){return null;}}
+
+function toast(t,ms=1600){const el=$('toast');el.innerHTML=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',ms);}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+async function fold(fn){SFX.door();$('fold').classList.add('on');await sleep(380);await fn();$('fold').style.transformOrigin='bottom';$('fold').classList.remove('on');await sleep(380);$('fold').style.transformOrigin='top';}
+
+/* ---------- DIALOG ---------- */
+let dialogOpen=false;
+async function say(who,por,lines){
+ dialogOpen=true;const d=$('dialog');d.style.display='block';d.querySelector('.por').textContent=por;d.querySelector('.nm').textContent=who;$('choices').innerHTML='';
+ for(const line of [].concat(lines)){
+  const tx=d.querySelector('.tx');tx.textContent='';d.querySelector('.more').style.visibility='hidden';clearKeys();
+  let i=0,skip=false;
+  while(i<line.length){if(pressedQ.includes('a')){clearKeys();skip=true;}if(skip){tx.textContent=line;break;}tx.textContent=line.slice(0,++i);if(i%3==0)SFX.talk();await sleep(22);}
+  d.querySelector('.more').style.visibility='visible';
+  await waitKeyOf(['a','b']);SFX.menu();
+ }
+ d.style.display='none';dialogOpen=false;clearKeys();
+}
+async function ask(who,por,q,opts){
+ dialogOpen=true;const d=$('dialog');d.style.display='block';d.querySelector('.por').textContent=por;d.querySelector('.nm').textContent=who;d.querySelector('.tx').textContent=q;d.querySelector('.more').style.visibility='hidden';
+ const r=await chooser($('choices'),opts.map(o=>({label:o})),'h',true);
+ d.style.display='none';$('choices').innerHTML='';dialogOpen=false;clearKeys();return r;
+}
+// generic menu: returns index or -1 (back)
+function chooser(box,opts,dir='v',noBack=false){
+ return new Promise(res=>{
+  let sel=opts.findIndex(o=>!o.dis);if(sel<0)sel=0;
+  const draw=()=>{box.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('div');b.className='opt'+(i===sel?' sel':'')+(o.dis?' dis':'');b.innerHTML=o.label;b.onclick=()=>{if(o.dis){SFX.back();return;}sel=i;done(i);};box.appendChild(b);});};
+  let fin=false;const done=i=>{if(fin)return;fin=true;SFX.ok();box.innerHTML='';res(i);};
+  draw();clearKeys();
+  const loop=()=>{if(fin)return;let k;while((k=takeKey())!==undefined){
+    const prev=(dir==='v')?'up':'left',next=(dir==='v')?'down':'right';
+    if(k===prev){sel=(sel-1+opts.length)%opts.length;SFX.menu();draw();}
+    else if(k===next){sel=(sel+1)%opts.length;SFX.menu();draw();}
+    else if(k==='a'){if(opts[sel].dis)SFX.back();else{done(sel);return;}}
+    else if(k==='b'&&!noBack){fin=true;SFX.back();box.innerHTML='';res(-1);return;}}
+   requestAnimationFrame(loop);};loop();
+ });
+}
+
+/* ---------- TITLE ---------- */
+async function titleScreen(){
+ mode='title';show('title');
+ const deco=$('tdeco');deco.innerHTML='';
+ [['☁️',100,60,60],['☁️',760,90,70],['🌳',40,330,120],['🏡',780,320,120],['🧒',300,340,80],['🐢',380,360,60],['🐉',620,170,90],['🐌',520,380,50]].forEach(([e,x,y,s])=>{const d=document.createElement('div');d.className='sprite emo cut bob';d.style.cssText=`left:${x}px;top:${y}px;font-size:${s}px;animation-delay:${Math.random()}s`;d.textContent=e;deco.appendChild(d);});
+ const sv=loadGame();
+ const opts=[{label:'📜 New Game'},{label:'📖 Continue',dis:!sv}];
+ const r=await chooser($('tmenu'),opts,'v',true);
+ if(r===0){S=newState();await fold(async()=>{enterArea(S.area,S.x);});await intro();}
+ else{S=Object.assign(newState(),sv);await fold(async()=>{enterArea(S.area,S.x);});toast('Welcome back! 📖');}
+}
+async function intro(){
+ await say('Narrator','📜',['Once upon a page, the village of Foldwick was the most colourful place in the Papercraft Kingdom.','Then the Inkwyrm crawled out of a spilled inkwell, swallowed the Paper Star, and started blotting out the colours!','Our hero, a small but very well-folded kid named Dot, decides to do something about it.','(Walk with ←/→ or A/D, jump with Space/Z, talk and use doors with ↑/W/E.)']);
+}
+
+/* ---------- WORLD ---------- */
+let W=null; // runtime world
+const GROUND=90;
+function el(cls,html,css){const d=document.createElement('div');d.className=cls;if(html!=null)d.innerHTML=html;if(css)d.style.cssText=css;return d;}
+function enterArea(name,x){
+ const A=AREAS[name];S.area=name;S.x=x;mode='world';show('world');
+ const w=$('world');w.querySelectorAll('.layer').forEach(l=>l.remove());
+ w.style.background=A.sky;$('areaName').textContent='📍 '+A.name;
+ const far=el('layer');far.style.width=A.w+'px';
+ A.far.forEach(([x,e,s,b])=>far.appendChild(el('sprite emo cut',e,`left:${x}px;bottom:${b}px;font-size:${s}px`)));
+ const hills=el('layer');hills.style.width=A.w+'px';
+ for(let i=0;i<A.w/250+2;i++){const h=120+((i*53)%90);hills.appendChild(el('hill','',`left:${i*250-60}px;width:${300+((i*37)%120)}px;height:${h}px;background:${A.hill[i%2]}`));}
+ const near=el('layer');near.style.width=A.w+'px';
+ near.appendChild(el('ground','',`left:0;width:${A.w}px;background:${A.ground}`));
+ A.deco.forEach(([x,e,s])=>{const d=el('sprite emo cut',e+'<div class="tab"></div>',`left:${x}px;bottom:${GROUND-4}px;font-size:${s}px`);near.appendChild(d);});
+ W={A,near,far,hills,ents:[],blocks:[],coins:[],doors:[],hero:null,vx:0,vy:0,y:0,face:1,inv:0,onGround:true,busy:false,cam:0};
+ A.doors.forEach(dd=>{const d=el('sprite emo cut',dd.e+'<div class="tab"></div>',`left:${dd.x-30}px;bottom:${GROUND-4}px;font-size:70px`);near.appendChild(d);W.doors.push({...dd,el:d});});
+ A.blocks.forEach(b=>{const used=b.c!=='save'&&S.opened[b.id];const d=el('block emo '+(b.c==='save'?'save':used?'used':'q'),b.c==='save'?'💾':used?'':'❓',`left:${b.x}px;bottom:${GROUND+b.y}px`);near.appendChild(d);W.blocks.push({...b,el:d});});
+ A.coins.forEach(([x,y],i)=>{const id=name+'c'+i;if(S.opened[id])return;const d=el('sprite emo cut bob','🪙',`left:${x}px;bottom:${GROUND+y}px;font-size:30px`);near.appendChild(d);W.coins.push({id,x,y,el:d});});
+ A.npcs.forEach(n=>{if(n.id==='shelby'&&S.partner)return;const d=el('sprite emo cut',`<span class="flip bob">${n.e}</span><div class="tab"></div>`,`left:${n.x-30}px;bottom:${GROUND-4}px;font-size:60px`);near.appendChild(d);W.ents.push({type:'npc',...n,el:d});});
+ A.foes.forEach(f=>{if(S.defeated[f.id])return;const fo=FOES[f.g[0]];const sz=f.boss?110:54;const by=fo.fly?GROUND+50:GROUND-4;const d=el('sprite emo cut',`<span class="flip bob">${fo.e}</span><div class="tab"></div>`,`left:${f.x-25}px;bottom:${by}px;font-size:${sz}px`);near.appendChild(d);W.ents.push({type:'foe',...f,el:d,x0:f.x,dir:1,fly:fo.fly});});
+ W.partnerEl=el('sprite emo cut','<span class="flip">🐢</span><div class="tab"></div>',`bottom:${GROUND-4}px;font-size:44px;display:${S.partner?'block':'none'}`);near.appendChild(W.partnerEl);W.px=x-60;
+ W.hero=el('sprite emo cut','<span class="flip">🧒</span><div class="tab"></div>',`bottom:${GROUND-4}px;font-size:60px`);near.appendChild(W.hero);
+ W.prompt=el('prompt emo','💬','display:none');near.appendChild(W.prompt);
+ w.appendChild(far);w.appendChild(hills);w.appendChild(near);
+ updHUD();clearKeys();
+}
+function updHUD(){$('hHP').textContent=S.hp+'/'+S.maxhp;$('hFP').textContent=S.fp+'/'+S.maxfp;$('hSP').textContent=S.sp+'/50';$('hC').textContent=S.coins;$('hL').textContent=S.lvl;}
+function popAt(x,y,e){const d=el('pop emo cut',e,`left:${x}px;bottom:${y}px`);W.near.appendChild(d);setTimeout(()=>d.remove(),1000);}
+function giveItem(k){if(S.items.length>=10){toast('Bag is full!');return false;}S.items.push(k);toast(`Got ${ITEMS[k].e} ${ITEMS[k].name}!`);SFX.item();return true;}
+function hitBlock(b){
+ b.el.classList.remove('bump');void b.el.offsetWidth;b.el.classList.add('bump');SFX.bump();
+ if(b.c==='save'){saveGame();toast('💾 Game saved!');SFX.item();S.hp=S.maxhp;S.fp=S.maxfp;updHUD();return;}
+ if(S.opened[b.id])return;S.opened[b.id]=1;b.el.className='block used bump';b.el.textContent='';
+ const X=b.x+8,Y=GROUND+b.y+50;
+ if(b.c==='coin'){S.coins+=3;SFX.coin();popAt(X,Y,'🪙');toast('+3 coins');}
+ else if(b.c==='key'){S.flags.key=1;popAt(X,Y,'🗝️');SFX.lvl();toast('🗝️ Got the Castle Key!',2200);}
+ else{popAt(X,Y,ITEMS[b.c].e);giveItem(b.c);}
+ updHUD();
+}
+const HW=36,HH=60;
+function worldStep(){
+ if(mode!=='world'||!W||W.busy||dialogOpen)return;
+ const A=W.A;let k;let interact=false,jumpP=false;
+ while((k=takeKey())!==undefined){if(k==='up')interact=true;if(k==='a')jumpP=true;}
+ const sp=4.2;W.vx=(keys.left?-sp:0)+(keys.right?sp:0);
+ if(W.vx){const f=W.vx>0?1:-1;if(f!==W.face){W.face=f;}}
+ if(jumpP&&W.onGround){W.vy=13;W.onGround=false;SFX.jump();}
+ let nx=Math.max(10,Math.min(A.w-50,S.x+W.vx));
+ // block side collision
+ for(const b of W.blocks){if(W.y+HH>b.y+4&&W.y<b.y+44&&nx+HW>b.x&&nx<b.x+48){nx=S.x;}}
+ S.x=nx;
+ W.vy-=0.7;let ny=W.y+W.vy;W.onGround=false;
+ for(const b of W.blocks){const ov=S.x+HW>b.x+4&&S.x<b.x+44;if(!ov)continue;
+  if(W.vy>0&&W.y+HH<=b.y+1&&ny+HH>b.y){ny=b.y-HH;W.vy=-1;hitBlock(b);}
+  else if(W.vy<=0&&W.y>=b.y+48-1&&ny<b.y+48){ny=b.y+48;W.vy=0;W.onGround=true;}}
+ if(ny<=0){ny=0;W.vy=0;W.onGround=true;}
+ W.y=ny;
+ // coins
+ for(const c of W.coins){if(!c.got&&Math.abs(S.x+18-(c.x+15))<30&&Math.abs(W.y+30-(c.y+15))<40){c.got=1;S.opened[c.id]=1;c.el.remove();S.coins++;SFX.coin();updHUD();}}
+ // partner follow
+ if(S.partner){W.px+=((S.x-50*W.face)-W.px)*0.08;W.partnerEl.style.left=W.px+'px';W.partnerEl.firstChild.style.transform=`rotateY(${W.face>0?180:0}deg)`;}
+ if(W.inv>0)W.inv--;
+ // entities
+ let near=null;
+ for(const e of W.ents){
+  if(e.type==='foe'&&!e.boss){e.x+=e.dir*0.8;if(Math.abs(e.x-e.x0)>80)e.dir*=-1;e.el.style.left=(e.x-25)+'px';e.el.firstChild.style.transform=`rotateY(${e.dir>0?180:0}deg)`;}
+  const dx=Math.abs((S.x+18)-e.x);
+  if(e.type==='npc'&&dx<60)near=e;
+  if(e.type==='foe'&&W.inv===0){
+   if(e.boss&&dx<160){startBoss(e);return;}
+   const ey=e.fly?50:0;if(dx<40&&W.y<ey+50&&W.y+HH>ey){const first=W.vy<0&&W.y>ey+15;startBattle(e,first);return;}}
+ }
+ let door=null;for(const d of W.doors){if(Math.abs(S.x+18-d.x)<40)door=d;}
+ if(near||door){const t=near||door;W.prompt.style.display='block';W.prompt.style.left=((near?near.x:door.x)-12)+'px';W.prompt.style.bottom=(GROUND+(near?75:90))+'px';W.prompt.textContent=near?'💬':'⬆️';}else W.prompt.style.display='none';
+ if(interact&&near){talk(near);}
+ else if(interact&&door){useDoor(door);}
+ // render
+ W.hero.style.left=S.x-12+'px';W.hero.style.bottom=(GROUND-4+W.y)+'px';
+ W.hero.firstChild.style.transform=`rotateY(${W.face>0?0:180}deg) rotate(${W.vx&&W.onGround?Math.sin(performance.now()/80)*5:0}deg)`;
+ W.hero.style.opacity=W.inv>0&&(W.inv>>2)%2?0.4:1;
+ W.cam=Math.max(0,Math.min(A.w-960,S.x-460));
+ W.near.style.transform=`translateX(${-W.cam}px)`;W.hills.style.transform=`translateX(${-W.cam*0.5}px)`;W.far.style.transform=`translateX(${-W.cam*0.2}px)`;
+}
+async function useDoor(d){
+ if(d.lock&&!S.flags[d.lock]){W.busy=true;await say('Door','🚪',['It\'s locked tight. A big curly keyhole stares at you.','(Maybe someone in Crinkle Woods knows where the key is.)']);W.busy=false;return;}
+ W.busy=true;await fold(async()=>{enterArea(d.to,d.tx);});saveGame();toast('📍 '+AREAS[d.to].name+' (autosaved)');
+}
+async function talk(n){
+ W.busy=true;const F=S.flags;
+ switch(n.id){
+ case 'elder':
+  if(!F.elder){await say(n.name,n.e,['Ah, Dot! Thank the glue you\'re here. Have you seen the sky? It\'s gone all... beige.','The Inkwyrm has swallowed the Paper Star. Without it, every colour in Foldwick will fade to blank paper by Tuesday.','It lairs in Inkspire Keep, past Crinkle Woods. Take the door at the east end of the village.','And do take Shelby the turtle with you. She\'s braver than she looks, and she looks VERY brave.']);F.elder=1;}
+  else if(F.boss)await say(n.name,n.e,'You did it! I\'ve already started my thank-you letter. It\'s on page 412.');
+  else await say(n.name,n.e,['East, Dot! Past the woods, to Inkspire Keep. And remember: bounce on the ❓ blocks. They love it.','The 💾 blocks save your story and refill your HP and FP. Paper is fragile, so save often.']);
+  break;
+ case 'tilly':
+  await say(n.name,n.e,['Wanna know a secret? In battle, when the bar appears, press Space right when the red marker is in the GREEN part!','Do it on a Jump and you bounce twice. And when a baddie attacks, press Space just as the ❗ flashes to Guard.','Also, don\'t jump on things with spikes. My cousin did that once. He\'s fine. He\'s just pointier now.']);break;
+ case 'dog':
+  await say(n.name,n.e,['Woof! (Translation: I am guarding this fountain from squirrels.)','Woof woof. (Translation: the squirrels in the woods run a shop. I do not trust their prices.)']);break;
+ case 'shelby':
+  if(!F.elder){await say(n.name,n.e,'Oh, hello! Elder Crease is looking for you. Something about the sky being beige? Rude of it.');break;}
+  await say(n.name,n.e,['Off to fight the Inkwyrm? Without me? Absolutely not.','I\'m Shelby. I\'m a turtle, I\'m laminated, and I\'m waterproof. Ink can\'t touch me.','In battle I can do a Shell Toss (hits every enemy) or a Shell Shield (blocks one attack). Let\'s go!']);
+  S.partner=true;n.el.remove();W.ents=W.ents.filter(e=>e!==n);W.partnerEl.style.display='block';W.px=S.x-60;SFX.lvl();toast('🐢 Shelby joined your party!',2200);break;
+ case 'owl':
+  if(!S.flags.key)await say(n.name,n.e,['Hoo! A traveller! You seek Inkspire Keep? Its door needs the Castle Key.','I last saw the key being hidden inside a ❓ block, high up, to the east of Nutmeg\'s shop.','Also: Flapjack bats fly. A hammer can\'t reach them, but a good stomp can. Hoo-hoo.']);
+  else await say(n.name,n.e,['You found the key! Hoo-ray. Mind the ghosts in the Keep: they\'re only paper-thin, but so are you.']);break;
+ case 'squirrel':{
+  await say(n.name,n.e,'Welcome to Nutmeg\'s Nook! Everything is handmade, hand-folded, and definitely not stolen from the dog.');
+  for(;;){const r=await ask(n.name,n.e,`What'll it be? You have 🪙 ${S.coins}.`,['🍎 Apple 4🪙','🍯 Honey 4🪙','🍰 Cake 10🪙','👋 Bye']);
+   if(r===3||r<0)break;const it=['apple','honey','cake'][r],price=[4,4,10][r];
+   if(S.coins<price){await say(n.name,n.e,'Hmm, a little light on coins. Try bonking a few blocks!');continue;}
+   if(giveItem(it)){S.coins-=price;updHUD();}}
+  break;}
+ case 'mouse':
+  if(!F.mouse){await say(n.name,n.e,['Psst! Down here! The Inkwyrm locked me in this castle for drawing a moustache on its portrait.','Worth it.','It\'s at the far end of the hall. When it gets angry, it hits harder, so keep your HP up. Here, take this!']);F.mouse=1;giveItem('cake');}
+  else await say(n.name,n.e,'Go get it! And if you see a pen, bring it back. I have more portraits to improve.');break;
+ }
+ W.busy=false;clearKeys();
+}
+
+/* ---------- BATTLE ---------- */
+let B=null;
+const AUD=['🐭','🐰','🐻','🐼','🐸','🐷','🐨','🦊','🐱','🐶','🐹','🐮','🐵','🐯'];
+function renderAudience(){const a=$('aud');a.innerHTML='';for(let i=0;i<16;i++){a.appendChild(el('emo','',null)).textContent=AUD[(i*5+S.battles*3)%AUD.length];}[...a.children].forEach(c=>c.outerHTML=`<span class="emo">${c.textContent}</span>`);}
+function cheer(n=6){const sp=[...$('aud').children];for(let i=0;i<n;i++){const s=sp[(Math.random()*sp.length)|0];s.classList.remove('cheer');void s.offsetWidth;s.classList.add('cheer');}}
+function bmsg(t){$('bmsg').innerHTML=t;}
+function bhud(){$('bhud').innerHTML=`<span class="chip"><span class="emo">❤️</span> ${S.hp}/${S.maxhp}</span><span class="chip"><span class="emo">🌸</span> ${S.fp}/${S.maxfp}</span><span class="chip"><span class="emo">⭐</span> ${S.sp}/50</span>${B&&B.shield?'<span class="chip"><span class="emo">🛡️</span> Shell Shield</span>':''}`;B.foes.forEach(f=>{f.el.querySelector('.hpb').textContent=`${f.name} ${Math.max(0,f.hp)}/${f.maxhp}`;});}
+function mkFighter(e,x,size,label,fly){const d=el('fighter','',`left:${x}px;bottom:${fly?230:150}px`);d.innerHTML=`<div class="bd emo cut" style="font-size:${size}px">${e}</div><div class="hpb">${label||''}</div>`;$('fighters').appendChild(d);return d;}
+function dmgPop(f,n,txt){const r=f.el;const d=el('dmg',txt||n,`left:${parseInt(r.style.left)+20}px;top:${540-parseInt(r.style.bottom)-120}px`);$('battle').appendChild(d);setTimeout(()=>d.remove(),1000);}
+function rating(t){const d=el('rating',t);$('battle').appendChild(d);setTimeout(()=>d.remove(),1000);}
+function hurtAnim(e){e.classList.remove('hurt');void e.offsetWidth;e.classList.add('hurt');}
+async function startBattle(ent,first){
+ W.busy=true;SFX.battle();
+ await fold(async()=>{setupBattle(ent);});
+ const res=await battleLoop(first);
+ await endBattle(ent,res);
+}
+async function startBoss(ent){
+ W.busy=true;
+ await say('The Inkwyrm',ent.e||'🐉',['GRAAAH. A paper child and a laminated turtle? How... fragile.','I swallowed the Paper Star and now ALL colours shall drip into my inkwell!','Come, little doodle. I shall SCRIBBLE you OUT!']);
+ SFX.battle();await fold(async()=>{setupBattle(ent);});
+ const res=await battleLoop(false);
+ await endBattle(ent,res);
+}
+function setupBattle(ent){
+ mode='battle';show('battle');S.battles++;$('fighters').innerHTML='';$('bmenu').innerHTML='';bmsg('');renderAudience();
+ B={ent,foes:[],shield:false,turn:0,sp:0,coins:0,fled:false};
+ B.hero=mkFighter('🧒',190,72,'Dot');B.hero.querySelector('.bd').style.transform='rotateY(180deg)';
+ if(S.partner){B.pt=mkFighter('🐢',120,52,'Shelby');B.pt.style.bottom='140px';}
+ ent.g.forEach((k,i)=>{const fo=FOES[k];const f={...fo,key:k,maxhp:fo.hp};f.x=fo.boss?600:560+i*110;f.el=mkFighter(fo.e,f.x,fo.boss?130:66,'',fo.fly);B.foes.push(f);});
+ bhud();
+}
+const alive=()=>B.foes.filter(f=>f.hp>0);
+async function damageFoe(f,n,pierce){
+ const d=Math.max(0,n-(pierce?0:f.def));f.hp-=d;SFX.hit();hurtAnim(f.el);dmgPop(f,d);bhud();
+ if(f.hp<=0){f.el.classList.add('dead');B.sp+=f.sp;B.coins+=f.coins;await sleep(300);}
+ return d;
+}
+let AC_STATE={active:false,inZone:false};
+window.GAME={get mode(){return mode},get state(){return S},get ac(){return AC_STATE},get busy(){return W&&W.busy},get dialog(){return dialogOpen}};
+function actionCommand(label,dur=1100,z0=.72,z1=.9){
+ return new Promise(res=>{
+  const bar=$('acbar');bar.style.display='block';$('aclabel').textContent=label;
+  bar.querySelector('.zone').style.cssText=`left:${z0*100}%;width:${(z1-z0)*100}%`;
+  const mk=bar.querySelector('.mk');clearKeys();const t0=performance.now();AC_STATE.active=true;
+  const fin=ok=>{AC_STATE.active=false;AC_STATE.inZone=false;bar.style.display='none';$('aclabel').textContent='';res(ok);};
+  const loop=()=>{const p=(performance.now()-t0)/dur;mk.style.left=`calc(${Math.min(p,1)*100}% - 4px)`;AC_STATE.inZone=p>=z0&&p<=z1;
+   let k,pa=false;while((k=takeKey())!==undefined)if(k==='a')pa=true;
+   if(pa){fin(p>=z0&&p<=z1);return;}if(p>1.05){fin(false);return;}requestAnimationFrame(loop);};loop();
+ });
+}
+async function pickTarget(filter){
+ const list=alive().filter(filter||(()=>true));if(!list.length)return null;
+ if(list.length===1)return list[0];
+ bmsg('Choose a target');const r=await chooser($('bmenu'),list.map(f=>({label:`<span class="emo">${f.e}</span> ${f.name} (${f.hp} HP)`})));bmsg('');
+ return r<0?undefined:list[r];
+}
+async function lunge(node,toX,back){const ox=node.style.left;node.style.left=toX+'px';await sleep(350);if(back){node.style.left=ox;await sleep(300);}}
+async function heroTurn(){
+ for(;;){
+  bmsg('Dot\'s turn!');
+  const canHammer=alive().some(f=>!f.fly);
+  const r=await chooser($('bmenu'),[{label:'🦘 Jump'},{label:'🔨 Hammer',dis:!canHammer},{label:'🎒 Items',dis:!S.items.length},{label:'🏃 Flee',dis:!!B.ent.boss}],'v',true);
+  if(r===0){const t=await pickTarget();if(t===undefined)continue;if(!t)return;
+   bmsg('');const ox=B.hero.style.left;B.hero.style.bottom=(t.fly?300:260)+'px';B.hero.style.left=(t.x-10)+'px';
+   const ok=await actionCommand('Press SPACE in the green zone to bounce again!',900);
+   B.hero.style.bottom=(t.fly?240:160)+'px';await sleep(250);
+   if(t.spiky){S.hp=Math.max(0,S.hp-1);SFX.hurt();hurtAnim(B.hero);dmgPop({el:B.hero},1);bmsg('Ouch! It\'s spiky!');bhud();await sleep(700);}
+   else{await damageFoe(t,S.atk);
+    if(ok&&t.hp>0){rating('Nice!');SFX.nice();cheer();B.sp+=1;B.hero.style.bottom=(t.fly?300:260)+'px';await sleep(250);B.hero.style.bottom=(t.fly?240:160)+'px';await sleep(200);await damageFoe(t,S.atk);}
+    else if(ok){rating('Nice!');SFX.nice();cheer();}}
+   B.hero.style.bottom='150px';B.hero.style.left=ox;await sleep(400);return;}
+  if(r===1){const t=await pickTarget(f=>!f.fly);if(t===undefined)continue;if(!t)return;
+   const ox=B.hero.style.left;B.hero.style.left=(t.x-80)+'px';await sleep(350);
+   B.hero.querySelector('.bd').textContent='🔨';
+   const ok=await actionCommand('Wind up... press SPACE when the marker hits green!',1200,.75,.9);
+   B.hero.querySelector('.bd').textContent='🧒';
+   await damageFoe(t,S.atk+1+(ok?1:0));if(ok){rating('Great!');SFX.nice();cheer(9);B.sp+=1;}
+   B.hero.style.left=ox;await sleep(400);return;}
+  if(r===2){const ir=await chooser($('bmenu'),S.items.map(k=>({label:`<span class="emo">${ITEMS[k].e}</span> ${ITEMS[k].name} - ${ITEMS[k].desc}`})));if(ir<0)continue;
+   const k=S.items.splice(ir,1)[0];SFX.item();
+   if(k==='apple'){S.hp=Math.min(S.maxhp,S.hp+5);bmsg('Crunch! +5 HP');}
+   if(k==='honey'){S.fp=Math.min(S.maxfp,S.fp+5);bmsg('Sticky! +5 FP');}
+   if(k==='cake'){S.hp=Math.min(S.maxhp,S.hp+10);S.fp=Math.min(S.maxfp,S.fp+5);bmsg('Delicious! +10 HP, +5 FP');}
+   if(k==='pop'){bmsg('KA-BLOOM!');for(const f of alive())await damageFoe(f,3,true);}
+   bhud();await sleep(800);return;}
+  if(r===3){bmsg('Running away...');const ok=await actionCommand('Press SPACE in the green zone to escape!',900,.55,.85);
+   if(ok){bmsg('Got away!');B.fled=true;await sleep(600);return;}bmsg('Couldn\'t escape!');await sleep(700);return;}
+ }
+}
+async function partnerTurn(){
+ if(!S.partner||!alive().length)return;
+ for(;;){
+  bmsg('Shelby\'s turn!');
+  const r=await chooser($('bmenu'),[{label:'🐢 Bonk (0 FP)'},{label:'🌀 Shell Toss (2 FP) - hits all',dis:S.fp<2},{label:'🛡️ Shell Shield (2 FP)',dis:S.fp<2||B.shield}],'v',true);
+  if(r===0){const t=await pickTarget();if(!t)continue;const ox=B.pt.style.left;B.pt.style.left=(t.x-40)+'px';
+   const ok=await actionCommand('Press SPACE in the green zone for a harder bonk!',900);
+   await damageFoe(t,2+(ok?1:0));if(ok){rating('Nice!');SFX.nice();cheer();}B.pt.style.left=ox;await sleep(400);return;}
+  if(r===1){S.fp-=2;bhud();const ok=await actionCommand('Spin it up! SPACE in the green zone!',1000,.7,.88);
+   const ox=B.pt.style.left;for(const f of alive()){B.pt.style.left=(f.x-30)+'px';await sleep(220);await damageFoe(f,2+(ok?1:0));}
+   if(ok){rating('Great!');SFX.nice();cheer(9);B.sp+=1;}B.pt.style.left=ox;await sleep(400);return;}
+  if(r===2){S.fp-=2;B.shield=true;SFX.guard();bmsg('Shelby shields Dot! The next attack is blocked.');bhud();await sleep(900);return;}
+ }
+}
+async function enemyAttack(f,dmg,name){
+ bmsg(name?`${f.name} uses ${name}!`:`${f.name} ${f.line||'attacks!'}`);await sleep(500);
+ const ox=f.el.style.left,ob=f.el.style.bottom;const windup=500+Math.random()*700;
+ clearKeys();let pressT=0,early=false;const t0=performance.now();
+ // watch for presses
+ let watching=true;(function w(){if(!watching)return;let k;while((k=takeKey())!==undefined){if(k==='a'&&!pressT){pressT=performance.now();}}requestAnimationFrame(w);})();
+ f.el.style.left=(parseInt(ox)-60)+'px';await sleep(windup);
+ f.el.style.left='260px';f.el.style.bottom='150px';
+ const warn=$('warn');warn.style.display='block';warn.style.left='240px';warn.style.top='160px';const impact=performance.now()+300;
+ AC_STATE.guard=true;await sleep(300);
+ await sleep(60);watching=false;AC_STATE.guard=false;warn.style.display='none';
+ const guarded=pressT&&pressT>=impact-330&&pressT<=impact+60;
+ let d=dmg;
+ if(B.shield){d=0;B.shield=false;SFX.guard();rating('Shielded!');}
+ else if(guarded){d=Math.max(0,d-1);SFX.guard();rating('Guard!');cheer(4);}
+ else SFX.hurt();
+ S.hp=Math.max(0,S.hp-d);hurtAnim(B.hero);dmgPop({el:B.hero},d);bhud();
+ await sleep(300);f.el.style.left=ox;f.el.style.bottom=ob;await sleep(400);
+}
+async function enemiesTurn(){
+ for(const f of alive()){
+  if(S.hp<=0)return;
+  if(f.boss){
+   const enraged=f.hp<=f.maxhp/2;
+   if(enraged&&!B.enr){B.enr=true;bmsg('The Inkwyrm is FURIOUS! Its ink boils!');SFX.lose();await sleep(1100);}
+   const pat=B.turn%3;const a=f.atk+(enraged?1:0);
+   if(pat===2&&alive().length<2){bmsg('The Inkwyrm splatters out a Smudge!');await sleep(700);const fo=FOES.ghost;const g={...fo,key:'ghost',maxhp:fo.hp,x:460-alive().length*0};g.x=440;g.el=mkFighter(fo.e,440,60,'',true);B.foes.push(g);bhud();await sleep(500);}
+   else if(pat===1)await enemyAttack(f,a+1,'Tail Sweep');
+   else await enemyAttack(f,a,'Ink Spit');
+  } else await enemyAttack(f,f.atk);
+ }
+}
+async function battleLoop(first){
+ await sleep(400);
+ if(first){bmsg('First Strike!');const t=alive()[0];if(t.spiky){bmsg('Ouch, spiky! No first strike.');}else await damageFoe(t,S.atk);await sleep(600);}
+ for(;;){
+  if(!alive().length)return 'win';
+  await heroTurn();if(B.fled)return 'flee';if(!alive().length)return 'win';if(S.hp<=0)return 'lose';
+  await partnerTurn();if(!alive().length)return 'win';
+  await enemiesTurn();if(S.hp<=0)return 'lose';B.turn++;
+ }
+}
+async function endBattle(ent,res){window.lastResult=res;
+ $('bmenu').innerHTML='';
+ if(res==='win'){
+  SFX.win();bmsg(`Victory! +${B.sp} ⭐ Star Points, +${B.coins} 🪙`);cheer(16);S.coins+=B.coins;S.sp+=B.sp;S.defeated[ent.id]=1;await sleep(1600);
+  while(S.sp>=50){S.sp-=50;S.lvl++;SFX.lvl();bmsg(`LEVEL UP! Dot is now level ${S.lvl}! Choose an upgrade:`);
+   const r=await chooser($('bmenu'),[{label:'❤️ Max HP +5'},{label:'🌸 Max FP +5'},{label:'💪 Attack +1'}],'v',true);
+   if(r===0)S.maxhp+=5;if(r===1)S.maxfp+=5;if(r===2)S.atk++;S.hp=S.maxhp;S.fp=S.maxfp;}
+  if(ent.boss){S.flags.boss=1;saveGame();await sleep(300);return ending();}
+  await fold(async()=>{enterArea(S.area,S.x);});W.busy=false;
+ } else if(res==='flee'){
+  await fold(async()=>{enterArea(S.area,S.x-120);});W.inv=90;W.busy=false;
+ } else {
+  SFX.lose();bmsg('Dot crumples up...');await sleep(1500);
+  const sv=loadGame();
+  await fold(async()=>{show('world');});
+  const r=await ask('Narrator','📜','Your story got crumpled. Smooth it out and try again?',[sv?'📖 Load last save':'📜 Start over','🏠 Title']);
+  if(r===0){S=sv?Object.assign(newState(),sv):newState();await fold(async()=>{enterArea(S.area,S.x);});W.busy=false;}
+  else titleScreen();
+ }
+ B=null;
+}
+async function ending(){
+ mode='end';await fold(async()=>{show('ending');$('endstats').textContent=`Final level ${S.lvl} · ${S.coins} coins · ${S.battles} battles`;});
+ SFX.lvl();await sleep(800);clearKeys();await waitKeyOf(['a']);titleScreen();
+}
+
+/* ---------- MAIN LOOP ---------- */
+function frame(){try{worldStep();}catch(e){console.error(e);}requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+titleScreen();
+</script>
+</body></html>

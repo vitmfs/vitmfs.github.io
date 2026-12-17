@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Paper Quest 3: The Seven Crayon Spirits</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a2f28;font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body{background:repeating-linear-gradient(45deg,#3a2f28 0 6px,#362b25 6px 12px)}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1}
+#wrap{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:center;overflow:hidden;border-radius:10px;box-shadow:0 0 0 6px #f4ead5,0 0 0 9px #6b5444,0 20px 40px #000a}
+.paper{background-color:#f4ead5;background-image:repeating-linear-gradient(0deg,rgba(120,90,50,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,50,.04) 0 1px,transparent 1px 4px)}
+.cut{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(4px 5px 0 rgba(0,0,0,.28))}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+/* WORLD */
+#world{perspective:900px}
+.layer{position:absolute;left:0;top:0;height:540px;will-change:transform}
+.sprite{position:absolute;text-align:center;transform-origin:50% 100%}
+.sprite .flip{display:inline-block;transition:transform .22s ease;transform-style:preserve-3d}
+.hill{position:absolute;bottom:80px;border-radius:50% 50% 0 0;box-shadow:inset 0 6px 0 rgba(255,255,255,.35),0 4px 0 rgba(0,0,0,.15)}
+.ground{position:absolute;bottom:0;height:90px;border-top:6px solid #fff8;box-shadow:inset 0 10px 0 rgba(0,0,0,.08)}
+.block{position:absolute;width:48px;height:48px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 3px #fff,5px 6px 0 rgba(0,0,0,.25)}
+.block.q{background:linear-gradient(#ffd54a,#f0a51c)}
+.block.used{background:linear-gradient(#b48a5a,#8a6236)}
+.block.save{background:linear-gradient(#9ad0ff,#4b8fe0)}
+.bump{animation:bump .2s}
+@keyframes bump{50%{transform:translateY(-12px)}}
+.pop{position:absolute;font-size:30px;animation:pop 1s forwards;pointer-events:none}
+@keyframes pop{0%{transform:translateY(0)}60%{transform:translateY(-60px)}100%{transform:translateY(-70px);opacity:0}}
+.tab{position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:#c8a878;border-radius:2px}
+.bob{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-2deg)}}
+.prompt{position:absolute;font-size:22px;animation:bob .8s infinite}
+#hud{position:absolute;left:10px;top:8px;display:flex;gap:10px;z-index:20;font-weight:bold}
+.chip{padding:4px 12px;border-radius:18px;background:#fffdf5;box-shadow:0 0 0 2px #6b5444,3px 3px 0 #0003;font-size:18px;color:#4a3426}
+#areaName{position:absolute;right:12px;top:10px;z-index:20;font-weight:bold;color:#4a3426;padding:4px 12px;background:#fffdf5c0;border-radius:6px}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:8px 18px;background:#fffdf5;border-radius:8px;box-shadow:0 0 0 3px #6b5444,4px 4px 0 #0004;font-weight:bold;color:#4a3426;z-index:40;display:none;font-size:18px}
+/* DIALOG */
+#dialog{position:absolute;left:30px;right:30px;bottom:20px;min-height:130px;z-index:50;display:none;border-radius:14px;padding:16px 20px 16px 120px;box-shadow:0 0 0 4px #4a3426,6px 8px 0 rgba(0,0,0,.35);color:#3a2a1e;font-size:21px}
+#dialog .por{position:absolute;left:18px;top:18px;font-size:72px}
+#dialog .nm{position:absolute;left:110px;top:-16px;background:#e85d4a;color:#fff;padding:2px 14px;border-radius:10px;font-size:17px;box-shadow:0 0 0 3px #4a3426}
+#dialog .more{position:absolute;right:16px;bottom:8px;animation:bob .6s infinite}
+#choices{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+.opt{padding:5px 14px;border-radius:8px;background:#fff;box-shadow:0 0 0 2px #4a3426;cursor:pointer}
+.opt.sel{background:#ffd54a;transform:rotate(-2deg) scale(1.06)}
+.opt.dis{opacity:.4}
+/* FOLD transition */
+#fold{position:absolute;inset:0;z-index:90;pointer-events:none;background:#f4ead5;transform:scaleY(0);transform-origin:top;transition:transform .35s ease-in}
+#fold.on{transform:scaleY(1)}
+/* TITLE */
+#title{background:linear-gradient(#8fd3ff,#d8f1ff 60%,#9bd36a 60%)}
+#title h1{position:absolute;top:40px;width:100%;text-align:center;font-size:64px;margin:0;color:#e85d4a;text-shadow:3px 3px 0 #fff,-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,7px 8px 0 rgba(0,0,0,.25);transform:rotate(-2deg)}
+#title h2{position:absolute;top:130px;width:100%;text-align:center;font-size:24px;color:#4a3426;margin:0}
+#tmenu{position:absolute;top:330px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;align-items:center;font-size:24px}
+#title .foot{position:absolute;bottom:8px;width:100%;text-align:center;font-size:14px;color:#2d4a1e}
+/* BATTLE */
+#battle{background:radial-gradient(ellipse at 50% 30%,#3b2a5a,#160f24)}
+.curtL,.curtR{position:absolute;top:0;width:110px;height:430px;background:repeating-linear-gradient(90deg,#b0232b 0 18px,#8c1a20 18px 30px);box-shadow:0 0 20px #000;z-index:3;border-radius:0 0 50px 0}
+.curtL{left:0}.curtR{right:0;border-radius:0 0 0 50px}
+.valance{position:absolute;top:0;left:0;right:0;height:46px;background:repeating-radial-gradient(circle at 30px -10px,#c7303a 0 34px,#9e1f27 34px 40px);z-index:4;box-shadow:0 6px 10px #0008}
+.stagefloor{position:absolute;left:60px;right:60px;top:300px;height:130px;background:repeating-linear-gradient(90deg,#b77a40 0 60px,#a86c35 60px 62px);transform:perspective(500px) rotateX(35deg);transform-origin:top;box-shadow:0 0 0 4px #6b4220}
+.spot{position:absolute;top:0;width:300px;height:420px;background:radial-gradient(ellipse at 50% 100%,rgba(255,250,200,.22),transparent 70%);z-index:2;pointer-events:none}
+#aud{position:absolute;left:0;right:0;bottom:0;height:110px;background:#120b1c;z-index:5;display:flex;justify-content:center;align-items:flex-end;gap:6px;font-size:40px;padding-bottom:4px}
+#aud span{filter:brightness(.55);display:inline-block}
+#aud span.cheer{animation:cheer .5s 2;filter:brightness(1)}
+@keyframes cheer{50%{transform:translateY(-16px)}}
+.fighter{position:absolute;bottom:150px;text-align:center;z-index:6;transition:left .35s ease,bottom .35s ease}
+.fighter .bd{font-size:70px;display:inline-block}
+.fighter .hpb{font-size:13px;color:#fff;background:#0008;border-radius:6px;padding:1px 6px;margin-top:4px;white-space:nowrap}
+.fighter.dead{animation:fall .6s forwards}
+@keyframes fall{to{transform:rotateX(90deg);opacity:0}}
+.hurt .bd{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-6deg)}75%{transform:translateX(8px) rotate(6deg)}}
+#bhud{position:absolute;top:54px;left:120px;right:120px;display:flex;gap:8px;z-index:7;justify-content:center}
+#bmenu{position:absolute;left:130px;top:110px;z-index:8;display:flex;flex-direction:column;gap:6px;min-width:200px}
+#bmenu .opt{font-size:19px}
+#bmsg{position:absolute;left:50%;top:100px;transform:translateX(-50%);z-index:8;color:#fff;font-size:22px;font-weight:bold;text-shadow:2px 2px 0 #000;white-space:nowrap}
+#acbar{position:absolute;left:50%;top:150px;width:360px;margin-left:-180px;height:34px;border-radius:17px;background:#fffdf5;box-shadow:0 0 0 3px #4a3426;z-index:9;display:none;overflow:hidden}
+#acbar .zone{position:absolute;top:0;bottom:0;background:#6fd36f}
+#acbar .mk{position:absolute;top:-4px;width:8px;height:42px;background:#e85d4a;border-radius:4px}
+#aclabel{position:absolute;left:50%;top:190px;transform:translateX(-50%);color:#ffe066;font-weight:bold;z-index:9;font-size:18px;text-shadow:2px 2px 0 #000;white-space:nowrap}
+.dmg{position:absolute;z-index:12;font-size:34px;font-weight:bold;color:#fff;text-shadow:0 0 0 #000,3px 3px 0 #e85d4a;animation:pop 1s forwards;pointer-events:none}
+.rating{position:absolute;left:50%;top:230px;transform:translateX(-50%) rotate(-6deg);font-size:46px;font-weight:bold;color:#ffe066;text-shadow:3px 3px 0 #e85d4a,-2px -2px 0 #fff;z-index:12;animation:pop 1s forwards}
+#warn{position:absolute;z-index:12;font-size:44px;display:none}
+/* END */
+#ending{background:linear-gradient(#1b1440,#5b3f8f);color:#fff;text-align:center}
+#ending .big{font-size:120px;margin-top:40px}
+#ending p{font-size:22px;margin:10px 60px}
+/* TOUCH */
+#touch{position:absolute;inset:0;z-index:95;pointer-events:none;display:none}
+#touch button{pointer-events:auto;position:absolute;width:64px;height:64px;border-radius:50%;border:none;background:#fffdf5cc;font-size:26px;box-shadow:0 0 0 3px #4a3426;color:#4a3426}
+#hud .chip{font-size:16px}
+#pmenu{position:absolute;inset:30px 60px;z-index:60;display:none;border-radius:14px;box-shadow:0 0 0 4px #4a3426,8px 10px 0 rgba(0,0,0,.35);padding:18px 22px;color:#3a2a1e}
+#pmenu h3{margin:0 0 8px;font-size:26px;color:#e85d4a}
+#pmopts{display:flex;flex-direction:column;gap:6px;width:300px;max-height:400px;overflow:hidden;font-size:17px}
+#pminfo{position:absolute;left:350px;right:24px;top:60px;bottom:20px;font-size:17px;line-height:1.45;white-space:pre-wrap}
+#acseq{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:9;display:none;gap:8px}
+#acseq span{display:inline-block;width:46px;height:46px;border-radius:10px;background:#fffdf5;box-shadow:0 0 0 3px #4a3426;font-size:28px;text-align:center;line-height:46px;margin:0 4px}
+#acseq span.done{background:#6fd36f}#acseq span.bad{background:#e85d4a}#acseq span.cur{transform:scale(1.15)}
+#acbar .fill{position:absolute;left:0;top:0;bottom:0;background:#ffb347;width:0}
+#acbar .zone{z-index:1;opacity:.85}#acbar .mk{z-index:2}
+.fighter .st{font-size:22px;position:absolute;top:-10px;right:-10px}
+#crayons{letter-spacing:2px}
+#map{background-color:#efe2c0}
+#mapnodes .node{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:#fffdf5;box-shadow:0 0 0 4px #6b5444,4px 5px 0 #0003;font-size:40px;display:flex;align-items:center;justify-content:center}
+#mapnodes .node.lock{filter:grayscale(1) opacity(.45)}
+#mapnodes .node.sel{box-shadow:0 0 0 5px #e85d4a,0 0 22px #ffd54a;transform:scale(1.15)}
+#mapnodes .node.done:after{content:'✔';position:absolute;right:-6px;top:-8px;font-size:20px;color:#2a8a2a}
+#mapnodes .dot{position:absolute;font-size:44px;margin:-90px 0 0 -22px;transition:left .4s,top .4s}
+#mapinfo{position:absolute;left:20px;bottom:16px;right:20px;padding:10px 16px;background:#fffdf5;border-radius:10px;box-shadow:0 0 0 3px #6b5444;font-size:19px;color:#4a3426}
+#maphint{position:absolute;right:16px;top:12px;font-size:14px;color:#6b5444}
+#card{background:#1b1440;color:#fff;text-align:center}
+#cardn{margin-top:170px;font-size:28px;color:#ffd54a;letter-spacing:4px}
+#cardt{font-size:54px;margin-top:10px;text-shadow:3px 3px 0 #e85d4a}
+.obs{position:absolute;text-align:center}
+.se{color:#ffd54a}
+</style></head>
+<body>
+<div id="wrap" class="paper">
+ <div id="title" class="screen on">
+  <div class="layer" id="tdeco"></div>
+  <h1>Paper Quest 3</h1>
+  <h2>~ The Seven Crayon Spirits ~</h2>
+  <div id="tmenu"></div>
+  <div class="foot">Arrows/WASD move · Space/Z jump & confirm · ↑/E talk & doors · X partner ability · C/Tab notebook · M mute</div>
+ </div>
+ <div id="world" class="screen">
+  <div id="hud"><span class="chip"><span class="emo">❤️</span> <b id="hHP"></b></span><span class="chip"><span class="emo">🌸</span> <b id="hFP"></b></span><span class="chip"><span class="emo">⭐</span> <b id="hSP"></b></span><span class="chip"><span class="emo">🪙</span> <b id="hC"></b></span><span class="chip">Lv <b id="hL"></b></span><span class="chip emo" id="hPa"></span><span class="chip emo" id="crayons"></span><span class="chip"><span class="emo">🌟</span> <b id="hStar"></b></span></div>
+  <div id="areaName"></div>
+ </div>
+ <div id="battle" class="screen">
+  <div class="valance"></div><div class="curtL"></div><div class="curtR"></div>
+  <div class="spot" style="left:150px"></div><div class="spot" style="left:500px"></div>
+  <div class="stagefloor"></div>
+  <div id="bhud"></div>
+  <div id="fighters"></div>
+  <div id="bmenu"></div><div id="bmsg"></div>
+  <div id="acbar"><div class="fill"></div><div class="zone"></div><div class="mk"></div></div><div id="acseq"></div><div id="aclabel"></div>
+  <div id="warn" class="emo">❗</div>
+  <div id="aud"></div>
+ </div>
+ <div id="map" class="screen paper"><svg id="mapsvg" width="960" height="540" style="position:absolute;left:0;top:0"></svg><div id="mapnodes"></div><div id="mapinfo"></div><div id="maphint">←/→ choose · Space travel · C notebook</div></div>
+ <div id="card" class="screen"><div id="cardn"></div><div id="cardt"></div></div>
+ <div id="ending" class="screen">
+  <div class="big emo cut">🌈</div>
+  <h1>The Storybook is saved!</h1>
+  <p>The Grand Eraser crumbles into harmless rubber crumbs. The Seven Crayon Spirits paint the sky in every colour at once.</p>
+  <p>Shelby, Pip, Bloop, Hoot and Biscuit throw a party in Foldwick that lasts three chapters.</p>
+  <p id="endstats"></p>
+  <p style="font-size:16px;opacity:.8">An original game. Press Space to return to the title.</p>
+ </div>
+ <div id="pmenu" class="paper"><h3>📒 Notebook</h3><div id="pmopts"></div><div id="pminfo"></div></div>
+ <div id="dialog" class="paper"><div class="por emo cut"></div><div class="nm"></div><div class="tx"></div><div id="choices"></div><div class="more">▼</div></div>
+ <div id="toast"></div>
+ <div id="fold"></div>
+ <div id="touch">
+  <button data-k="left" style="left:16px;bottom:30px">◀</button>
+  <button data-k="right" style="left:92px;bottom:30px">▶</button>
+  <button data-k="up" style="left:54px;bottom:100px">▲</button>
+  <button data-k="down" style="left:54px;bottom:-30px">▼</button>
+  <button data-k="a" style="right:20px;bottom:40px">A</button>
+  <button data-k="b" style="right:96px;bottom:20px">B</button>
+  <button data-k="menu" style="right:20px;top:20px">☰</button>
+ </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const wrap=$('wrap');
+const DEBUG=/[?&]debug\b/.test(location.search);
+function fit(){const s=Math.min(innerWidth/980,innerHeight/560);wrap.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* ---------- AUDIO ---------- */
+let AC=null,muted=false,MASTER=null,MUSG=null,SFXG=null,NOISE=null;
+let VOL={music:.5,sfx:.8};
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.connect(AC.destination);MUSG=AC.createGain();MUSG.connect(MASTER);SFXG=AC.createGain();SFXG.connect(MASTER);applyVol();
+ const n=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NOISE=n;}catch(e){}}
+ if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function applyVol(){if(!AC)return;MASTER.gain.value=muted?0:1;MUSG.gain.value=VOL.music*.55;SFXG.gain.value=VOL.sfx;}
+function osc(f,d,type,v,t,slide,dest){const a=AC;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.02);}
+function tone(f,d,type='square',v=.12,when=0,slide=0){const a=ac();if(!a||muted)return;osc(f,d,type,v,a.currentTime+when,slide,SFXG);}
+function noise(t,d,v,dest){const s=AC.createBufferSource(),g=AC.createGain(),hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=6000;s.buffer=NOISE;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(hp);hp.connect(g);g.connect(dest);s.start(t);s.stop(t+d+.02);}
+const SFX={
+ jump:()=>tone(300,.18,'square',.08,0,500),
+ coin:()=>{tone(988,.08,'square',.08);tone(1319,.25,'square',.08,.08);},
+ bump:()=>tone(140,.12,'triangle',.25,0,-60),
+ menu:()=>tone(660,.05,'square',.05),
+ ok:()=>tone(880,.08,'square',.06),
+ back:()=>tone(330,.08,'square',.06),
+ hit:()=>tone(200,.15,'sawtooth',.15,0,-120),
+ nice:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.12,'square',.07,i*.06));},
+ guard:()=>{tone(1200,.1,'triangle',.15);tone(1600,.15,'triangle',.1,.05);},
+ hurt:()=>tone(160,.3,'sawtooth',.15,0,-100),
+ door:()=>{tone(440,.1,'triangle',.1);tone(330,.15,'triangle',.1,.1);},
+ lvl:()=>{[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.15,'square',.08,i*.1));},
+ win:()=>{[392,523,659,784,659,784].forEach((f,i)=>tone(f,.14,'square',.08,i*.11));},
+ lose:()=>{[392,330,262,196].forEach((f,i)=>tone(f,.3,'triangle',.12,i*.25));},
+ talk:()=>tone(500+Math.random()*200,.03,'square',.03),
+ battle:()=>{[262,330,392,523,392,523].forEach((f,i)=>tone(f,.09,'square',.07,i*.07));},
+ item:()=>{[784,988,1175].forEach((f,i)=>tone(f,.1,'triangle',.1,i*.08));},
+ tick:()=>tone(1400,.03,'square',.04),
+ charge:p=>tone(300+p*700,.04,'square',.04),
+ heal:()=>{[660,880,1100,1320].forEach((f,i)=>tone(f,.12,'sine',.12,i*.07));}
+};
+/* ---------- MUSIC (procedural chiptune) ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function buildSong(def){
+ const R=rng(def.seed),sc=def.scale,L=sc.length;const mel=[];let deg=L+2;
+ const bar=()=>{const b=[];for(let s=0;s<16;s++){
+  if(R()<def.rest&&s%4){b.push(null);continue;}
+  if(s%2&&R()<.5){b.push(null);continue;}
+  deg+=Math.round((R()-.5)*4);deg=Math.max(0,Math.min(L*2,deg));
+  const n=def.root+12+12*Math.floor(deg/L)+sc[deg%L];b.push(n);}return b;};
+ const A=bar(),Bb=bar(),C=bar(),D=bar();
+ const seq=[...A,...Bb,...A,...C,...A,...Bb,...A,...D];
+ return{bpm:def.bpm,len:seq.length,mel:seq,def};
+}
+const SONGS={
+ title:{bpm:104,root:60,scale:[0,2,4,7,9],prog:[0,5,7,0],seed:11,rest:.25,wave:'square'},
+ village:{bpm:112,root:60,scale:[0,2,4,7,9],prog:[0,9,5,7],seed:3,rest:.3,wave:'square'},
+ beach:{bpm:100,root:62,scale:[0,2,4,5,7,9,11],prog:[0,5,7,5],seed:21,rest:.35,wave:'triangle',drums:1},
+ caves:{bpm:80,root:57,scale:[0,3,5,7,10],prog:[0,8,3,7],seed:7,rest:.5,wave:'triangle'},
+ desert:{bpm:96,root:62,scale:[0,1,4,5,7,8,10],prog:[0,1,0,10],seed:42,rest:.35,wave:'square',drums:1},
+ peaks:{bpm:88,root:64,scale:[0,2,4,7,9],prog:[0,9,5,7],seed:15,rest:.45,wave:'sine'},
+ tower:{bpm:120,root:55,scale:[0,2,3,5,7,8,10],prog:[0,8,10,7],seed:99,rest:.3,wave:'sawtooth',drums:1},
+ battle:{bpm:150,root:57,scale:[0,2,3,5,7,8,10],prog:[0,0,8,10],seed:5,rest:.2,wave:'square',drums:1},
+ boss:{bpm:162,root:52,scale:[0,2,3,5,7,8,11],prog:[0,8,5,7],seed:66,rest:.15,wave:'sawtooth',drums:1},
+ ending:{bpm:96,root:60,scale:[0,2,4,5,7,9,11],prog:[0,5,9,7],seed:8,rest:.3,wave:'triangle'}
+};
+const Music={cur:null,timer:null,step:0,next:0,pat:null,cache:{},
+ play(name){if(this.cur===name)return;this.cur=name;this.step=0;const a=ac();if(!a)return;this.next=a.currentTime+.08;
+  this.pat=this.cache[name]||(this.cache[name]=buildSong(SONGS[name]));if(!this.timer)this.timer=setInterval(()=>this.tick(),45);},
+ stop(){this.cur=null;this.pat=null;},
+ tick(){const a=AC;if(!a||!this.pat||a.state!=='running')return;const P=this.pat,d=P.def,spb=60/P.bpm/4;
+  if(this.next<a.currentTime-.3)this.next=a.currentTime+.02;
+  while(this.next<a.currentTime+.18){const s=this.step,t=this.next;
+   if(!muted&&VOL.music>0){
+    const n=P.mel[s];if(n!=null)osc(mtof(n),spb*1.7,d.wave,d.wave==='sawtooth'?.05:.08,t,0,MUSG);
+    const barI=Math.floor(s/16)%d.prog.length,r=d.root-24+d.prog[barI];
+    if(s%4===0)osc(mtof(r),spb*3,'triangle',.16,t,0,MUSG);
+    else if(s%4===2)osc(mtof(r+(s%8===2?7:12)),spb*1.5,'triangle',.1,t,0,MUSG);
+    if(d.drums){if(s%2===1)noise(t,.04,.05,MUSG);if(s%8===4)noise(t,.12,.09,MUSG);}
+   }
+   this.next+=spb;this.step=(s+1)%P.len;}}
+};
+
+/* ---------- INPUT ---------- */
+const keys={},pressedQ=[];
+const KMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',KeyE:'up',ArrowDown:'down',KeyS:'down',Space:'a',KeyZ:'a',KeyJ:'a',Enter:'a',KeyX:'b',KeyK:'b',Escape:'b',Backspace:'b',KeyC:'menu',Tab:'menu',KeyI:'menu'};
+function press(k){pressedQ.push(k);keys[k]=true;ac();}
+function release(k){keys[k]=false;}
+addEventListener('keydown',e=>{if(e.code==='KeyM'){muted=!muted;applyVol();toast(muted?'🔇 Sound off':'🔊 Sound on');return;}const k=KMAP[e.code];if(k){e.preventDefault();if(!e.repeat)press(k);}});
+addEventListener('keyup',e=>{const k=KMAP[e.code];if(k)release(k);});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+if('ontouchstart' in window){$('touch').style.display='block';}
+document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;b.addEventListener('touchstart',e=>{e.preventDefault();press(k);});b.addEventListener('touchend',e=>{e.preventDefault();release(k);});});
+function takeKey(){return pressedQ.shift();}
+function clearKeys(){pressedQ.length=0;}
+function waitKeyOf(list){return new Promise(res=>{const f=()=>{let k;while((k=takeKey())!==undefined){if(list.includes(k)){res(k);return;}}requestAnimationFrame(f);};f();});}
+
+function toast(t,ms=1600){const e=$('toast');e.innerHTML=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms);}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
+async function fold(fn){SFX.door();$('fold').classList.add('on');await sleep(380);await fn();$('fold').style.transformOrigin='bottom';$('fold').classList.remove('on');await sleep(380);$('fold').style.transformOrigin='top';}
+function el(cls,html,css){const d=document.createElement('div');d.className=cls;if(html!=null)d.innerHTML=html;if(css)d.style.cssText=css;return d;}
+
+/* ---------- DIALOG / MENUS ---------- */
+let dialogOpen=false,TEXTDELAY=22;
+async function say(who,por,lines){
+ dialogOpen=true;const d=$('dialog');d.style.display='block';d.querySelector('.por').textContent=por;d.querySelector('.nm').textContent=who;$('choices').innerHTML='';
+ for(const line of [].concat(lines)){
+  const tx=d.querySelector('.tx');tx.textContent='';d.querySelector('.more').style.visibility='hidden';clearKeys();
+  let i=0;
+  while(i<line.length){if(pressedQ.includes('a')||TEXTDELAY===0){clearKeys();tx.textContent=line;break;}tx.textContent=line.slice(0,++i);if(i%3==0)SFX.talk();await sleep(TEXTDELAY);}
+  d.querySelector('.more').style.visibility='visible';
+  await waitKeyOf(['a','b']);SFX.menu();
+ }
+ d.style.display='none';dialogOpen=false;clearKeys();
+}
+async function ask(who,por,q,opts,suggest){
+ dialogOpen=true;const d=$('dialog');d.style.display='block';d.querySelector('.por').textContent=por;d.querySelector('.nm').textContent=who;d.querySelector('.tx').textContent=q;d.querySelector('.more').style.visibility='hidden';
+ const r=await chooser($('choices'),opts.map(o=>typeof o==='string'?{label:o}:o),'h',true,suggest);
+ d.style.display='none';$('choices').innerHTML='';dialogOpen=false;clearKeys();return r;
+}
+let MENU=null;
+function chooser(box,opts,dir='v',noBack=false,suggest,onSel){
+ return new Promise(res=>{
+  let sel=opts.findIndex(o=>!o.dis);if(sel<0)sel=0;
+  const sug=(suggest!=null&&opts[suggest]&&!opts[suggest].dis)?suggest:sel;
+  MENU={sel,suggest:sug,dir,n:opts.length};
+  const draw=()=>{box.innerHTML='';MENU.sel=sel;opts.forEach((o,i)=>{const b=document.createElement('div');b.className='opt'+(i===sel?' sel':'')+(o.dis?' dis':'');b.innerHTML=o.label;b.onclick=()=>{if(o.dis){SFX.back();return;}sel=i;done(i);};box.appendChild(b);});if(onSel)onSel(sel);};
+  let fin=false;const done=i=>{if(fin)return;fin=true;MENU=null;SFX.ok();box.innerHTML='';res(i);};
+  draw();clearKeys();
+  const loop=()=>{if(fin)return;let k;while((k=takeKey())!==undefined){
+    const prev=(dir==='v')?'up':'left',next=(dir==='v')?'down':'right';
+    if(k===prev){sel=(sel-1+opts.length)%opts.length;SFX.menu();draw();}
+    else if(k===next){sel=(sel+1)%opts.length;SFX.menu();draw();}
+    else if(k==='a'){if(opts[sel].dis)SFX.back();else{done(sel);return;}}
+    else if(k==='b'&&!noBack){fin=true;MENU=null;SFX.back();box.innerHTML='';res(-1);return;}}
+   requestAnimationFrame(loop);};loop();
+ });
+}
+/* ================= PAPER QUEST 3 DATA ================= */
+Object.assign(SONGS,{
+ hub:{bpm:108,root:60,scale:[0,2,4,7,9],prog:[0,5,9,7],seed:301,rest:.3,wave:'square'},
+ map:{bpm:100,root:62,scale:[0,2,4,7,9],prog:[0,7,5,7],seed:302,rest:.35,wave:'triangle',drums:1},
+ meadow:{bpm:116,root:62,scale:[0,2,4,7,9],prog:[0,5,7,5],seed:303,rest:.3,wave:'square',drums:1},
+ woods:{bpm:92,root:57,scale:[0,2,3,5,7,9,10],prog:[0,10,8,7],seed:304,rest:.4,wave:'triangle'},
+ shore:{bpm:100,root:64,scale:[0,2,4,5,7,9,11],prog:[0,9,5,7],seed:305,rest:.35,wave:'sine',drums:1},
+ canyon:{bpm:96,root:62,scale:[0,1,4,5,7,8,10],prog:[0,1,0,10],seed:306,rest:.35,wave:'square',drums:1},
+ snow:{bpm:84,root:65,scale:[0,2,4,7,9],prog:[0,9,5,7],seed:307,rest:.5,wave:'sine'},
+ city:{bpm:126,root:57,scale:[0,2,3,5,7,8,10],prog:[0,3,8,7],seed:308,rest:.25,wave:'square',drums:1},
+ void:{bpm:76,root:53,scale:[0,1,3,5,6,8,10],prog:[0,1,6,0],seed:309,rest:.55,wave:'triangle'},
+ pit:{bpm:140,root:50,scale:[0,1,3,5,7,8,10],prog:[0,1,8,7],seed:310,rest:.2,wave:'sawtooth',drums:1},
+ final:{bpm:170,root:50,scale:[0,2,3,5,7,8,11],prog:[0,8,10,11],seed:311,rest:.12,wave:'sawtooth',drums:1}
+});
+const FOES={
+ snail:{e:'🐌',name:'Inkslug',hp:3,atk:1,def:0,sp:5,coins:2,drop:'apple'},
+ bee:{e:'🐝',name:'Buzzbee',hp:3,atk:1,def:0,sp:6,coins:2,fly:true,drop:'honey'},
+ worm:{e:'🐛',name:'Inchwyrm',hp:4,atk:1,def:0,sp:6,coins:2},
+ hog:{e:'🦔',name:'Pinprick',hp:4,atk:2,def:0,sp:8,coins:3,spiky:true},
+ rat:{e:'🐀',name:'Ratscrap',hp:5,atk:2,def:0,sp:8,coins:3,drop:'egg'},
+ bird:{e:'🐦',name:'Pecker',hp:4,atk:2,def:0,sp:8,coins:3,fly:true},
+ spider:{e:'🕷️',name:'Scribbler',hp:6,atk:2,def:1,sp:10,coins:4},
+ bat:{e:'🦇',name:'Flapjack',hp:5,atk:2,def:0,sp:9,coins:3,fly:true},
+ moth:{e:'🦋',name:'Flutterby',hp:5,atk:2,def:0,sp:10,coins:3,fly:true,drop:'honey'},
+ frog:{e:'🐸',name:'Hopper',hp:7,atk:2,def:0,sp:10,coins:4,hits:2,atkh:1},
+ crab:{e:'🦀',name:'Snipper',hp:6,atk:2,def:1,sp:11,coins:4},
+ octo:{e:'🐙',name:'Inkling',hp:7,atk:3,def:0,sp:11,coins:4,drop:'milk'},
+ puffer:{e:'🐡',name:'Puffpin',hp:6,atk:3,def:0,sp:12,coins:4,spiky:true},
+ shark:{e:'🦈',name:'Finn',hp:9,atk:3,def:0,sp:13,coins:5},
+ lobster:{e:'🦞',name:'Clawster',hp:7,atk:3,def:2,sp:13,coins:5},
+ scorp:{e:'🦂',name:'Stingtack',hp:8,atk:3,def:1,sp:14,coins:5,spiky:true},
+ cactus:{e:'🌵',name:'Pricklepaste',hp:9,atk:3,def:1,sp:14,coins:5,spiky:true,drop:'berry'},
+ snake:{e:'🐍',name:'Squiggle',hp:8,atk:2,def:0,sp:14,coins:5,hits:2},
+ eagle:{e:'🦅',name:'Talon',hp:8,atk:4,def:0,sp:15,coins:5,fly:true},
+ lizard:{e:'🦎',name:'Scalyx',hp:9,atk:3,def:1,sp:15,coins:5,drop:'egg'},
+ wolf:{e:'🐺',name:'Frostfang',hp:10,atk:3,def:0,sp:17,coins:6,hits:2},
+ flake:{e:'❄️',name:'Flakelet',hp:7,atk:4,def:0,sp:16,coins:5,fly:true},
+ boar:{e:'🐗',name:'Tuskhog',hp:12,atk:4,def:1,sp:18,coins:6,drop:'mush'},
+ bot:{e:'🤖',name:'Pencilbot',hp:11,atk:5,def:2,sp:20,coins:7},
+ gear:{e:'⚙️',name:'Cogling',hp:8,atk:4,def:3,sp:20,coins:7},
+ bomb:{e:'💣',name:'Bombit',hp:6,atk:7,def:0,sp:18,coins:6,bomb:true},
+ ghost:{e:'👻',name:'Smudge',hp:10,atk:5,def:0,sp:22,coins:7,fly:true},
+ imp:{e:'👺',name:'Rubbler',hp:10,atk:4,def:0,sp:22,coins:7,healer:true},
+ zombie:{e:'🧟',name:'Crumplezom',hp:14,atk:5,def:1,sp:24,coins:8,drop:'cake'},
+ rhino:{e:'🦏',name:'Rhinofold',hp:18,atk:6,def:3,sp:30,coins:10},
+ skull:{e:'💀',name:'Bonescrawl',hp:15,atk:4,def:1,sp:30,coins:10,hits:2},
+ bull:{e:'🐂',name:'Bramble Bull',hp:20,atk:2,def:0,sp:50,coins:20,boss:1,size:130},
+ grizzly:{e:'🐻',name:'Grizzlefold',hp:28,atk:3,def:0,sp:70,coins:25,boss:1,size:130},
+ squid:{e:'🦑',name:'Captain Squall',hp:32,atk:3,def:1,sp:90,coins:30,boss:1,size:130},
+ rex:{e:'🦖',name:'Rexfold',hp:40,atk:4,def:1,sp:110,coins:35,boss:1,size:140},
+ mammoth:{e:'🦣',name:'Tusker the Great',hp:46,atk:5,def:1,sp:130,coins:40,boss:1,size:140},
+ gearlord:{e:'🦾',name:'The Gearlord',hp:52,atk:5,def:2,sp:150,coins:45,boss:1,size:130},
+ eraser:{e:'🧽',name:'The Grand Eraser',hp:72,atk:6,def:1,sp:0,coins:0,boss:'final',size:140},
+ inkwyrm:{e:'🐲',name:'Inkwyrm Reborn',hp:90,atk:7,def:2,sp:300,coins:100,boss:'super',size:150}
+};
+const ITEMS={
+ apple:{e:'🍎',name:'Crisp Apple',desc:'+5 HP',price:4,heal:5,ing:1},
+ honey:{e:'🍯',name:'Honey Pot',desc:'+5 FP',price:4,fp:5,ing:1},
+ mush:{e:'🍄',name:'Paper Shroom',desc:'+10 HP',price:8,heal:10,ing:1},
+ tea:{e:'🍵',name:'Folded Tea',desc:'+10 FP',price:8,fp:10,ing:1},
+ egg:{e:'🥚',name:'Origami Egg',desc:'+3 HP, +3 FP',price:5,heal:3,fp:3,ing:1},
+ milk:{e:'🥛',name:'Paper Milk',desc:'+6 FP',price:5,fp:6,ing:1},
+ berry:{e:'🍓',name:'Inkberry',desc:'+4 HP, +2 FP',price:5,heal:4,fp:2,ing:1},
+ cake:{e:'🍰',name:'Paper Cake',desc:'+10 HP, +5 FP',price:12,heal:10,fp:5,ing:1},
+ pop:{e:'💥',name:'Bang Bloom',desc:'4 dmg to all foes',price:9,battle:'all',dmg:4},
+ pepper:{e:'🌶️',name:'Fire Pepper',desc:'7 piercing dmg to one foe',price:10,battle:'one',dmg:7,ing:1},
+ snooze:{e:'💤',name:'Snooze Note',desc:'Dazes all foes for a turn',price:10,battle:'daze'},
+ pie:{e:'🥧',name:'Apple Pie',desc:'+15 HP, +5 FP',heal:15,fp:5,dish:1},
+ stew:{e:'🍲',name:'Shroom Stew',desc:'+22 HP',heal:22,dish:1},
+ btea:{e:'🧋',name:'Honey Bubble Tea',desc:'+15 FP',fp:15,dish:1},
+ custard:{e:'🍮',name:'Custard',desc:'+12 HP, +12 FP',heal:12,fp:12,dish:1},
+ jam:{e:'🥫',name:'Inkberry Jam',desc:'+8 HP, +8 FP',heal:8,fp:8,dish:1},
+ omelet:{e:'🍳',name:'Omelette',desc:'+14 HP, +4 FP',heal:14,fp:4,dish:1},
+ curry:{e:'🍛',name:'Fire Curry',desc:'12 piercing dmg to one foe',battle:'one',dmg:12,dish:1},
+ feast:{e:'🍱',name:'Folded Feast',desc:'Full HP and FP',heal:999,fp:999,dish:1},
+ shake:{e:'🍦',name:'Berry Shake',desc:'+20 FP',fp:20,dish:1},
+ mistake:{e:'🥨',name:'Mistake',desc:'+2 HP, +2 FP',heal:2,fp:2,dish:1}
+};
+const RECIPES=[['apple','honey','pie'],['mush','mush','stew'],['honey','tea','btea'],['egg','milk','custard'],['berry','honey','jam'],['egg','mush','omelet'],['pepper','mush','curry'],['cake','pie','feast'],['berry','milk','shake']];
+const BADGES={
+ power:{e:'💪',name:'Power Plus',desc:'+1 damage on Jump and Hammer',bp:3,price:40},
+ defend:{e:'🛡️',name:'Defend Plus',desc:'Take 1 less damage',bp:3,price:40},
+ hpplus:{e:'❤️',name:'HP Plus',desc:'+5 max HP',bp:2,price:25},
+ fpplus:{e:'🌸',name:'FP Plus',desc:'+5 max FP',bp:2,price:25},
+ lucky:{e:'🍀',name:'Lucky Clover',desc:'Enemies miss 15% of the time',bp:1,price:15},
+ purse:{e:'👛',name:'Coin Purse',desc:'+50% coins from battles',bp:1,price:12},
+ saver:{e:'🔋',name:'FP Saver',desc:'Specials and partner moves cost 1 less FP',bp:3},
+ regen:{e:'🌱',name:'Happy Heart',desc:'+1 HP each turn',bp:2},
+ flower:{e:'🌼',name:'Happy Flower',desc:'+1 FP each turn',bp:2},
+ quick:{e:'⚡',name:'Quick Draw',desc:'Always get a First Strike',bp:1,price:10},
+ spike:{e:'🧤',name:'Spike Mitts',desc:'Jump on spiky foes safely',bp:1},
+ feather:{e:'🪶',name:'Feather Hammer',desc:'Hammer can hit flying foes',bp:1},
+ pierce:{e:'🎯',name:'Pin Point',desc:'Jump and Hammer ignore defence',bp:4},
+ starlit:{e:'🌠',name:'Starlit',desc:'+50% Star Energy',bp:1,price:20},
+ chef:{e:'🥄',name:'Gourmet',desc:'Food heals 50% more',bp:1}
+};
+const PARTNERS={
+ shelby:{e:'🐢',name:'Shelby',field:'rock',fdesc:'Shell Dash: smashes 🪨 boulders',bio:'Laminated turtle. Strong against crowds.'},
+ pip:{e:'🐭',name:'Pip',field:'hole',fdesc:'Squeeze: crawls through 🕳️ holes to open the latch on the other side',bio:'Tiny mouse, sharp teeth. Ignores defence.'},
+ bloop:{e:'🐳',name:'Bloop',field:'water',fdesc:'Ferry: carries you across 🌊 water',bio:'A paper-boat whale. Splashes everyone, heals with bubbles.'},
+ hoot:{e:'🦉',name:'Hoot',field:'cliff',fdesc:'Flutter: lifts you over ⛰️ cliffs and up to ✨ perches',bio:'Wise owl. Great against flying foes; can lower defence.'},
+ biscuit:{e:'🐕',name:'Biscuit',field:'dig',fdesc:'Dig: digs up ✖️ spots',bio:'Loyal dog. Big bites, fetches coins, howls to power up Dot.'}
+};
+const PMOVES={
+ shelby:[{n:'🐢 Bonk',fp:0,cmd:'timing',dmg:2,bonus:1,tgt:'ground'},{n:'🌀 Shell Toss',fp:2,cmd:'mash',dmg:1,bonus:2,tgt:'allground',d:'mash, hits all ground foes'},{n:'🛡️ Shell Shield',fp:2,fx:'shield',d:'blocks the next hit'}],
+ pip:[{n:'🧀 Nibble',fp:0,cmd:'timing',dmg:1,hits:2,bh:1,pierce:1,tgt:'one'},{n:'🐭 Scurry Swarm',fp:3,cmd:'seq',len:5,dmg:1,pierce:1,tgt:'rand',daze:1,d:'arrows; perfect dazes all'},{n:'🍪 Snack',fp:1,cmd:'timing',fx:'heal',amt:5,bonus:3,d:'heal Dot'}],
+ bloop:[{n:'💦 Squirt',fp:0,cmd:'timing',dmg:2,bonus:1,tgt:'one'},{n:'🌊 Tidal Wave',fp:4,cmd:'mash',dmg:2,bonus:2,tgt:'all',d:'mash, hits all'},{n:'💧 Bubble Bath',fp:3,cmd:'timing',fx:'healboth',amt:5,bonus:3,d:'heal HP and FP'}],
+ hoot:[{n:'🦉 Peck',fp:0,cmd:'timing',dmg:3,bonus:1,tgt:'one',preferFly:1},{n:'🌬️ Gust',fp:3,cmd:'seq',len:4,dmg:1,bonus:2,tgt:'all',flyx:2,d:'arrows, double vs flyers'},{n:'📖 Hoot Lore',fp:1,fx:'lore',d:'-1 defence on a foe for good'}],
+ biscuit:[{n:'🐕 Bite',fp:0,cmd:'timing',dmg:3,bonus:1,tgt:'ground'},{n:'🦴 Fetch',fp:1,cmd:'timing',fx:'steal',d:'steal coins or an item'},{n:'🐺 Howl',fp:3,cmd:'mash',fx:'atkup',d:'Dot +2 attack for 3 turns'}]
+};
+const POWERS=[
+ {k:'refresh',e:'❤️',name:'Refresh',se:1,desc:'Restore 10 HP and 10 FP'},
+ {k:'lullaby',e:'🎶',name:'Lullaby',se:1,desc:'Daze every foe (not bosses\' leaders)'},
+ {k:'storm',e:'🌠',name:'Star Storm',se:2,desc:'6 piercing damage to all (mash for more)'},
+ {k:'growth',e:'🌿',name:'Growth',se:1,desc:'Dot +2 attack for 3 turns'},
+ {k:'ice',e:'🧊',name:'Ice Shield',se:2,desc:'Block the next 3 hits'},
+ {k:'quake',e:'🌋',name:'Starquake',se:2,desc:'2 piercing damage to all per arrow'},
+ {k:'nova',e:'💫',name:'Supernova',se:3,desc:'12 piercing damage to all'}
+];
+const SPIRITS=['Red','Orange','Yellow','Green','Blue','Indigo','Violet'];
+const SHOPS={nutmeg:['apple','honey','mush','tea','egg','milk','berry','cake','pop','pepper','snooze','carrot'],pinella:['lucky','purse','quick','starlit','power','defend','hpplus','fpplus']};
+const TWINKLE=[['spike',3],['regen',5],['flower',5],['feather',4],['chef',4],['saver',8],['pierce',12]];
+const THEMES={
+ hub:{sky:'linear-gradient(#8fd3ff,#e6f6ff)',hill:['#9bd36a','#7cc157'],ground:'linear-gradient(#8bc34a,#6a9a35 20%,#a77b4f 21%,#8a6236)',far:['☁️','☁️','☀️'],deco:['🌳','🏡','🌷','🏠','🌻','🌲','🏘️']},
+ meadow:{sky:'linear-gradient(#9fe0ff,#f0fff0)',hill:['#a5d86a','#8cc955'],ground:'linear-gradient(#9ccc4a,#76a835 20%,#a77b4f 21%,#8a6236)',far:['☁️','☀️','☁️'],deco:['🌼','🌳','🌾','🌻','🌷','🐞','🌳']},
+ windmill:{sky:'linear-gradient(#ffd6a5,#fff6e0)',hill:['#b9d977','#9cc75c'],ground:'linear-gradient(#a9c75a,#86a33f 20%,#9c7448 21%,#7d5a33)',far:['☁️','🌅','☁️'],deco:['🌾','🌳','🌻','🏚️','🌾','🌲']},
+ woods:{sky:'linear-gradient(#5fb0a0,#cfeedd)',hill:['#4c8a4a','#3b733a'],ground:'linear-gradient(#5d9a3c,#46792d 20%,#7a5a3a 21%,#5c4229)',far:['☁️','🌤️'],deco:['🌲','🌳','🍄','🌿','🌲','🪵']},
+ hollow:{sky:'linear-gradient(#3c2f55,#8a6fb0)',hill:['#5b4a7a','#4a3b66'],ground:'linear-gradient(#7a6a9a,#5e4f7e 20%,#4a3b5e 21%,#352a45)',far:['✨','🌙','✨'],deco:['🍄','🌿','🍄','🪵','🍄','💜']},
+ shore:{sky:'linear-gradient(#7fd0ff,#fff1c9)',hill:['#7ec8e3','#5fb4d6'],ground:'linear-gradient(#f5deb3,#e8c98e 20%,#d9b26f 21%,#c49a55)',far:['⛵','☀️','☁️'],deco:['🌴','⛱️','🐚','🏝️','🌴','🪨']},
+ reef:{sky:'linear-gradient(#1b5f8a,#58b6d8)',hill:['#2b7fa8','#236a8f'],ground:'linear-gradient(#e6c9a0,#cfae80 20%,#a88a62 21%,#8a6e4a)',far:['💧','🐠','💧'],deco:['🌿','🐚','🐟','🌿','🐡','🪨']},
+ canyon:{sky:'linear-gradient(#ffb36b,#ffe7b0)',hill:['#e0b070','#cf9c5a'],ground:'linear-gradient(#e9c27b,#d6a95f 20%,#b9884a 21%,#9a6f3a)',far:['☀️','🐪','☁️'],deco:['🗿','🏺','🌴','🪨','🏜️','🗿']},
+ ruins:{sky:'linear-gradient(#e89a5a,#ffd9a0)',hill:['#c78d55','#b07a45'],ground:'linear-gradient(#d8b07a,#c29660 20%,#a07748 21%,#835f36)',far:['☀️','🦅','☁️'],deco:['🏛️','🗿','🏺','🪨','🏛️','⚱️']},
+ snow:{sky:'linear-gradient(#b8dcff,#f4fbff)',hill:['#e8f2ff','#d2e4f7'],ground:'linear-gradient(#ffffff,#e6eef7 20%,#a7b8c9 21%,#8597aa)',far:['🏔️','☁️','🗻'],deco:['🌲','☃️','🌲','⛷️','🌲','⛺']},
+ palace:{sky:'linear-gradient(#7fb7e8,#dff1ff)',hill:['#c6e2fb','#acd2f5'],ground:'linear-gradient(#e8f6ff,#cfe6f7 20%,#8fb3cf 21%,#6f93b0)',far:['❄️','🏔️','❄️'],deco:['🧊','🏰','🧊','❄️','🕯️','🧊']},
+ city:{sky:'linear-gradient(#5b6b7a,#b8c4cc)',hill:['#7d8a96','#6b7884'],ground:'linear-gradient(#9aa4ad,#7f8a94 20%,#5d6670 21%,#434a52)',far:['🏭','☁️','🏙️'],deco:['🏢','🏬','⚙️','🚦','🏢','🔧']},
+ clock:{sky:'linear-gradient(#4a3b2a,#a08060)',hill:['#7a6040','#665035'],ground:'linear-gradient(#b08a5a,#93714a 20%,#6e5336 21%,#523d27)',far:['🕰️','⚙️','🌙'],deco:['⚙️','🕰️','🔩','⚙️','⏳','🔧']},
+ void:{sky:'linear-gradient(#ffffff,#e9e9ee)',hill:['#f2f2f5','#e3e3ea'],ground:'linear-gradient(#ffffff,#f0f0f4 20%,#c9c9d2 21%,#aeaebb)',far:['⬜','▫️','⬜'],deco:['📄','✏️','📃','🖍️','📄','📏']},
+ throne:{sky:'linear-gradient(#1a1a22,#4a4a5a)',hill:['#2c2c38','#22222d'],ground:'linear-gradient(#6a6a7a,#55556a 20%,#3a3a48 21%,#282833)',far:['🌑','⚡','🌑'],deco:['🕯️','⛓️','🖼️','🗿','🕯️','🪦']},
+ pit:{sky:'linear-gradient(#0b0820,#2b1d4a)',hill:['#1e1538','#160f2b'],ground:'linear-gradient(#3b2d5c,#2c2147 20%,#1d1630 21%,#130e20)',far:['✨','🌌','✨'],deco:['🖋️','💧','🪨','🖋️','💧','🕳️']}
+};
+/* compact area spec: obs kinds rock|hole|water|cliff|perch|dig */
+const AREAS={
+hub:{name:'Foldwick Town',theme:'hub',song:'hub',w:2400,ch:0,
+ npcs:[[420,'elder','👴','Elder Crease'],[640,'tilly','👧','Tilly'],[880,'nutmeg','🐿️','Nutmeg (Items)'],[1120,'pinella','🦚','Pinella (Badges)'],[1500,'chef','🐻','Chef Bruin (Cooking)'],[1740,'twinkle','🧙','Twinkle (Star Pieces)'],[1980,'mayor','🐷','Mayor Oinkley']],
+ foes:[],blocks:[[1300,130,'save'],[560,120,'coin'],[2140,120,'apple']],stars:[[2250,70]],obs:[[300,'dig','hubdig','star'],[1620,'perch','hubperch','star']],
+ doors:[[30,'map',0,'🗺️'],[2330,'map',0,'🗺️']]},
+m1:{name:'Margin Meadow',theme:'meadow',song:'meadow',w:2600,ch:1,
+ npcs:[[500,'cow','🐄','Daisy']],foes:[[820,'snail'],[1100,'bee,snail'],[1750,'worm,bee'],[2150,'hog,worm']],
+ blocks:[[620,120,'apple'],[670,120,'coin'],[1250,130,'save'],[1950,150,'b:lucky']],stars:[[1580,90]],obs:[[1420,'rock','m1r'],[2350,'dig','m1d','star']],
+ doors:[[30,'map',0,'🗺️'],[2530,'m2',80,'🚪']]},
+m2:{name:'Windmill Hill',theme:'windmill',song:'meadow',w:2600,ch:1,
+ npcs:[[500,'sheep','🐑','Woolly']],foes:[[800,'rat'],[1150,'bird,rat'],[1650,'hog,bird'],[1950,'rat,rat,bee']],
+ blocks:[[1300,130,'save'],[1760,150,'b:power'],[1810,150,'honey']],stars:[[620,80]],obs:[[950,'perch','m2p','star'],[1460,'rock','m2r']],
+ doors:[[30,'m1',2440,'🚪']],boss:[2350,'bull']},
+w1:{name:'Whisperwood',theme:'woods',song:'woods',w:2700,ch:2,
+ npcs:[[480,'fawn','🦌','Fawn'],[1550,'pip','🐭','Pip']],foes:[[800,'spider'],[1150,'bat,spider'],[1850,'frog,moth'],[2450,'frog,bat']],
+ blocks:[[1000,130,'save'],[2100,150,'mush'],[650,120,'coin']],stars:[[1750,90]],obs:[[1320,'rock','w1r'],[900,'dig','w1d','star'],[2250,'hole','w1h']],
+ doors:[[30,'map',0,'🗺️'],[2630,'w2',80,'🚪']]},
+w2:{name:'Mushroom Hollow',theme:'hollow',song:'woods',w:2600,ch:2,
+ npcs:[[520,'morel','🍄','Morel']],foes:[[850,'moth'],[1150,'spider,frog'],[1700,'bat,moth,frog'],[2000,'frog,spider']],
+ blocks:[[1250,130,'save'],[1050,150,'b:regen'],[650,120,'berry']],stars:[[1900,90]],obs:[[1450,'hole','w2h'],[1820,'perch','w2p','star']],
+ doors:[[30,'w1',2540,'🚪']],boss:[2350,'grizzly']},
+s1:{name:'Sunken Shore',theme:'shore',song:'shore',w:2700,ch:3,
+ npcs:[[650,'bloop','🐳','Bloop']],foes:[[450,'crab'],[1650,'octo,crab'],[1950,'puffer,octo'],[2300,'lobster,crab']],
+ blocks:[[1500,130,'save'],[2120,150,'b:feather'],[900,120,'mush']],stars:[[1000,90]],obs:[[1150,'water','s1w'],[2520,'dig','s1d','pearl']],
+ doors:[[30,'map',0,'🗺️'],[2630,'s2',80,'🚪']]},
+s2:{name:'Coral Grotto',theme:'reef',song:'shore',w:2700,ch:3,
+ npcs:[[450,'finn','🐠','Finnley']],foes:[[1250,'shark'],[1500,'puffer,lobster'],[2000,'shark,octo'],[2250,'lobster,puffer']],
+ blocks:[[1380,130,'save'],[1430,130,'tea']],stars:[[2120,90]],obs:[[700,'perch','s2p','star'],[900,'water','s2w'],[1720,'hole','s2h']],
+ doors:[[30,'s1',2540,'🚪']],boss:[2470,'squid']},
+c1:{name:'Cardboard Canyon',theme:'canyon',song:'canyon',w:2700,ch:4,
+ npcs:[[700,'hoot','🦉','Hoot']],foes:[[450,'scorp'],[1000,'snake'],[1650,'cactus,eagle'],[2000,'lizard,snake'],[2450,'scorp,eagle']],
+ blocks:[[1500,130,'save'],[1850,150,'b:flower'],[600,120,'egg']],stars:[],obs:[[1130,'perch','c1p','star'],[1300,'cliff','c1c'],[2250,'rock','c1r']],
+ doors:[[30,'map',0,'🗺️'],[2630,'c2',80,'🚪']]},
+c2:{name:'Papyrus Ruins',theme:'ruins',song:'canyon',w:2700,ch:4,
+ npcs:[[450,'camel','🐫','Humphrey']],foes:[[700,'lizard'],[1250,'eagle,scorp'],[1800,'cactus,lizard'],[2100,'snake,eagle,scorp']],
+ blocks:[[1150,130,'save'],[1950,150,'pepper']],stars:[[2200,80]],obs:[[920,'hole','c2h'],[1500,'cliff','c2c']],
+ doors:[[30,'c1',2540,'🚪']],boss:[2450,'rex']},
+f1:{name:'Frostfold Slopes',theme:'snow',song:'snow',w:2700,ch:5,
+ npcs:[[600,'biscuit','🐕','Biscuit']],foes:[[850,'wolf'],[1650,'flake,wolf'],[2000,'boar'],[2300,'flake,boar']],
+ blocks:[[1480,130,'save'],[1870,150,'cake'],[400,120,'coin']],stars:[[2150,90]],obs:[[1250,'dig','f1d','snowkey'],[2470,'perch','f1p','star']],
+ doors:[[30,'map',0,'🗺️'],[2630,'f2',80,'🚪','snowkey']]},
+f2:{name:'Ice Palace',theme:'palace',song:'snow',w:2700,ch:5,
+ npcs:[[480,'flurry','⛄','Sir Flurry']],foes:[[700,'flake'],[1200,'wolf,boar'],[1800,'boar,flake,wolf'],[2100,'wolf,wolf']],
+ blocks:[[1350,130,'save'],[1050,150,'b:hpplus']],stars:[],obs:[[900,'rock','f2r'],[1550,'water','f2w'],[2280,'dig','f2d','star']],
+ doors:[[30,'f1',2540,'🚪']],boss:[2470,'mammoth']},
+k1:{name:'Clockwork City',theme:'city',song:'city',w:2700,ch:6,
+ npcs:[[480,'gizmo','🦫','Gizmo']],foes:[[780,'bot'],[1120,'gear,bomb'],[1700,'bot,bomb'],[2200,'gear,gear'],[2470,'bomb,bot,gear']],
+ blocks:[[1280,130,'save'],[1820,150,'b:saver']],stars:[],obs:[[920,'perch','k1p','star'],[1420,'cliff','k1c'],[1980,'hole','k1h']],
+ doors:[[30,'map',0,'🗺️'],[2630,'k2',80,'🚪']]},
+k2:{name:'Gear Tower',theme:'clock',song:'city',w:2700,ch:6,
+ npcs:[[400,'polly','🦜','Polly']],foes:[[720,'gear'],[1300,'bot,gear'],[1600,'bomb,bomb'],[2080,'bot,gear,bomb']],
+ blocks:[[1430,130,'save'],[1480,130,'cake']],stars:[[1880,90]],obs:[[1020,'water','k2w'],[1750,'rock','k2r']],
+ doors:[[30,'k1',2540,'🚪']],boss:[2470,'gearlord']},
+v1:{name:'The Blank Margin',theme:'void',song:'void',w:2700,ch:7,
+ npcs:[[400,'quill','🦢','Quill']],foes:[[700,'ghost'],[1000,'imp,zombie'],[1650,'zombie,ghost'],[1950,'imp,ghost,zombie']],
+ blocks:[[1450,130,'save'],[1500,130,'cake']],stars:[],obs:[[1250,'cliff','v1c'],[2200,'water','v1w'],[2480,'dig','v1d','star']],
+ doors:[[30,'map',0,'🗺️'],[2630,'v2',80,'🚪']]},
+v2:{name:'Eraser\'s Throne',theme:'throne',song:'void',w:2600,ch:7,
+ npcs:[],foes:[[850,'zombie'],[1320,'imp,zombie,ghost'],[1700,'zombie,zombie']],
+ blocks:[[1150,130,'save'],[1950,130,'save'],[2000,130,'cake']],stars:[],obs:[[600,'rock','v2r'],[1000,'hole','v2h']],
+ doors:[[30,'v1',2540,'🚪']],boss:[2350,'eraser']},
+x1:{name:'Inkwell Depths',theme:'pit',song:'pit',w:2700,ch:6,
+ npcs:[],foes:[[600,'rhino'],[1000,'skull,ghost'],[1550,'rhino,skull'],[1900,'skull,skull,imp'],[2300,'rhino,rhino']],
+ blocks:[[1250,130,'save'],[1300,130,'cake'],[2100,150,'b:defend']],stars:[[1700,90]],obs:[[800,'cliff','x1c'],[1450,'water','x1w'],[2450,'dig','x1d','star']],
+ doors:[[30,'map',0,'🗺️'],[2630,'x2',80,'🕳️']]},
+x2:{name:'Inkwell Core',theme:'pit',song:'pit',w:1800,ch:6,
+ npcs:[],foes:[],blocks:[[400,130,'save'],[460,130,'cake']],stars:[],obs:[],
+ doors:[[30,'x1',2540,'🕳️']],boss:[1400,'inkwyrm']}
+};
+const MAPNODES=[
+ {id:'hub',e:'🏘️',name:'Foldwick Town',x:120,y:330,ch:0},
+ {id:'m1',e:'🌼',name:'Ch.1 Margin Meadow',x:250,y:200,ch:1},
+ {id:'w1',e:'🌲',name:'Ch.2 Whisperwood',x:390,y:310,ch:2},
+ {id:'s1',e:'🏖️',name:'Ch.3 Sunken Shore',x:520,y:420,ch:3},
+ {id:'c1',e:'🏜️',name:'Ch.4 Cardboard Canyon',x:640,y:300,ch:4},
+ {id:'f1',e:'🏔️',name:'Ch.5 Frostfold Peaks',x:560,y:150,ch:5},
+ {id:'k1',e:'🏙️',name:'Ch.6 Clockwork City',x:740,y:120,ch:6},
+ {id:'v1',e:'⬜',name:'Ch.7 The Blank Margin',x:850,y:260,ch:7},
+ {id:'x1',e:'🕳️',name:'BONUS: Inkwell Depths',x:820,y:430,ch:6,bonus:1}
+];
+const CHAPTERS=['Prologue','The Torn Meadow','Whispers in the Woods','The Sunken Shore','Canyon of Cardboard','Frostfold Peaks','The Clockwork City','The Blank Margin'];
+const BOSSTALK={
+ bull:['SNORT! Who goes stomping through MY meadow?','The Grand Eraser gave me this shiny red glow. It makes me feel... STOMPY.','Prepare to be trampled flat!'],
+ grizzly:['Grrr... I was having a nice nap in a nice hollow with my nice orange Spirit.','You woke me. That is NOT nice.','Bear hug time. The bad kind.'],
+ squid:['Arr! Captain Squall be my name, and ink be my game!','This yellow sparkle be my treasure now. Ye want it? Ye walk the plank!','Release the tentacles!'],
+ rex:['RAAAWR. Rexfold. Biggest, oldest, cardboardiest.','Green Spirit tastes like lettuce. Rexfold keeps it anyway.','Rexfold STOMP now.'],
+ mammoth:['Hmmmph. Tusker the Great guards the Blue Spirit.','The Eraser promised Tusker a world with no noise. Kids are noise.','Tusker will SIT on the noise.'],
+ gearlord:['WHIRR. CLICK. INTRUDER DETECTED.','THE INDIGO SPIRIT POWERS 4,096 GEARS. YOU WILL NOT TAKE IT.','INITIATING: CRUSH.'],
+ eraser:['So. The little doodle and its pets made it to the edge of the page.','Every story ends, child. I simply make them end... cleanly. No mess. No colour. No you.','I have erased kingdoms. A paper kid is nothing.','Come. Let us see how well you fold.'],
+ inkwyrm:['GRRRRAAAAH. Remember me, doodle?','I have soaked in this inkwell for a whole book. I am BIGGER. I am DARKER.','This time, I scribble you out for GOOD!']
+};
+const BOSSDROP={bull:{up:'boots',msg:'👢 Super Boots! Jump power +1.'},grizzly:{up:'hammer',msg:'🔨 Super Hammer! Hammer power +1.'},squid:{bp:3,msg:'🎖️ +3 BP!'},rex:{up:'boots',msg:'👢 Ultra Boots! Jump power +1.'},mammoth:{up:'hammer',msg:'🔨 Ultra Hammer! Hammer power +1.'},gearlord:{bp:3,msg:'🎖️ +3 BP!'}};
+const STARTOTAL=(()=>{let n=0;for(const k in AREAS){const A=AREAS[k];n+=A.stars.length;A.obs.forEach(o=>{if(o[3]==='star')n++;});}return n;})();
+/* ---------- STATE / SAVES / SETTINGS ---------- */
+let S=null,mode='title',SLOT=0;
+function newState(){return{area:'hub',x:600,hp:10,mhp:10,fp:5,mfp:5,bp:3,boots:1,hammer:1,lvl:1,sp:0,coins:10,items:['apple','honey','mush'],badges:[],eq:[],party:['shelby'],pa:'shelby',key:{},q:{},ch:1,cleared:[],spirits:0,se:0,stars:0,starsUsed:0,recipes:[],flags:{},defeated:{},opened:{},battles:0,time:0};}
+const SKEY=n=>'paperquest3_slot_'+n;
+function saveGame(){try{localStorage.setItem(SKEY(SLOT),JSON.stringify(S));}catch(e){}}
+function loadSlot(n){try{const d=localStorage.getItem(SKEY(n));return d?JSON.parse(d):null;}catch(e){return null;}}
+const SET={music:5,sfx:8,text:2};
+function loadSet(){try{Object.assign(SET,JSON.parse(localStorage.getItem('paperquest3_settings')||'{}'));}catch(e){}applySet();}
+function applySet(){VOL.music=SET.music/10;VOL.sfx=SET.sfx/10;TEXTDELAY=[45,30,15,0][SET.text];applyVol();}
+function saveSet(){try{localStorage.setItem('paperquest3_settings',JSON.stringify(SET));}catch(e){}applySet();}
+loadSet();
+async function settingsMenu(box,info){
+ const bars=v=>'■'.repeat(v)+'□'.repeat(10-v);
+ for(;;){
+  if(info)info.textContent='Select an option to change it.\nMusic and SFX cycle 0-10; text speed cycles Slow / Normal / Fast / Instant.';
+  const r=await chooser(box,[{label:`🎵 Music ${bars(SET.music)}`},{label:`🔊 SFX ${bars(SET.sfx)}`},{label:`💬 Text: ${['Slow','Normal','Fast','Instant'][SET.text]}`},{label:'↩️ Done'}],'v',false);
+  if(r<0||r===3)break;
+  if(r===0)SET.music=(SET.music+1)%11;if(r===1)SET.sfx=(SET.sfx+1)%11;if(r===2)SET.text=(SET.text+1)%4;saveSet();SFX.coin();
+ }
+}
+const BPused=()=>S.eq.reduce((a,k)=>a+BADGES[k].bp,0);
+const hasB=k=>S.eq.includes(k);
+const MHP=()=>S.mhp+(hasB('hpplus')?5:0);
+const MFP=()=>S.mfp+(hasB('fpplus')?5:0);
+const DEF=()=>hasB('defend')?1:0;
+const POW=()=>hasB('power')?1:0;
+const cost=n=>n===0?0:hasB('saver')?Math.max(1,n-1):n;
+function clampHP(){S.hp=Math.min(S.hp,MHP());S.fp=Math.min(S.fp,MFP());}
+function slotLabel(n){const d=loadSlot(n);if(!d)return`📄 Slot ${n+1}: (empty)`;return`📘 Slot ${n+1}: Ch.${Math.min(7,d.ch)} · Lv ${d.lvl} · ${AREAS[d.area]?AREAS[d.area].name:'Map'} · ${Math.round(d.time/60)} min${d.flags.won?' · ⭐ cleared':''}`;}
+
+/* ---------- TITLE ---------- */
+async function titleScreen(){
+ mode='title';show('title');Music.play('title');
+ const deco=$('tdeco');deco.innerHTML='';
+ [['☁️',100,60,60],['🌈',720,60,110],['🧒',300,340,80],['🐢',380,360,56],['🐭',230,375,46],['🐳',150,320,60],['🦉',460,330,54],['🐕',530,360,56],['🧽',700,190,90],['🖍️',820,330,60]].forEach(([e,x,y,s])=>deco.appendChild(el('sprite emo cut bob',e,`left:${x}px;top:${y}px;font-size:${s}px;animation-delay:${Math.random()}s`)));
+ for(;;){
+  const any=[0,1,2].some(n=>loadSlot(n));
+  const opts=[{label:'📜 New Game'},{label:'📖 Continue',dis:!any},{label:'⚙️ Settings'}];if(DEBUG)opts.push({label:'🛠️ Debug: chapter select'});
+  const r=await chooser($('tmenu'),opts,'v',true);
+  if(r===2){$('tmenu').style.fontSize='20px';await settingsMenu($('tmenu'));$('tmenu').style.fontSize='';continue;}
+  if(r===3){const c=await chooser($('tmenu'),[1,2,3,4,5,6,7].map(n=>({label:`Chapter ${n}: ${CHAPTERS[n]}`})).concat([{label:'Bonus dungeon'},{label:'Final boss'}]),'v',false);if(c<0)continue;$('tmenu').style.fontSize='';return dbgChapter(c+1);}
+  $('tmenu').style.fontSize='18px';
+  const s=await chooser($('tmenu'),[0,1,2].map(n=>({label:slotLabel(n),dis:r===1&&!loadSlot(n)})),'v',false);
+  $('tmenu').style.fontSize='';
+  if(s<0)continue;SLOT=s;
+  if(r===0){if(loadSlot(s)){const c=await chooser($('tmenu'),[{label:'⚠️ Overwrite this slot'},{label:'↩️ Cancel'}],'v',false,1);if(c!==0)continue;}
+   S=newState();saveGame();await fold(async()=>{enterArea(S.area,S.x);});await intro();return;}
+  S=Object.assign(newState(),loadSlot(s));await fold(async()=>{if(S.area==='map')openMap();else enterArea(S.area,S.x);});toast('Welcome back! 📖');return;
+ }
+}
+async function intro(){
+ W.busy=true;
+ await say('Narrator','📜',['Once upon a page, the Storybook of the Papercraft Kingdom was full of colour, thanks to the Seven Crayon Spirits.','Then a sponge-faced villain called the Grand Eraser rubbed out the sky, scattered the Spirits across seven chapters, and began erasing the story itself.','Dot (yes, that Dot) wakes up to find Foldwick\'s colours flickering. Shelby the turtle is already waiting at the door, helmet on.','(←/→ move, Space jump, ↑ talk/doors, X partner ability, C notebook. Talk to Elder Crease to begin.)']);
+ W.busy=false;
+}
+async function chapterCard(n){
+ mode='card';show('card');$('cardn').textContent=n?`CHAPTER ${n}`:'';$('cardt').textContent=CHAPTERS[n];SFX.lvl();await sleep(1800);
+}
+
+/* ---------- WORLD MAP ---------- */
+let MAPSEL=0;
+const nodeOpen=n=>n.bonus?S.cleared.includes(5):S.ch>=n.ch;
+const nodeDone=n=>n.ch>0&&!n.bonus&&S.cleared.includes(n.ch);
+function drawMap(){
+ const svg=$('mapsvg');let p='';const open=MAPNODES.filter(n=>!n.bonus);
+ for(let i=1;i<open.length;i++){const a=open[i-1],b=open[i];p+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${nodeOpen(b)?'#6b5444':'#c8b89a'}" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>`;}
+ const bn=MAPNODES.find(n=>n.bonus),c=MAPNODES.find(n=>n.id==='c1');p+=`<line x1="${c.x}" y1="${c.y}" x2="${bn.x}" y2="${bn.y}" stroke="${nodeOpen(bn)?'#6b2a8a':'#c8b89a'}" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+ svg.innerHTML=p;
+ const box=$('mapnodes');box.innerHTML='';
+ MAPNODES.forEach((n,i)=>{box.appendChild(el('node emo cut'+(nodeOpen(n)?'':' lock')+(i===MAPSEL?' sel':'')+(nodeDone(n)?' done':''),nodeOpen(n)?n.e:'🔒',`left:${n.x}px;top:${n.y}px`));});
+ const s=MAPNODES[MAPSEL];box.appendChild(el('dot emo cut bob','🧒',`left:${s.x}px;top:${s.y}px`));
+ $('mapinfo').innerHTML=`<b>${s.name}</b> ${nodeOpen(s)?(nodeDone(s)?' · ✔ Chapter cleared':''):' · locked'}<br><small>Chapter ${Math.min(7,S.ch)}: ${CHAPTERS[Math.min(7,S.ch)]} · 🌈 Spirits ${S.spirits}/7 · 🌟 ${S.stars}/${STARTOTAL}</small>`;
+}
+function openMap(){mode='map';S.area='map';show('map');Music.play('map');const i=MAPNODES.findIndex(n=>n.id===S.lastNode);MAPSEL=i>=0?i:0;drawMap();clearKeys();}
+function mapStep(){
+ if(mode!=='map'||mapBusy)return;let k;
+ while((k=takeKey())!==undefined){
+  if(k==='right'||k==='down'){let i=MAPSEL;for(let j=1;j<MAPNODES.length;j++){const t=(MAPSEL+j)%MAPNODES.length;if(nodeOpen(MAPNODES[t])){i=t;break;}}MAPSEL=i;SFX.menu();drawMap();}
+  if(k==='left'||k==='up'){let i=MAPSEL;for(let j=1;j<MAPNODES.length;j++){const t=(MAPSEL-j+MAPNODES.length)%MAPNODES.length;if(nodeOpen(MAPNODES[t])){i=t;break;}}MAPSEL=i;SFX.menu();drawMap();}
+  if(k==='menu'){mapBusy=true;pauseMenu().then(()=>{mapBusy=false;drawMap();});return;}
+  if(k==='a'){const n=MAPNODES[MAPSEL];if(!nodeOpen(n)){SFX.back();continue;}travel(n);return;}
+ }
+}
+let mapBusy=false;
+async function travel(n){
+ mapBusy=true;S.lastNode=n.id;
+ const A=AREAS[n.id];
+ if(n.ch>0&&!n.bonus&&!S.flags['card'+n.ch]){S.flags['card'+n.ch]=1;await fold(async()=>{});await chapterCard(n.ch);}
+ await fold(async()=>{enterArea(n.id,n.id==='hub'?200:90);});mapBusy=false;saveGame();
+}
+
+/* ---------- WORLD ---------- */
+let W=null;const GROUND=90;
+function decoFor(A){const T=THEMES[A.theme];const out=[];let r=rng(A.w+A.name.length*7);for(let x=60;x<A.w-40;x+=170+Math.floor(r()*120)){const e=T.deco[Math.floor(r()*T.deco.length)];out.push([x,e,40+Math.floor(r()*90)]);}return out;}
+function obsRange(o){if(o.kind==='water')return[o.x,o.x+170];if(o.kind==='cliff')return[o.x,o.x+90];if(o.kind==='hole')return[o.x+40,o.x+100];if(o.kind==='rock')return[o.x,o.x+70];return null;}
+function enterArea(name,x){
+ if(name==='map'){openMap();return;}
+ const A=AREAS[name],T=THEMES[A.theme];S.area=name;S.x=x;mode='world';show('world');Music.play(A.song);
+ const w=$('world');w.querySelectorAll('.layer').forEach(l=>l.remove());
+ w.style.background=T.sky;$('areaName').textContent='📍 '+A.name+(A.ch&&name[0]!=='x'?` · Ch.${A.ch}`:'');
+ const far=el('layer');far.style.width=A.w+'px';
+ T.far.forEach((e,i)=>far.appendChild(el('sprite emo cut',e,`left:${150+i*Math.floor(A.w/3.2)}px;bottom:${e==='🏔️'||e==='🗻'||e==='🐪'||e==='🏭'||e==='🏙️'?240:330+(i*37)%70}px;font-size:${e==='🏔️'||e==='🗻'?130:70}px`)));
+ const hills=el('layer');hills.style.width=A.w+'px';
+ for(let i=0;i<A.w/250+2;i++){const h=120+((i*53)%90);hills.appendChild(el('hill','',`left:${i*250-60}px;width:${300+((i*37)%120)}px;height:${h}px;background:${T.hill[i%2]}`));}
+ const near=el('layer');near.style.width=A.w+'px';
+ near.appendChild(el('ground','',`left:0;width:${A.w}px;background:${T.ground}`));
+ decoFor(A).forEach(([x,e,s])=>near.appendChild(el('sprite emo cut',e+'<div class="tab"></div>',`left:${x}px;bottom:${GROUND-4}px;font-size:${s}px;opacity:.95`)));
+ W={A,name,near,far,hills,ents:[],blocks:[],coins:[],doors:[],obs:[],vx:0,vy:0,y:0,face:1,inv:0,onGround:true,busy:false,cam:0};
+ A.doors.forEach(([dx,to,tx,e,lock])=>{const d=el('sprite emo cut',e+'<div class="tab"></div>',`left:${dx-30}px;bottom:${GROUND-4}px;font-size:70px`);near.appendChild(d);W.doors.push({x:dx,to,tx,e,lock,el:d});});
+ A.blocks.forEach(([bx,by,c],i)=>{const id=name+'b'+i;const used=c!=='save'&&S.opened[id];const d=el('block emo '+(c==='save'?'save':used?'used':'q'),c==='save'?'💾':used?'':'❓',`left:${bx}px;bottom:${GROUND+by}px`);near.appendChild(d);W.blocks.push({id,x:bx,y:by,c,el:d});});
+ A.stars.forEach(([sx,sy],i)=>{const id=name+'s'+i;if(S.opened[id])return;const d=el('sprite emo cut bob','🌟',`left:${sx}px;bottom:${GROUND+sy}px;font-size:34px`);near.appendChild(d);W.coins.push({id,x:sx,y:sy,el:d,star:1});});
+ A.obs.forEach(([ox,kind,id,reward])=>{
+  const gone=(kind==='rock'||kind==='dig'||kind==='perch')&&S.opened[id];if(gone)return;
+  let html='';if(kind==='rock')html='<span style="font-size:80px">🪨</span>';
+  if(kind==='hole')html='<span style="font-size:34px;position:absolute;left:0;bottom:0">🕳️</span><span style="font-size:60px;position:absolute;left:44px;bottom:0;line-height:.9">🧱<br>🧱<br>🧱</span>';
+  if(kind==='water')html='<span style="font-size:56px;letter-spacing:-8px">🌊🌊🌊</span>';
+  if(kind==='cliff')html='<span style="font-size:110px">⛰️</span>';
+  if(kind==='perch')html='<span style="font-size:36px;position:absolute;left:0;bottom:240px" class="bob">✨</span><span style="font-size:40px;position:absolute;left:-6px;bottom:200px">🪵</span>';
+  if(kind==='dig')html='<span style="font-size:26px">✖️</span>';
+  const d=el('obs emo cut',html,`left:${ox}px;bottom:${GROUND-6}px;width:${kind==='water'?170:80}px;height:10px`);if(kind==='water'){d.style.bottom=(GROUND-30)+'px';}
+  near.appendChild(d);W.obs.push({x:ox,kind,id,reward,el:d});});
+ A.npcs.forEach(([nx,id,e,nm])=>{if(S.party.includes(id))return;const d=el('sprite emo cut',`<span class="flip bob">${e}</span><div class="tab"></div>`,`left:${nx-30}px;bottom:${GROUND-4}px;font-size:60px`);near.appendChild(d);W.ents.push({type:'npc',id,e,name:nm,x:nx,el:d});});
+ A.foes.forEach(([fx,g],i)=>{const id=name+'f'+i;if(S.defeated[id])return;const gl=g.split(',');const fo=FOES[gl[0]];const by=fo.fly?GROUND+50:GROUND-4;const d=el('sprite emo cut',`<span class="flip bob">${fo.e}</span><div class="tab"></div>`,`left:${fx-25}px;bottom:${by}px;font-size:54px`);near.appendChild(d);W.ents.push({type:'foe',id,g:gl,x:fx,x0:fx,el:d,dir:1,fly:fo.fly,spiky:fo.spiky});});
+ if(A.boss){const[bx,bk]=A.boss;const id=name+'boss';if(!S.defeated[id]){const fo=FOES[bk];const d=el('sprite emo cut',`<span class="flip bob">${fo.e}</span><div class="tab"></div>`,`left:${bx-40}px;bottom:${GROUND-4}px;font-size:${fo.size}px`);near.appendChild(d);W.ents.push({type:'foe',id,g:[bk],x:bx,el:d,boss:true});}}
+ W.partnerEl=el('sprite emo cut',`<span class="flip">${PARTNERS[S.pa].e}</span><div class="tab"></div>`,`bottom:${GROUND-4}px;font-size:44px`);near.appendChild(W.partnerEl);W.px=x-60;
+ W.hero=el('sprite emo cut','<span class="flip">🧒</span><div class="tab"></div>',`bottom:${GROUND-4}px;font-size:60px`);near.appendChild(W.hero);
+ W.prompt=el('prompt emo','💬','display:none');near.appendChild(W.prompt);
+ w.appendChild(far);w.appendChild(hills);w.appendChild(near);
+ updHUD();clearKeys();
+}
+function setPartnerEl(){if(W&&W.partnerEl)W.partnerEl.firstChild.textContent=PARTNERS[S.pa].e;updHUD();}
+function updHUD(){$('hHP').textContent=S.hp+'/'+MHP();$('hFP').textContent=S.fp+'/'+MFP();$('hSP').textContent=S.sp+'/60';$('hC').textContent=S.coins;$('hL').textContent=S.lvl;$('hPa').textContent=PARTNERS[S.pa].e+(S.party.length>1?'+'+(S.party.length-1):'');$('crayons').textContent='🌈'+S.spirits;$('hStar').textContent=S.stars;}
+function popAt(x,y,e){const d=el('pop emo cut',e,`left:${x}px;bottom:${y}px`);W.near.appendChild(d);setTimeout(()=>d.remove(),1000);}
+function giveItem(k,quiet){if(S.items.length>=16){toast('Bag is full! (16 max)');return false;}S.items.push(k);if(!quiet)toast(`Got ${ITEMS[k].e} ${ITEMS[k].name}!`);SFX.item();return true;}
+function giveBadge(k){S.badges.push(k);toast(`🎖️ Got badge ${BADGES[k].e} ${BADGES[k].name}! (wear it in the Notebook)`,2600);SFX.lvl();}
+function giveStar(){S.stars++;SFX.lvl();toast(`🌟 Star Piece! (${S.stars}/${STARTOTAL})`);updHUD();}
+function hitBlock(b){
+ b.el.classList.remove('bump');void b.el.offsetWidth;b.el.classList.add('bump');SFX.bump();
+ if(b.c==='save'){S.hp=MHP();S.fp=MFP();saveGame();toast(`💾 Saved to slot ${SLOT+1}! HP and FP restored.`);SFX.heal();updHUD();return;}
+ if(S.opened[b.id])return;S.opened[b.id]=1;b.el.className='block used bump';b.el.textContent='';
+ const X=b.x+8,Y=GROUND+b.y+50;
+ if(b.c==='coin'){S.coins+=5;SFX.coin();popAt(X,Y,'🪙');toast('+5 coins');}
+ else if(b.c.startsWith('b:')){const k=b.c.slice(2);popAt(X,Y,BADGES[k].e);giveBadge(k);}
+ else{popAt(X,Y,ITEMS[b.c].e);giveItem(b.c);}
+ updHUD();
+}
+const HW=36,HH=60;
+function nearObs(){for(const o of W.obs){const c=o.kind==='water'?o.x+85:o.kind==='hole'?o.x+20:o.x+35;const reach=o.kind==='water'?140:o.kind==='cliff'?115:o.kind==='rock'?100:80;if(Math.abs(S.x+18-c)<reach)return o;}return null;}
+function worldStep(){
+ if(mode==='map'){mapStep();return;}
+ if(mode!=='world'||!W||W.busy||dialogOpen)return;
+ const A=W.A;let k;let interact=false,jumpP=false,menu=false,abil=false;
+ while((k=takeKey())!==undefined){if(k==='up')interact=true;if(k==='a')jumpP=true;if(k==='menu')menu=true;if(k==='b')abil=true;}
+ if(menu){pauseMenu();return;}
+ if(abil){useAbility();return;}
+ const sp=4.6;W.vx=(keys.left?-sp:0)+(keys.right?sp:0);
+ if(W.vx)W.face=W.vx>0?1:-1;
+ if(jumpP&&W.onGround){W.vy=13;W.onGround=false;SFX.jump();}
+ let nx=Math.max(10,Math.min(A.w-50,S.x+W.vx));
+ for(const b of W.blocks){if(W.y+HH>b.y+4&&W.y<b.y+44&&nx+HW>b.x&&nx<b.x+48){nx=S.x;}}
+ for(const o of W.obs){const r=obsRange(o);if(!r)continue;if(nx+HW>r[0]&&nx<r[1]){nx=S.x;if(!W.hintT||performance.now()-W.hintT>4000){W.hintT=performance.now();const P=Object.values(PARTNERS).find(p=>p.field===o.kind);toast(`${P.e} Press X: ${P.fdesc}${S.party.some(p=>PARTNERS[p].field===o.kind)?'':' (you need a new partner for this)'}`,2400);}}}
+ S.x=nx;
+ W.vy-=0.7;let ny=W.y+W.vy;W.onGround=false;
+ for(const b of W.blocks){const ov=S.x+HW>b.x+4&&S.x<b.x+44;if(!ov)continue;
+  if(W.vy>0&&W.y+HH<=b.y+1&&ny+HH>b.y){ny=b.y-HH;W.vy=-1;hitBlock(b);}
+  else if(W.vy<=0&&W.y>=b.y+48-1&&ny<b.y+48){ny=b.y+48;W.vy=0;W.onGround=true;}}
+ if(ny<=0){ny=0;W.vy=0;W.onGround=true;}
+ W.y=ny;
+ for(const c of W.coins){if(!c.got&&Math.abs(S.x+18-(c.x+15))<30&&Math.abs(W.y+30-(c.y+15))<40){c.got=1;S.opened[c.id]=1;c.el.remove();if(c.star)giveStar();else{S.coins++;SFX.coin();}updHUD();}}
+ W.px+=((S.x-50*W.face)-W.px)*0.08;W.partnerEl.style.left=W.px+'px';W.partnerEl.firstChild.style.transform=`rotateY(${W.face>0?180:0}deg)`;
+ if(W.inv>0)W.inv--;
+ let near=null;
+ for(const e of W.ents){
+  if(e.type==='foe'&&!e.boss){e.x+=e.dir*0.8;if(Math.abs(e.x-e.x0)>70)e.dir*=-1;e.el.style.left=(e.x-25)+'px';e.el.firstChild.style.transform=`rotateY(${e.dir>0?180:0}deg)`;}
+  const dx=Math.abs((S.x+18)-e.x);
+  if(e.type==='npc'&&dx<60)near=e;
+  if(e.type==='foe'&&W.inv===0){
+   if(e.boss&&dx<170){startBoss(e);return;}
+   const ey=e.fly?50:0;if(dx<40&&W.y<ey+50&&W.y+HH>ey){const first=hasB('quick')||(W.vy<0&&W.y>ey+15&&!(e.spiky&&!hasB('spike')));startBattle(e,first);return;}}
+ }
+ let door=null;for(const d of W.doors){if(Math.abs(S.x+18-d.x)<40)door=d;}
+ const ob=!near&&!door?nearObs():null;
+ if(near||door){W.prompt.style.display='block';W.prompt.style.left=((near?near.x:door.x)-12)+'px';W.prompt.style.bottom=(GROUND+(near?75:90))+'px';W.prompt.textContent=near?'💬':'⬆️';}
+ else if(ob){W.prompt.style.display='block';W.prompt.style.left=(ob.x+10)+'px';W.prompt.style.bottom=(GROUND+(ob.kind==='perch'?270:ob.kind==='cliff'?130:90))+'px';W.prompt.textContent='❕';}
+ else W.prompt.style.display='none';
+ if(interact&&near)talk(near);else if(interact&&door)useDoor(door);
+ W.hero.style.left=S.x-12+'px';W.hero.style.bottom=(GROUND-4+W.y)+'px';
+ W.hero.firstChild.style.transform=`rotateY(${W.face>0?0:180}deg) rotate(${W.vx&&W.onGround?Math.sin(performance.now()/80)*5:0}deg)`;
+ W.hero.style.opacity=W.inv>0&&(W.inv>>2)%2?0.4:1;
+ W.cam=Math.max(0,Math.min(A.w-960,S.x-460));
+ W.near.style.transform=`translateX(${-W.cam}px)`;W.hills.style.transform=`translateX(${-W.cam*0.5}px)`;W.far.style.transform=`translateX(${-W.cam*0.2}px)`;
+}
+async function useAbility(){
+ const o=nearObs();const P=PARTNERS[S.pa];
+ if(!o){W.busy=true;SFX.menu();toast(`${P.e} ${P.name}: ${P.fdesc}. Nothing to use it on here.`);await sleep(300);W.busy=false;return;}
+ const need=o.kind==='perch'?'cliff':o.kind;let who=S.party.find(p=>PARTNERS[p].field===need);
+ if(!who){toast(`Nobody in your party can do that yet.`);SFX.back();return;}
+ W.busy=true;if(who!==S.pa){S.pa=who;setPartnerEl();toast(`${PARTNERS[who].e} ${PARTNERS[who].name} steps up!`);await sleep(500);}
+ const pe=W.partnerEl;pe.style.transition='left .3s,bottom .3s';
+ const r=obsRange(o),left=r?S.x<r[0]:true;
+ if(o.kind==='rock'){pe.style.left=(o.x-30)+'px';await sleep(350);SFX.hit();SFX.bump();o.el.style.transition='transform .4s,opacity .4s';o.el.style.transform='scale(1.4) rotate(30deg)';o.el.style.opacity='0';await sleep(400);o.el.remove();W.obs=W.obs.filter(q=>q!==o);S.opened[o.id]=1;toast('💥 The boulder crumbles!');}
+ else if(o.kind==='hole'){const sidePip=left;pe.style.left=(o.x)+'px';pe.style.bottom=(GROUND-30)+'px';await sleep(500);SFX.door();
+  await fold(async()=>{S.x=sidePip?r[1]+20:o.x-50;W.px=S.x;});pe.style.bottom=(GROUND-4)+'px';toast('🐭 Pip squeezes through and opens the latch for you!');}
+ else if(o.kind==='water'||o.kind==='cliff'){SFX.jump();const dest=left?r[1]+15:r[0]-HW-15;
+  W.hero.style.transition='left .9s,bottom .9s';W.hero.style.bottom=(GROUND+(o.kind==='cliff'?150:10))+'px';W.hero.style.left=(dest-12)+'px';pe.style.left=(dest-30)+'px';await sleep(950);W.hero.style.transition='';S.x=dest;W.px=dest-40;
+  toast(o.kind==='water'?'🐳 Bloop ferries you across!':'🦉 Hoot flutters you over the cliff!');}
+ else if(o.kind==='perch'||o.kind==='dig'){pe.style.left=(o.x-10)+'px';await sleep(350);
+  if(o.kind==='perch'){W.hero.style.transition='bottom .6s';W.hero.style.bottom=(GROUND+190)+'px';await sleep(700);W.hero.style.bottom=(GROUND-4)+'px';await sleep(600);W.hero.style.transition='';}
+  else{for(let i=0;i<3;i++){SFX.bump();await sleep(180);}}
+  o.el.remove();W.obs=W.obs.filter(q=>q!==o);S.opened[o.id]=1;
+  if(o.reward==='star')giveStar();else if(o.reward==='snowkey'){S.key.snowkey=1;SFX.lvl();toast('🗝️ Biscuit dug up the Snow Key!',2400);}else if(o.reward==='pearl'){S.key.pearl=1;SFX.lvl();toast('⚪ Found a shiny Pearl!',2400);}}
+ pe.style.transition='';W.busy=false;clearKeys();
+}
+async function useDoor(d){
+ if(d.lock&&!S.key[d.lock]){W.busy=true;await say('Hmm','🔒','A frozen gate with a snowflake keyhole. The key must be buried somewhere on these slopes.');W.busy=false;return;}
+ W.busy=true;await fold(async()=>{enterArea(d.to,d.tx);});saveGame();if(d.to!=='map')toast('📍 '+AREAS[d.to].name+' (autosaved)');
+}
+async function shop(n,list){
+ for(;;){
+  const opts=list.filter(k=>!(k==='carrot'&&(S.key.carrot||S.q.carrot===2||!S.q.carrot))&&!(BADGES[k]&&S.badges.includes(k))).map(k=>{
+   if(k==='carrot')return{k,label:'🥕 Carrot 5🪙 (for Sir Flurry)',price:5};
+   if(BADGES[k])return{k,label:`${BADGES[k].e} ${BADGES[k].name} ${BADGES[k].price}🪙 <small>(${BADGES[k].bp} BP: ${BADGES[k].desc})</small>`,price:BADGES[k].price};
+   return{k,label:`${ITEMS[k].e} ${ITEMS[k].name} ${ITEMS[k].price}🪙 <small>(${ITEMS[k].desc})</small>`,price:ITEMS[k].price};});
+  opts.push({label:'👋 Bye'});
+  const r=await listDialog(n,`What'll it be? You have 🪙 ${S.coins}.`,opts,opts.length-1);
+  if(r<0||r===opts.length-1)break;const o=opts[r];
+  if(S.coins<o.price){await say(n.name,n.e,'A little light on coins, friend!');continue;}
+  if(o.k==='carrot'){S.key.carrot=1;S.coins-=5;toast('🥕 Got a Carrot!');SFX.item();}
+  else if(BADGES[o.k]){S.coins-=o.price;giveBadge(o.k);}
+  else if(giveItem(o.k))S.coins-=o.price;
+  updHUD();
+ }
+}
+async function listDialog(n,q,opts,sug){
+ dialogOpen=true;const d=$('dialog');d.style.display='block';d.querySelector('.por').textContent=n.e;d.querySelector('.nm').textContent=n.name;d.querySelector('.tx').innerHTML=q;d.querySelector('.more').style.visibility='hidden';
+ const c=$('choices');c.style.flexDirection='column';c.style.maxHeight='330px';c.style.overflow='hidden';d.style.top='auto';
+ const r=await chooser(c,opts,'v',false,sug,i=>{const kids=c.children;if(kids[i])kids[i].scrollIntoView({block:'nearest'});});
+ c.style.flexDirection='';c.style.maxHeight='';d.style.display='none';dialogOpen=false;clearKeys();return r;
+}
+function cookResult(a,b){for(const[x,y,r]of RECIPES){if((a===x&&b===y)||(a===y&&b===x))return r;}return 'mistake';}
+async function cooking(n){
+ for(;;){
+  const ings=S.items.map((k,i)=>({k,i})).filter(o=>ITEMS[o.k].ing);
+  if(ings.length<2){await say(n.name,n.e,'You need at least two ingredients. Fruit, shrooms, eggs, milk, honey, tea, peppers... and cake, of course.');return;}
+  const r1=await listDialog(n,'Pick the FIRST ingredient (X to stop):',ings.map(o=>({label:`${ITEMS[o.k].e} ${ITEMS[o.k].name}`})));if(r1<0)return;
+  const rest=ings.filter((o,j)=>j!==r1);
+  const r2=await listDialog(n,`${ITEMS[ings[r1].k].e} + ... pick the SECOND ingredient:`,rest.map(o=>({label:`${ITEMS[o.k].e} ${ITEMS[o.k].name}`})));if(r2<0)continue;
+  const a=ings[r1],b=rest[r2];const res=cookResult(a.k,b.k);
+  S.items=S.items.filter((k,i)=>i!==a.i&&i!==b.i);S.items.push(res);
+  const isNew=res!=='mistake'&&!S.recipes.includes(res);if(isNew)S.recipes.push(res);
+  for(let i=0;i<4;i++){SFX.tick();await sleep(150);}SFX.item();
+  await say(n.name,n.e,[`*sizzle sizzle* Voilà: ${ITEMS[res].e} ${ITEMS[res].name}! (${ITEMS[res].desc})`,isNew?`A new recipe for your notebook! (${S.recipes.length}/${RECIPES.length})`:res==='mistake'?'Hmm. That one didn\'t quite work. Still edible!':'A classic.']);
+  if(S.recipes.length>=5&&!S.q.chef){S.q.chef=2;await say(n.name,n.e,'Five recipes! You\'re a real cook now. Take my Gourmet badge: food heals 50% more.');giveBadge('chef');}
+ }
+}
+async function talk(n){
+ W.busy=true;const F=S.flags,Q=S.q,K=S.key,ch=S.ch;
+ switch(n.id){
+ case 'elder':{
+  const L={1:['Dot! The Grand Eraser has scattered the Seven Crayon Spirits across the Storybook. Without them, every page goes blank.','The first Spirit glows somewhere past Margin Meadow. Take the 🗺️ map door at either end of town.','Shelby can smash boulders with her shell: stand next to one and press X. And mind the bull at Windmill Hill.'],
+   2:['The Red Spirit is home! Next: the Orange Spirit, deep in Whisperwood. They say a little mouse lives there, very good at squeezing through holes.'],
+   3:['Two Spirits! The Yellow one is under the sea at Sunken Shore. You\'ll want someone who can swim. Or float. Or both.'],
+   4:['The Green Spirit is in Cardboard Canyon. There are cliffs too tall to jump. Perhaps someone with wings?'],
+   5:['Frostfold Peaks hide the Blue Spirit. The pass is locked with a key buried in the snow. Dogs are good at digging, I hear.','Also, an old inkwell crack has opened beyond the canyon on the map. Something nasty is down there. Optional, very nasty.'],
+   6:['Clockwork City ticks with the Indigo Spirit. Use everything you\'ve learned.'],
+   7:['The Blank Margin. The Eraser\'s home. Take Biscuit\'s bravery, Hoot\'s wisdom, Bloop\'s bubbles, Pip\'s teeth and Shelby\'s shell. Bring it all.'],
+   8:['You saved the Storybook, Dot. I\'m writing it all down. Page 1,412 and counting.']};
+  if(!F.elder){F.elder=1;}
+  await say(n.name,n.e,L[Math.min(8,ch)]);
+  if(ch===1&&!Q.honey){Q.honey=1;}
+  break;}
+ case 'tilly':await say(n.name,n.e,['Battle tips! ⏱️ Press Space in the green. ✊ HOLD and release in the green. 👊 MASH. 🎯 Press the arrows in order.','When the ❗ flashes, press Space to GUARD. Great guards and stylish actions fill your 🌈 Star Energy for Star Powers!','Badges cost BP. Level up and choose +3 BP to wear more. And you can swap partners in the middle of battle!']);break;
+ case 'nutmeg':await say(n.name,n.e,'Nutmeg\'s Nook! Ingredients, snacks and things that go bang.');await shop(n,SHOPS.nutmeg);break;
+ case 'pinella':await say(n.name,n.e,'Darling! Badges cost BP to wear. Choose wisely and accessorise boldly.');await shop(n,SHOPS.pinella);break;
+ case 'chef':await say(n.name,n.e,['Chef Bruin! Bring me two ingredients and I\'ll cook something better than both.','Recipes found: '+S.recipes.length+'/'+RECIPES.length+'. Find five and I\'ll give you something special.']);await cooking(n);break;
+ case 'twinkle':{
+  await say(n.name,n.e,['Twinkle, at your service. I trade badges for 🌟 Star Pieces.','They hide on high ledges, under ✖️ marks, and in places only your partners can reach.']);
+  for(;;){const left=S.stars-S.starsUsed;const opts=TWINKLE.filter(([k])=>!S.badges.includes(k)).map(([k,c])=>({k,c,label:`${BADGES[k].e} ${BADGES[k].name} - ${c}🌟 <small>(${BADGES[k].bp} BP: ${BADGES[k].desc})</small>`,dis:left<c}));opts.push({label:'👋 Bye'});
+   const r=await listDialog(n,`You have ${left} 🌟 to spend.`,opts,opts.length-1);if(r<0||r===opts.length-1)break;S.starsUsed+=opts[r].c;giveBadge(opts[r].k);}
+  break;}
+ case 'mayor':await say(n.name,n.e,S.flags.won?['A parade! For Dot! Everyone, oink in celebration!']:['I am Mayor Oinkley. I would help, but I am very busy being worried.','I hear Daisy the cow in Margin Meadow is out of honey. That\'s the kind of crisis I can get behind.']);break;
+ case 'cow':
+  if(Q.honey===2)await say(n.name,n.e,'Moo! The honey milkshakes are back on the menu. Thank you!');
+  else{const i=S.items.indexOf('honey');if(i>=0){S.items.splice(i,1);Q.honey=2;await say(n.name,n.e,['Is that HONEY? For me? Moooo!','Here, take this. It came from... the cow-ffers. Moo.']);S.coins+=20;toast('+20 coins');giveItem('cake');}
+   else{Q.honey=1;await say(n.name,n.e,['Mooo... I\'m out of honey for my milkshakes. The Buzzbees keep it all.','If you find a 🍯 Honey Pot, I\'ll make it worth your while.']);}}
+  break;
+ case 'sheep':await say(n.name,n.e,['Baa. The Bramble Bull took over the windmill. It charges at anything that moves.','Pinpricks are spiky: use your Hammer on them. And Peckers fly, so jump on those.']);break;
+ case 'fawn':await say(n.name,n.e,['The woods have been whispering about a mouse stuck behind the boulder. Brave little thing.','And there\'s a ✖️ near the entrance. Something is buried there, but you\'d need a digger.']);break;
+ case 'pip':
+  await say(n.name,n.e,['Dot! Shelby! It\'s me, Pip! I was squeezing through a hole and a Scribbler blocked it with a rock.','Thanks for smashing it! I\'m coming with you. Holes with brick walls? Leave them to me: press X next to one.']);
+  S.party.push('pip');n.el.remove();W.ents=W.ents.filter(e=>e!==n);SFX.lvl();toast('🐭 Pip joined the party!',2600);updHUD();break;
+ case 'morel':await say(n.name,n.e,['Shh. Grizzlefold is sleeping in the back of the hollow with the Orange Spirit.','He hits hard when he\'s angry. Heal before you wake him.']);break;
+ case 'bloop':
+  await say(n.name,n.e,['Blub! A traveller! I\'m Bloop, a paper-boat whale. I\'m folded from a map, so I always know where I\'m going.','The water ahead is too deep to wade. Hop on! Press X by the 🌊 and I\'ll ferry you across.']);
+  S.party.push('bloop');n.el.remove();W.ents=W.ents.filter(e=>e!==n);SFX.lvl();toast('🐳 Bloop joined the party!',2600);updHUD();break;
+ case 'finn':
+  if(Q.pearl===2)await say(n.name,n.e,'My pearl gleams again. Bloop bloop!');
+  else if(K.pearl){delete K.pearl;Q.pearl=2;await say(n.name,n.e,['My PEARL! You found it under the sand? Thank you!','Take this Happy Flower... no wait, it\'s a coupon. For 30 coins. Here!']);S.coins+=30;toast('+30 coins');}
+  else{Q.pearl=1;await say(n.name,n.e,['I lost my pearl on the shore. A digger might find it under one of those ✖️ marks.','Also, Captain Squall is ahead. He calls Inklings to help him. Clear them out fast!']);}
+  break;
+ case 'hoot':
+  await say(n.name,n.e,['Hoo! Professor Hoot, at your service. I wrote the book on cliffs. Literally. It\'s very boring.','I can flutter you over tall cliffs and up to high perches with ✨ on top. Press X. Shall we?']);
+  S.party.push('hoot');n.el.remove();W.ents=W.ents.filter(e=>e!==n);SFX.lvl();toast('🦉 Hoot joined the party!',2600);updHUD();break;
+ case 'camel':await say(n.name,n.e,['Rexfold lives at the end of the ruins. Big jaws, short arms. Watch for his Tail Whip, it hits twice.','Ask Hoot to read up on him in battle (Hoot Lore). Knocking down his defence helps a lot.']);break;
+ case 'biscuit':
+  await say(n.name,n.e,['WOOF! Dot! It\'s me, Biscuit, from Foldwick! I followed your smell all the way up the mountain!','Woof woof. (Translation: the gate needs a key, and I smell metal under that ✖️ mark. Press X and I\'ll dig!)']);
+  S.party.push('biscuit');n.el.remove();W.ents=W.ents.filter(e=>e!==n);SFX.lvl();toast('🐕 Biscuit joined the party!',2600);updHUD();break;
+ case 'flurry':
+  if(Q.carrot===2)await say(n.name,n.e,'Behold my magnificent nose!');
+  else if(K.carrot){delete K.carrot;Q.carrot=2;await say(n.name,n.e,['A CARROT! At last, a NOSE! Take this badge, noble child.']);giveBadge('fpplus');}
+  else{Q.carrot=1;await say(n.name,n.e,['Sir Flurry, at your service. Alas, a Frostfang ate my nose.','Nutmeg in Foldwick sells carrots, I hear. Do bring one back.']);}
+  break;
+ case 'gizmo':await say(n.name,n.e,['Gizmo the beaver, chief engineer! Cogligs have 3 defence. Pip\'s nibbles and Pin Point ignore it.','Bombits explode after a while. Take them out first or guard well!']);break;
+ case 'polly':await say(n.name,n.e,['SQUAWK! The Gearlord! The Gearlord! Big armour! SQUAWK!','Star Powers! Use Star Powers! Pretty bird!']);break;
+ case 'quill':await say(n.name,n.e,['The Eraser waits beyond the blank. He will try to erase your strength and heal his scratches.','When he gets desperate, he rubs out everything at once. Keep your HP high and your Star Energy full.']);if(!F.quill){F.quill=1;giveItem('cake');}break;
+ }
+ W.busy=false;clearKeys();
+}
+
+/* ---------- NOTEBOOK ---------- */
+async function pauseMenu(){
+ if(W)W.busy=true;const P=$('pmenu');P.style.display='block';const info=$('pminfo');const box=$('pmopts');
+ for(;;){
+  info.textContent=`Dot  Lv ${S.lvl}   Chapter ${Math.min(7,S.ch)}\n❤️ ${S.hp}/${MHP()}   🌸 ${S.fp}/${MFP()}   ⭐ ${S.sp}/60\n🪙 ${S.coins}   🌟 Star Pieces ${S.stars}/${STARTOTAL} (${S.stars-S.starsUsed} unspent)\n👢 Jump ${S.boots}   🔨 Hammer ${S.hammer}   🎖️ BP ${BPused()}/${S.bp}\n🌈 Spirits ${S.spirits}/7   Star Energy ${(S.se/100).toFixed(1)}/${S.spirits}\nPartner: ${PARTNERS[S.pa].e} ${PARTNERS[S.pa].name}\nSlot ${SLOT+1} · ${Math.round(S.time/60)} min played`;
+  const r=await chooser(box,[{label:'🎒 Items'},{label:'🎖️ Badges'},{label:'🐾 Party'},{label:'📋 Quests'},{label:'📚 Collection'},{label:'⚙️ Settings'},{label:'❌ Close'}],'v',false);
+  if(r<0||r===6)break;
+  if(r===0){for(;;){if(!S.items.length){info.textContent='Your bag is empty.';await sleep(700);break;}
+    const ir=await chooser(box,S.items.map(k=>({label:`<span class="emo">${ITEMS[k].e}</span> ${ITEMS[k].name}`})),'v',false,null,i=>{const it=ITEMS[S.items[i]];info.textContent=`${it.name}\n${it.desc}${it.battle?'\n(Battle only)':'\nPress Space to use.'}\n\n❤️ ${S.hp}/${MHP()}  🌸 ${S.fp}/${MFP()}\n\nBag ${S.items.length}/16`;if(box.children[i])box.children[i].scrollIntoView({block:'nearest'});});
+    if(ir<0)break;const k=S.items[ir],it=ITEMS[k];if(it.battle){SFX.back();continue;}
+    S.items.splice(ir,1);const m=hasB('chef')&&it.dish?1.5:1;S.hp=Math.min(MHP(),S.hp+Math.round((it.heal||0)*m));S.fp=Math.min(MFP(),S.fp+Math.round((it.fp||0)*m));SFX.heal();updHUD();}}
+  if(r===1){for(;;){if(!S.badges.length){info.textContent='No badges yet.';await sleep(900);break;}
+    const br=await chooser(box,S.badges.map(k=>({label:`${S.eq.includes(k)?'✅':'⬜'} <span class="emo">${BADGES[k].e}</span> ${BADGES[k].name} (${BADGES[k].bp})`})),'v',false,null,i=>{const b=BADGES[S.badges[i]];info.textContent=`${b.e} ${b.name}  ·  ${b.bp} BP\n${b.desc}\n\nBP used: ${BPused()}/${S.bp}\nPress Space to wear/remove.`;if(box.children[i])box.children[i].scrollIntoView({block:'nearest'});});
+    if(br<0)break;const k=S.badges[br];
+    if(S.eq.includes(k))S.eq=S.eq.filter(x=>x!==k);else if(BPused()+BADGES[k].bp<=S.bp)S.eq.push(k);else{toast('Not enough BP!');SFX.back();}
+    clampHP();updHUD();}}
+  if(r===2){const pr=await chooser(box,S.party.map(p=>({label:`${p===S.pa?'⭐':'▫️'} <span class="emo">${PARTNERS[p].e}</span> ${PARTNERS[p].name}`})),'v',false,null,i=>{const p=PARTNERS[S.party[i]];info.textContent=`${p.e} ${p.name}\n${p.bio}\n\nField (X): ${p.fdesc}\n\nBattle:\n`+PMOVES[S.party[i]].map(m=>`${m.n}${m.fp?` (${m.fp} FP)`:''}${m.d?' - '+m.d:''}`).join('\n');});
+    if(pr>=0){S.pa=S.party[pr];setPartnerEl();toast(`${PARTNERS[S.pa].e} ${PARTNERS[S.pa].name} is now following you.`);}}
+  if(r===3){const Q=S.q,lines=[`MAIN: Chapter ${Math.min(7,S.ch)} - ${CHAPTERS[Math.min(7,S.ch)]}`,`  Spirits: ${SPIRITS.map((s,i)=>i<S.spirits?'🌈'+s:'·').join(' ')}`,''];
+    if(Q.honey)lines.push(`🍯 Bring Daisy (Margin Meadow) a Honey Pot ${Q.honey===2?'✔':''}`);
+    if(Q.pearl)lines.push(`⚪ Find Finnley's pearl (Sunken Shore) ${Q.pearl===2?'✔':K_has('pearl')?'(found!)':''}`);
+    if(Q.carrot)lines.push(`🥕 Carrot nose for Sir Flurry (Ice Palace) ${Q.carrot===2?'✔':K_has('carrot')?'(have it!)':''}`);
+    lines.push(`🍳 Discover 5 recipes for Chef Bruin ${S.q.chef===2?'✔':`(${S.recipes.length}/5)`}`);
+    if(S.cleared.includes(5))lines.push(`🕳️ BONUS: Defeat what lurks in the Inkwell Depths ${S.flags.super?'✔':''}`);
+    info.textContent=lines.join('\n');await waitKeyOf(['a','b']);}
+  if(r===4){info.textContent=`📚 Recipes ${S.recipes.length}/${RECIPES.length}\n${RECIPES.map(([a,b,c])=>S.recipes.includes(c)?`${ITEMS[c].e} ${ITEMS[c].name} = ${ITEMS[a].e}+${ITEMS[b].e}`:'❔ ???').join('\n')}\n\n🌟 Star Pieces ${S.stars}/${STARTOTAL}\n🎖️ Badges ${S.badges.length}/${Object.keys(BADGES).length}\n🌈 Star Powers: ${POWERS.slice(0,S.spirits).map(p=>p.e+p.name).join(', ')||'none yet'}`;await waitKeyOf(['a','b']);}
+  if(r===5){await settingsMenu(box,info);}
+ }
+ P.style.display='none';if(W)W.busy=false;clearKeys();
+}
+const K_has=k=>!!S.key[k];
+/* ---------- BATTLE ---------- */
+let B=null;
+const AUD=['🐭','🐰','🐻','🐼','🐸','🐷','🐨','🦊','🐱','🐶','🐹','🐮','🐵','🐯','🦝','🦔'];
+function renderAudience(){const a=$('aud');a.innerHTML='';for(let i=0;i<16;i++)a.insertAdjacentHTML('beforeend',`<span class="emo">${AUD[(i*5+S.battles*3)%AUD.length]}</span>`);}
+function cheer(n=6){const sp=[...$('aud').children];for(let i=0;i<n;i++){const s=sp[(Math.random()*sp.length)|0];s.classList.remove('cheer');void s.offsetWidth;s.classList.add('cheer');}}
+function bmsg(t){$('bmsg').innerHTML=t;}
+function bhud(){$('bhud').innerHTML=`<span class="chip"><span class="emo">❤️</span> ${S.hp}/${MHP()}</span><span class="chip"><span class="emo">🌸</span> ${S.fp}/${MFP()}</span><span class="chip"><span class="emo">⭐</span> ${S.sp}/60</span><span class="chip se">🌈 ${(S.se/100).toFixed(1)}/${S.spirits}</span><span class="chip emo">${PARTNERS[S.pa].e}</span>${B.shield?'<span class="chip"><span class="emo">🛡️</span>'+B.shield+'</span>':''}${B.atkup?'<span class="chip">💪+2 ('+B.atkup+')</span>':''}`;
+ B.foes.forEach(f=>{f.el.querySelector('.hpb').textContent=`${f.name} ${Math.max(0,f.hp)}/${f.maxhp}${f.def?' 🛡'+f.def:''}`;f.el.querySelector('.st').textContent=f.daze>0?'💫':'';});}
+function mkFighter(e,x,size,label,fly){const d=el('fighter','',`left:${x}px;bottom:${fly?230:150}px`);d.innerHTML=`<div class="bd emo cut" style="font-size:${size}px">${e}</div><div class="hpb">${label||''}</div><div class="st emo"></div>`;$('fighters').appendChild(d);return d;}
+function dmgPop(f,n,txt){const r=f.el;const d=el('dmg',txt!=null?txt:n,`left:${parseInt(r.style.left)+20}px;top:${540-parseInt(r.style.bottom)-120}px`);$('battle').appendChild(d);setTimeout(()=>d.remove(),1000);}
+function gainSE(n){if(!S.spirits)return;S.se=Math.min(S.spirits*100,S.se+Math.round(n*(hasB('starlit')?1.5:1)));}
+function rating(t){gainSE(t==='Guard!'?6:8);const d=el('rating',t);$('battle').appendChild(d);setTimeout(()=>d.remove(),1000);}
+function hurtAnim(e){e.classList.remove('hurt');void e.offsetWidth;e.classList.add('hurt');}
+async function startBattle(ent,first){W.busy=true;SFX.battle();await fold(async()=>{setupBattle(ent);});const res=await battleLoop(first);await endBattle(ent,res);}
+async function startBoss(ent){
+ W.busy=true;const k=ent.g[0],fo=FOES[k];Music.stop();
+ await say(fo.name,fo.e,BOSSTALK[k]);
+ SFX.battle();await fold(async()=>{setupBattle(ent);});
+ const res=await battleLoop(false);await endBattle(ent,res);
+}
+function setupBattle(ent){
+ mode='battle';show('battle');S.battles++;$('fighters').innerHTML='';$('bmenu').innerHTML='';bmsg('');renderAudience();
+ Music.play(ent.boss?(FOES[ent.g[0]].boss==='final'||FOES[ent.g[0]].boss==='super'?'final':'boss'):'battle');
+ B={ent,foes:[],shield:0,turn:0,sp:0,coins:0,fled:false,drops:[],atkup:0};
+ B.hero=mkFighter('🧒',190,72,'Dot');B.hero.querySelector('.bd').style.transform='rotateY(180deg)';
+ B.pt=mkFighter(PARTNERS[S.pa].e,110,52,PARTNERS[S.pa].name);B.pt.style.bottom='140px';
+ ent.g.forEach((k,i)=>addFoe(k,FOES[k].boss?600:540+i*110));
+ bhud();
+}
+function addFoe(k,x){const fo=FOES[k];const f={...fo,key:k,maxhp:fo.hp,x,daze:0};f.el=mkFighter(fo.e,x,fo.boss?fo.size:66,'',fo.fly);B.foes.push(f);return f;}
+const alive=()=>B.foes.filter(f=>f.hp>0);
+async function damageFoe(f,n,pierce){
+ if(f.hp<=0)return 0;
+ const d=Math.max(0,n-(pierce?0:f.def));f.hp-=d;SFX.hit();hurtAnim(f.el);dmgPop(f,d);bhud();
+ if(f.hp<=0){f.el.classList.add('dead');B.sp+=f.sp;B.coins+=f.coins;if(f.drop&&Math.random()<.4)B.drops.push(f.drop);if(f.boss){B.foes.forEach(o=>{if(o!==f&&o.hp>0){o.hp=0;o.el.classList.add('dead');}});bmsg('The minions flee!');}await sleep(300);}
+ return d;
+}
+/* --- action commands --- */
+let AC_STATE={active:false,inZone:false};
+function acEnd(){AC_STATE={active:false,inZone:false};$('acbar').style.display='none';$('acseq').style.display='none';$('aclabel').textContent='';$('acbar').querySelector('.fill').style.width='0';$('acbar').querySelector('.mk').style.display='';$('acbar').querySelector('.zone').style.display='';}
+function acTiming(label,dur=1000,z0=.72,z1=.9){
+ return new Promise(res=>{
+  const bar=$('acbar');bar.style.display='block';$('aclabel').textContent='⏱️ '+label;
+  bar.querySelector('.zone').style.cssText=`left:${z0*100}%;width:${(z1-z0)*100}%`;
+  const mk=bar.querySelector('.mk');clearKeys();const t0=performance.now();AC_STATE={active:true,type:'timing',inZone:false};
+  const fin=ok=>{acEnd();res(ok);};
+  const loop=()=>{const p=(performance.now()-t0)/dur;mk.style.left=`calc(${Math.min(p,1)*100}% - 4px)`;AC_STATE.inZone=p>=z0&&p<=z1;
+   let k,pa=false;while((k=takeKey())!==undefined)if(k==='a')pa=true;
+   if(pa){fin(p>=z0&&p<=z1);return;}if(p>1.05){fin(false);return;}requestAnimationFrame(loop);};loop();
+ });
+}
+function acHold(label,dur=1300,z0=.75,z1=.93){
+ return new Promise(res=>{
+  const bar=$('acbar');bar.style.display='block';$('aclabel').textContent='✊ HOLD Space, release in the green! '+label;
+  bar.querySelector('.zone').style.cssText=`left:${z0*100}%;width:${(z1-z0)*100}%`;bar.querySelector('.mk').style.display='none';
+  const fill=bar.querySelector('.fill');clearKeys();let t0=performance.now(),phase='wait',lt=0;AC_STATE={active:true,type:'hold',phase,inZone:false};
+  const fin=ok=>{acEnd();res(ok);};
+  const loop=()=>{const now=performance.now();let k;
+   if(phase==='wait'){while((k=takeKey())!==undefined)if(k==='a'){phase='fill';AC_STATE.phase='fill';t0=now;}
+    if(phase==='wait'&&now-t0>3000){fin(false);return;}}
+   if(phase==='fill'){const p=(now-t0)/dur;fill.style.width=Math.min(p,1)*100+'%';AC_STATE.inZone=p>=z0&&p<=z1;fill.style.background=AC_STATE.inZone?'#6fd36f':p>z1?'#e85d4a':'#ffb347';
+    if(now-lt>70){SFX.charge(Math.min(p,1));lt=now;}
+    if(!keys.a){fin(p>=z0&&p<=z1);return;}if(p>1.15){fin(false);return;}}
+   requestAnimationFrame(loop);};loop();
+ });
+}
+function acMash(label,dur=2000,target=11){
+ return new Promise(res=>{
+  const bar=$('acbar');bar.style.display='block';$('aclabel').textContent='👊 MASH Space! '+label;
+  bar.querySelector('.zone').style.display='none';bar.querySelector('.mk').style.display='none';
+  const fill=bar.querySelector('.fill');clearKeys();const t0=performance.now();let n=0;AC_STATE={active:true,type:'mash',inZone:true};
+  const loop=()=>{let k;while((k=takeKey())!==undefined)if(k==='a'){n++;SFX.tick();}
+   const r=Math.min(1,n/target);fill.style.width=r*100+'%';fill.style.background=r>=1?'#6fd36f':'#ffb347';
+   if(performance.now()-t0>dur||r>=1){acEnd();res(r);return;}requestAnimationFrame(loop);};loop();
+ });
+}
+const ARW={up:'⬆️',down:'⬇️',left:'⬅️',right:'➡️'};
+function acSeq(label,n=4,dur=2800){
+ return new Promise(res=>{
+  const dirs=['up','down','left','right'];const seq=[];for(let i=0;i<n;i++)seq.push(dirs[(Math.random()*4)|0]);
+  const box=$('acseq');box.style.display='flex';$('aclabel').textContent='🎯 Press the arrows in order! '+label;
+  const bar=$('acbar');bar.style.display='block';bar.style.top='210px';bar.querySelector('.zone').style.display='none';bar.querySelector('.mk').style.display='none';const fill=bar.querySelector('.fill');
+  let i=0;const draw=(bad)=>{box.innerHTML=seq.map((d,j)=>`<span class="emo ${j<i?'done':j===i?(bad?'bad':'cur'):''}">${ARW[d]}</span>`).join('');};draw();
+  clearKeys();const t0=performance.now();AC_STATE={active:true,type:'seq',next:seq[0],inZone:true};
+  const fin=async(bad)=>{draw(bad);AC_STATE.active=false;await sleep(250);bar.style.top='';acEnd();res(i);};
+  const loop=()=>{let k;const p=(performance.now()-t0)/dur;fill.style.width=(1-Math.min(1,p))*100+'%';fill.style.background='#9ad0ff';
+   while((k=takeKey())!==undefined){if(!dirs.includes(k))continue;if(k===seq[i]){i++;SFX.tick();AC_STATE.next=seq[i];draw();if(i>=n){fin(false);return;}}else{SFX.back();fin(true);return;}}
+   if(p>1){fin(true);return;}requestAnimationFrame(loop);};loop();
+ });
+}
+async function pickTarget(filter,prefer){
+ const list=alive().filter(filter||(()=>true));if(!list.length)return null;
+ if(list.length===1)return list[0];
+ bmsg('Choose a target');let sug=prefer?list.findIndex(prefer):0;if(sug<0)sug=0;
+ const r=await chooser($('bmenu'),list.map(f=>({label:`<span class="emo">${f.e}</span> ${f.name} (${f.hp} HP)${f.spiky?' ⚠️':''}`})),'v',false,sug);bmsg('');
+ return r<0?undefined:list[r];
+}
+const jumpDmg=()=>S.boots+POW()+(B.atkup?2:0);
+const hamDmg=()=>S.hammer+POW()+1+(B.atkup?2:0);
+const canJump=f=>!f.spiky||hasB('spike');
+async function doJump(t,bounces=2,label='Press SPACE in the green to bounce again!'){
+ const ox=B.hero.style.left;let n=0;
+ B.hero.style.left=(t.x-10)+'px';B.hero.style.bottom=(t.fly?300:260)+'px';
+ for(;;){
+  const ok=n<bounces-1?await acTiming(label,850):false;
+  B.hero.style.bottom=(t.fly?240:160)+'px';await sleep(220);
+  if(!canJump(t)){S.hp=Math.max(0,S.hp-1);SFX.hurt();hurtAnim(B.hero);dmgPop({el:B.hero},1);bmsg('Ouch! It\'s spiky!');bhud();await sleep(700);break;}
+  await damageFoe(t,jumpDmg(),hasB('pierce'));n++;
+  if(ok&&t.hp>0&&n<bounces){rating('Nice!');SFX.nice();cheer();B.sp+=1;B.hero.style.bottom=(t.fly?300:260)+'px';await sleep(250);continue;}
+  if(ok){rating('Nice!');SFX.nice();cheer();}break;
+ }
+ B.hero.style.bottom='150px';B.hero.style.left=ox;await sleep(350);
+}const canHam=f=>!f.fly||hasB('feather');
+async function hammerAt(t,dmg,label,dur,z0,z1,bonus){
+ const ox=B.hero.style.left;B.hero.style.left=(t.x-80)+'px';await sleep(350);B.hero.querySelector('.bd').textContent='🔨';
+ const ok=await acHold(label,dur,z0,z1);B.hero.querySelector('.bd').textContent='🧒';
+ await damageFoe(t,dmg+(ok?bonus:0),hasB('pierce'));B.hero.style.left=ox;await sleep(350);return ok;
+}
+async function heroTurn(){
+ for(;;){
+  bmsg('Dot\'s turn!');
+  const hm=alive().filter(canHam),jumpable=alive().some(canJump);
+  const avail=POWERS.slice(0,S.spirits).filter(p=>S.se>=p.se*100);
+  let sug=0;if(!jumpable&&hm.length)sug=1;else if(B.ent.boss&&avail.length&&S.hp<MHP()*.5)sug=3;else if(B.ent.boss&&S.fp>=cost(2)&&hm.length)sug=2;
+  const r=await chooser($('bmenu'),[{label:'🦘 Jump'},{label:'🔨 Hammer (hold)',dis:!hm.length},{label:'✨ Specials',dis:S.fp<1},{label:`🌈 Star Powers`,dis:!avail.length},{label:`🎒 Items (${S.items.length})`,dis:!S.items.length},{label:'🏃 Flee',dis:!!B.ent.boss}],'v',true,sug);
+  if(r===0){const t=await pickTarget(null,canJump);if(t===undefined)continue;if(!t)return;bmsg('');await doJump(t);return;}
+  if(r===1){const t=await pickTarget(canHam,f=>f.spiky);if(t===undefined)continue;if(!t)return;
+   const ok=await hammerAt(t,hamDmg()-1,'',1300,.75,.93,1);if(ok){rating('Great!');SFX.nice();cheer(9);B.sp+=1;}return;}
+  if(r===2){const c1=cost(2),c2=cost(3),c3=cost(4);
+   const opts=[{label:`💥 Power Smash (${c1} FP) - big hammer hit`,dis:S.fp<c1||!hm.length},{label:`🌟 Multibounce (${c2} FP) - jump on every foe`,dis:S.fp<c2}];
+   if(S.lvl>=6)opts.push({label:`🌀 Quake Hammer (${c3} FP) - hits all ground foes`,dis:S.fp<c3});
+   let ss=hm.length&&S.fp>=c1?0:1;if(opts[2]&&alive().filter(f=>!f.fly).length>=3&&S.fp>=c3)ss=2;
+   const sr=await chooser($('bmenu'),opts,'v',false,ss);
+   if(sr<0)continue;
+   if(sr===0){const t=await pickTarget(canHam,f=>f.spiky);if(!t)continue;S.fp-=c1;bhud();
+    const ok=await hammerAt(t,hamDmg(),'POWER SMASH!',1100,.8,.95,2);if(ok){rating('Smashing!');SFX.nice();cheer(12);B.sp+=2;}return;}
+   if(sr===1){S.fp-=c2;bhud();const list=alive();const got=await acSeq('Each arrow = one bounce',list.length+1,2600);
+    const ox=B.hero.style.left;let hits=0;
+    for(const t of list){if(hits>=got&&hits>0)break;if(t.hp<=0)continue;B.hero.style.left=(t.x-10)+'px';B.hero.style.bottom=(t.fly?300:260)+'px';await sleep(250);B.hero.style.bottom=(t.fly?240:160)+'px';await sleep(150);
+     if(!canJump(t)){S.hp=Math.max(0,S.hp-1);SFX.hurt();dmgPop({el:B.hero},1);bhud();hits++;continue;}await damageFoe(t,jumpDmg(),hasB('pierce'));hits++;}
+    if(got>list.length){rating('Perfect!');SFX.nice();cheer(12);B.sp+=2;const t=alive().find(canJump);if(t){B.hero.style.left=(t.x-10)+'px';await sleep(200);await damageFoe(t,jumpDmg(),hasB('pierce'));}}
+    B.hero.style.bottom='150px';B.hero.style.left=ox;await sleep(400);return;}
+   if(sr===2){S.fp-=c3;bhud();B.hero.querySelector('.bd').textContent='🔨';const m=await acMash('QUAKE!',1800,12);B.hero.querySelector('.bd').textContent='🧒';
+    document.getElementById('battle').animate([{transform:'translateY(0)'},{transform:'translateY(8px)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:400});
+    for(const f of alive().filter(f=>!f.fly))await damageFoe(f,S.hammer+Math.floor(m*2)+(B.atkup?2:0),true);if(m>=1){rating('Quake!');SFX.nice();cheer(12);}await sleep(300);return;}
+  }
+  if(r===3){const pr=await chooser($('bmenu'),avail.map(p=>({label:`${p.e} ${p.name} (${p.se}🌈) - ${p.desc}`})),'v',false,0);if(pr<0)continue;
+   const p=avail[pr];S.se-=p.se*100;bhud();await starPower(p);return;}
+  if(r===4){const ir=await chooser($('bmenu'),S.items.map(k=>({label:`<span class="emo">${ITEMS[k].e}</span> ${ITEMS[k].name} - ${ITEMS[k].desc}`})));if(ir<0)continue;
+   const k=S.items[ir],it=ITEMS[k];let t=null;
+   if(it.battle==='one'){t=await pickTarget();if(!t)continue;}
+   S.items.splice(ir,1);SFX.item();const m=hasB('chef')&&(it.dish||it.ing)?1.5:1;
+   if(it.heal||it.fp){S.hp=Math.min(MHP(),S.hp+Math.round((it.heal||0)*m));S.fp=Math.min(MFP(),S.fp+Math.round((it.fp||0)*m));SFX.heal();bmsg(`${it.e} ${it.desc}!`);}
+   if(it.battle==='all'){bmsg('KA-BLOOM!');for(const f of alive())await damageFoe(f,it.dmg,true);}
+   if(it.battle==='one'){bmsg('SIZZLE!');await damageFoe(t,it.dmg,true);}
+   if(it.battle==='daze'){bmsg('Zzzz... all foes are dazed!');alive().forEach(f=>{if(!f.boss)f.daze=1;});}
+   bhud();await sleep(800);return;}
+  if(r===5){bmsg('Running away...');const ok=await acTiming('Press SPACE in the green to escape!',900,.5,.85);
+   if(ok){bmsg('Got away!');B.fled=true;await sleep(600);return;}bmsg('Couldn\'t escape!');await sleep(700);return;}
+ }
+}
+async function starPower(p){
+ const fx=el('rating',p.e+' '+p.name);$('battle').appendChild(fx);setTimeout(()=>fx.remove(),1000);SFX.lvl();cheer(16);await sleep(700);
+ switch(p.k){
+ case 'refresh':S.hp=Math.min(MHP(),S.hp+10);S.fp=Math.min(MFP(),S.fp+10);SFX.heal();bmsg('Refreshed! +10 HP, +10 FP');break;
+ case 'lullaby':alive().forEach(f=>{if(!f.boss)f.daze=2;else f.daze=Math.max(f.daze,f.boss===1?1:0);});bmsg('🎶 A gentle lullaby... foes are dazed!');break;
+ case 'storm':{const m=await acMash('Call the stars!',1800,12);for(const f of alive())await damageFoe(f,6+Math.floor(m*2),true);break;}
+ case 'growth':B.atkup=3;bmsg('🌿 Dot grows stronger! +2 attack for 3 turns');break;
+ case 'ice':B.shield=3;SFX.guard();bmsg('🧊 An ice shield blocks the next 3 hits!');break;
+ case 'quake':{const n=await acSeq('Shake the page!',5,3000);for(const f of alive())await damageFoe(f,2*n,true);break;}
+ case 'nova':for(const f of alive())await damageFoe(f,12,true);break;
+ }
+ bhud();await sleep(700);
+}
+async function partnerTurn(){
+ if(!alive().length)return;
+ for(;;){
+  const P=PARTNERS[S.pa],M=PMOVES[S.pa];bmsg(`${P.name}'s turn!`);
+  const others=S.party.filter(p=>p!==S.pa);
+  const opts=M.map(m=>{const c=cost(m.fp);let dis=S.fp<c;if(m.fx==='shield'&&B.shield)dis=true;if((m.fx==='heal'||m.fx==='healboth')&&S.hp>=MHP()&&(m.fx==='heal'||S.fp>=MFP()))dis=true;if(m.tgt==='ground'&&!alive().some(f=>!f.fly))dis=true;if(m.tgt==='allground'&&!alive().some(f=>!f.fly))dis=true;if(m.fx==='atkup'&&B.atkup)dis=true;return{label:`${m.n}${c?` (${c} FP)`:''}${m.d?' - '+m.d:''}`,dis};});
+  if(others.length)opts.push({label:'🔄 Switch partner'});
+  let sug=0;
+  if(S.hp<=MHP()*.35){const hi=M.findIndex(m=>m.fx==='heal'||m.fx==='healboth');if(hi>=0&&!opts[hi].dis)sug=hi;}
+  if(sug===0&&alive().length>=2){const ai=M.findIndex(m=>m.tgt==='all'||m.tgt==='allground'||m.tgt==='rand');if(ai>=0&&!opts[ai].dis&&S.fp>=cost(M[ai].fp)+2)sug=ai;}
+  if(sug===0&&opts[0].dis)sug=opts.findIndex(o=>!o.dis);
+  const r=await chooser($('bmenu'),opts,'v',true,sug);
+  if(others.length&&r===M.length){const pr=await chooser($('bmenu'),others.map(p=>({label:`${PARTNERS[p].e} ${PARTNERS[p].name}`})),'v',false);if(pr<0)continue;
+   S.pa=others[pr];B.pt.querySelector('.bd').textContent=PARTNERS[S.pa].e;B.pt.querySelector('.hpb').textContent=PARTNERS[S.pa].name;SFX.lvl();bmsg(`${PARTNERS[S.pa].name} jumps in!`);bhud();await sleep(600);continue;}
+  const m=M[r];const c=cost(m.fp);const ox=B.pt.style.left;
+  let t=null;
+  if(m.tgt==='one'||m.tgt==='ground'||m.fx==='lore'||m.fx==='steal'){t=await pickTarget(m.tgt==='ground'?f=>!f.fly:null,m.preferFly?f=>f.fly:m.pierce?f=>f.def>0:m.fx==='lore'?f=>f.def>0:null);if(!t)continue;}
+  S.fp-=c;bhud();
+  if(m.fx==='shield'){B.shield=1;SFX.guard();bmsg(`${P.name} shields Dot! The next hit is blocked.`);bhud();await sleep(900);return;}
+  if(m.fx==='heal'||m.fx==='healboth'){const ok=await acTiming('SPACE in the green for a bigger heal!',900);const h=m.amt+(ok?m.bonus:0);S.hp=Math.min(MHP(),S.hp+h);if(m.fx==='healboth')S.fp=Math.min(MFP(),S.fp+h);SFX.heal();dmgPop({el:B.hero},'+'+h);if(ok)rating('Yum!');bhud();await sleep(700);return;}
+  if(m.fx==='lore'){B.pt.style.left=(t.x-40)+'px';await sleep(300);if(t.def>0){t.def--;bmsg(`Hoo! ${t.name}'s weak spot is exposed! Defence now ${t.def}.`);SFX.nice();}else bmsg(`${t.name}: no armour to crack. Max HP ${t.maxhp}, attack ${t.atk}. Hoo.`);bhud();await sleep(1100);B.pt.style.left=ox;return;}
+  if(m.fx==='steal'){B.pt.style.left=(t.x-40)+'px';const ok=await acTiming('SPACE in the green to grab more!',800);const g=3+(ok?5:0);S.coins+=g;let msg=`${P.name} fetched ${g} coins!`;if(ok&&t.drop&&Math.random()<.6){B.drops.push(t.drop);msg+=` And a ${ITEMS[t.drop].e}!`;}bmsg(msg);SFX.coin();if(ok)rating('Fetch!');await sleep(900);B.pt.style.left=ox;return;}
+  if(m.fx==='atkup'){const v=await acMash('HOOOWL!',1600,10);B.atkup=v>=.6?3:2;SFX.lvl();bmsg(`Dot feels pumped! +2 attack for ${B.atkup} turns.`);bhud();await sleep(900);return;}
+  // damaging moves
+  if(m.cmd==='timing'){B.pt.style.left=(t.x-40)+'px';const ok=await acTiming('Press SPACE in the green!',850,.7,.9);
+   const hits=(m.hits||1)+(ok&&m.bh?m.bh:0);const dmg=m.dmg+(ok&&m.bonus?m.bonus:0);
+   for(let i=0;i<hits;i++){await damageFoe(t,dmg,!!m.pierce);if(t.hp<=0)break;await sleep(100);}
+   if(ok){rating('Nice!');SFX.nice();cheer();}B.pt.style.left=ox;await sleep(400);return;}
+  if(m.cmd==='mash'){const v=await acMash(m.n.slice(2)+'!',1800,11);const dmg=m.dmg+Math.floor(v*m.bonus);
+   for(const f of alive().filter(f=>m.tgt!=='allground'||!f.fly)){B.pt.style.left=(f.x-30)+'px';await sleep(200);await damageFoe(f,dmg);}
+   if(v>=1){rating('Great!');SFX.nice();cheer(9);B.sp+=1;}B.pt.style.left=ox;await sleep(400);return;}
+  if(m.cmd==='seq'){const n=await acSeq(m.n.slice(2)+'!',m.len,2800);
+   if(m.tgt==='rand'){for(let i=0;i<n;i++){const a=alive();if(!a.length)break;const tt=a[(Math.random()*a.length)|0];B.pt.style.left=(tt.x-30)+'px';await sleep(150);await damageFoe(tt,m.dmg,!!m.pierce);}}
+   else{const dmg=m.dmg+Math.floor(n/m.len*m.bonus);for(const f of alive()){B.pt.style.left=(f.x-30)+'px';await sleep(180);await damageFoe(f,dmg*(f.fly&&m.flyx?m.flyx:1));}}
+   if(n>=m.len){if(m.daze)alive().forEach(f=>{if(f.boss!=='final'&&f.boss!=='super')f.daze=1;});rating('Perfect!');SFX.nice();cheer(9);B.sp+=1;bhud();}
+   B.pt.style.left=ox;await sleep(400);return;}
+ }
+}
+async function enemyAttack(f,dmg,name,hits=1){
+ bmsg(name?`${f.name} uses ${name}!`:`${f.name} attacks!`);await sleep(450);
+ const ox=f.el.style.left,ob=f.el.style.bottom;
+ for(let h=0;h<hits;h++){
+  if(S.hp<=0)break;
+  const windup=(h?250:450)+Math.random()*(h?400:700);
+  clearKeys();let pressT=0;let watching=true;(function w(){if(!watching)return;let k;while((k=takeKey())!==undefined){if(k==='a'&&!pressT)pressT=performance.now();}requestAnimationFrame(w);})();
+  f.el.style.left=(parseInt(ox)-60)+'px';await sleep(windup);pressT=0;
+  f.el.style.left='260px';f.el.style.bottom='150px';
+  const warn=$('warn');warn.style.display='block';warn.style.left='240px';warn.style.top='160px';const impact=performance.now()+300;
+  AC_STATE.guard=true;await sleep(360);watching=false;AC_STATE.guard=false;warn.style.display='none';
+  const guarded=pressT&&pressT>=impact-330&&pressT<=impact+60;
+  let d=Math.max(0,dmg-DEF());
+  if(B.shield){d=0;B.shield--;SFX.guard();rating('Shielded!');}
+  else if(hasB('lucky')&&Math.random()<.15){d=0;rating('Miss!');}
+  else if(guarded){d=Math.max(0,d-1);SFX.guard();rating('Guard!');cheer(4);}
+  else SFX.hurt();
+  S.hp=Math.max(0,S.hp-d);hurtAnim(B.hero);dmgPop({el:B.hero},d);bhud();
+  await sleep(250);if(h<hits-1){f.el.style.left=(parseInt(ox)-30)+'px';await sleep(200);}
+ }
+ f.el.style.left=ox;f.el.style.bottom=ob;await sleep(400);
+}
+async function summon(f,keysArr,msg){bmsg(msg);await sleep(700);for(const k of keysArr){if(alive().length>=4)break;const used=alive().map(a=>a.x);let x=[440,780,860,520].find(x=>!used.includes(x)&&Math.abs(x-f.x)>60)||460;addFoe(k,x);}bhud();await sleep(500);}
+async function bossTurn(f){
+ const half=f.hp<=f.maxhp/2;const t=B.turn;
+ if(half&&!f.enr){f.enr=true;bmsg(`${f.name} is getting serious!`);SFX.lose();await sleep(1100);}
+ const a=f.atk+(half?1:0);
+ switch(f.key){
+ case 'bull':{const p=t%3;if(p===1)return enemyAttack(f,a+1,'Bramble Charge');if(p===2){bmsg('Bramble Bull paws the ground...');await sleep(800);f.charged=1;return;}if(f.charged){f.charged=0;return enemyAttack(f,a+2,'Mega Stomp');}return enemyAttack(f,a,'Horn Toss');}
+ case 'grizzly':{const p=t%3;if(p===1)return enemyAttack(f,a-1,'Swipe Swipe',2);if(p===2&&f.hp<f.maxhp){bmsg('Grizzlefold eats some honey. +4 HP');f.hp=Math.min(f.maxhp,f.hp+4);SFX.heal();dmgPop(f,'+4');bhud();await sleep(800);return;}return enemyAttack(f,a+1,'Bear Hug');}
+ case 'squid':{const p=t%3;if(p===2&&alive().length<3)return summon(f,['octo'],'Captain Squall calls his crew!');if(p===1)return enemyAttack(f,a-1,'Tentacle Flurry',3);return enemyAttack(f,a+1,'Ink Cannon');}
+ case 'rex':{const p=t%3;if(p===1)return enemyAttack(f,a,'Tail Whip',2);if(p===2){bmsg('Rexfold ROARS! Your petals wilt...');SFX.hurt();S.fp=Math.max(0,S.fp-3);bhud();await sleep(900);return;}return enemyAttack(f,a+2,'Chomp');}
+ case 'mammoth':{const p=t%4;if(p===1)return enemyAttack(f,a,'Ice Breath');if(p===2&&alive().length<3)return summon(f,['flake','flake'],'Tusker sneezes out Flakelets!');if(p===3)return enemyAttack(f,a-1,'Avalanche',3);return enemyAttack(f,a+1,'Tusk Swing');}
+ case 'gearlord':{const p=t%4;if(p===1){f.def=Math.min(4,f.def+1);bmsg('The Gearlord reinforces its armour! Defence up.');SFX.guard();bhud();await sleep(900);return;}if(p===2&&alive().length<3)return summon(f,['bomb','gear'],'DEPLOYING DRONES.');if(p===3)return enemyAttack(f,a-1,'Piston Barrage',3);return enemyAttack(f,a+1,'Crusher Fist');}
+ case 'eraser':{const p=t%5;
+  if(half&&!f.p2){f.p2=1;bmsg('"ENOUGH! I will rub out EVERYTHING!" The Eraser grows huge!');f.el.querySelector('.bd').style.fontSize='170px';SFX.lose();await sleep(1200);return enemyAttack(f,a+1,'Total Erasure',2);}
+  if(p===1&&f.hp<f.maxhp-5){bmsg('The Grand Eraser rubs out his scratches! +8 HP');f.hp=Math.min(f.maxhp,f.hp+8);SFX.heal();dmgPop(f,'+8');bhud();await sleep(900);return;}
+  if(p===2&&alive().length<3)return summon(f,half?['ghost','imp']:['imp'],'"Smudges! Attend me!"');
+  if(p===3){bmsg('The Eraser smudges your Star Energy!');S.se=Math.max(0,S.se-60);B.atkup=0;bhud();await sleep(900);return enemyAttack(f,a-2,'Rubber Rain',2);}
+  if(p===4)return enemyAttack(f,a-2,'Crumb Storm',3);
+  return enemyAttack(f,a,'Blank Slam');}
+ case 'inkwyrm':{const p=t%4;if(p===1)return enemyAttack(f,a-2,'Ink Torrent',3);if(p===2&&alive().length<3)return summon(f,['ghost','skull'],'The Inkwyrm splatters out minions!');if(p===3&&f.hp<f.maxhp){bmsg('The Inkwyrm drinks from the inkwell! +10 HP');f.hp=Math.min(f.maxhp,f.hp+10);SFX.heal();dmgPop(f,'+10');bhud();await sleep(900);return;}return enemyAttack(f,a+1,'Tail Crash');}
+ }
+}
+async function enemiesTurn(){
+ for(const f of alive()){
+  if(S.hp<=0)return;
+  if(f.daze>0){f.daze--;bmsg(`${f.name} is dazed! 💫`);bhud();await sleep(600);continue;}
+  if(f.boss){await bossTurn(f);continue;}
+  if(f.bomb){f.fuse=(f.fuse||0)+1;if(f.fuse<2){bmsg(`${f.name}'s fuse is burning... 🔥`);await sleep(700);continue;}await enemyAttack(f,f.atk,'KABOOM');f.hp=0;f.el.classList.add('dead');bhud();continue;}
+  if(f.healer){const hurt=alive().filter(o=>o!==f&&o.hp<o.maxhp).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];
+   if(hurt&&Math.random()<.6){const h=hurt.boss?5:4;hurt.hp=Math.min(hurt.maxhp,hurt.hp+h);bmsg(`${f.name} erases ${hurt.name}'s scratches! +${h}`);SFX.heal();dmgPop(hurt,'+'+h);bhud();await sleep(800);continue;}}
+  await enemyAttack(f,f.hits?(f.atkh||f.atk-1||1):f.atk,null,f.hits||1);
+ }
+}
+async function battleLoop(first){
+ await sleep(400);
+ if(first){bmsg('First Strike!');const t=alive()[0];if(!canJump(t))bmsg('Spiky! No first strike.');else await damageFoe(t,jumpDmg(),hasB('pierce'));await sleep(600);}
+ for(;;){
+  if(!alive().length)return 'win';
+  if(hasB('regen')&&S.hp<MHP()&&S.hp>0)S.hp++;if(hasB('flower')&&S.fp<MFP())S.fp++;gainSE(3);bhud();
+  await heroTurn();if(B.fled)return 'flee';if(!alive().length)return 'win';if(S.hp<=0)return 'lose';
+  await partnerTurn();if(!alive().length)return 'win';
+  await enemiesTurn();if(S.hp<=0)return 'lose';B.turn++;if(B.atkup>0){B.atkup--;bhud();}
+ }
+}
+async function endBattle(ent,res){window.lastResult=res;
+ $('bmenu').innerHTML='';
+ if(res==='win'){
+  const coins=Math.round(B.coins*(hasB('purse')?1.5:1));
+  SFX.win();Music.stop();bmsg(`Victory! +${B.sp} ⭐ Star Points, +${coins} 🪙`);cheer(16);S.coins+=coins;S.sp+=B.sp;S.defeated[ent.id]=1;await sleep(1500);
+  for(const d of B.drops){if(giveItem(d,true)){bmsg(`Found ${ITEMS[d].e} ${ITEMS[d].name}!`);await sleep(800);}}
+  while(S.sp>=60){S.sp-=60;S.lvl++;SFX.lvl();bmsg(`LEVEL UP! Dot is now level ${S.lvl}! Choose an upgrade:`);
+   const r=await chooser($('bmenu'),[{label:'❤️ Max HP +5'},{label:'🌸 Max FP +5'},{label:'🎖️ BP +3'}],'v',true,S.lvl%3===0?2:S.lvl%3===1?0:1);
+   if(r===0)S.mhp+=5;if(r===1)S.mfp+=5;if(r===2)S.bp+=3;S.hp=MHP();S.fp=MFP();}
+  const k=ent.g[0],fo=FOES[k];
+  if(fo.boss==='final'){S.flags.won=1;S.ch=8;if(!S.cleared.includes(7))S.cleared.push(7);saveGame();await sleep(300);B=null;return ending();}
+  if(fo.boss==='super'){S.flags.super=1;saveGame();B=null;await fold(async()=>{enterArea(S.area,S.x);});W.busy=true;await say('Narrator','🐲',['The Inkwyrm Reborn dissolves into a puddle of perfectly ordinary ink.','You found the 🖋️ Golden Pen! (A trophy. It writes in every colour.)']);S.flags.pen=1;saveGame();W.busy=false;return;}
+  if(fo.boss){const ch=AREAS[S.area].ch;B=null;await chapterClear(ch,k);return;}
+  await fold(async()=>{enterArea(S.area,S.x);});W.busy=false;
+ } else if(res==='flee'){
+  await fold(async()=>{enterArea(S.area,Math.max(20,S.x-140));});W.inv=90;W.busy=false;
+ } else {
+  SFX.lose();Music.stop();bmsg('Dot crumples up...');await sleep(1500);
+  const sv=loadSlot(SLOT);
+  await fold(async()=>{show('world');});
+  const r=await ask('Narrator','📜','Your story got crumpled. Smooth it out and try again?',[sv?'📖 Load last save':'📜 Start over','🏠 Title']);
+  if(r===0){S=sv?Object.assign(newState(),sv):newState();S.hp=MHP();S.fp=MFP();await fold(async()=>{enterArea(S.area==='map'?'hub':S.area,S.x);});W.busy=false;}
+  else titleScreen();
+ }
+ B=null;
+}
+async function chapterClear(ch,k){
+ if(!S.cleared.includes(ch))S.cleared.push(ch);S.spirits=Math.max(S.spirits,ch);S.se=S.spirits*100;S.ch=Math.max(S.ch,ch+1);
+ const D=BOSSDROP[k];if(D){if(D.up)S[D.up]++;if(D.bp)S.bp+=D.bp;}
+ S.hp=MHP();S.fp=MFP();
+ mode='card';await fold(async()=>{show('card');$('cardn').textContent=`CHAPTER ${ch} COMPLETE`;$('cardt').textContent=`🌈 ${SPIRITS[ch-1]} Spirit rescued!`;});
+ Music.play('ending');SFX.lvl();await sleep(2200);
+ $('cardn').textContent='NEW STAR POWER';$('cardt').textContent=`${POWERS[ch-1].e} ${POWERS[ch-1].name}`;await sleep(1800);
+ if(D){$('cardn').textContent='BONUS';$('cardt').textContent=D.msg;await sleep(1800);}
+ if(ch===5){$('cardn').textContent='SOMETHING STIRS...';$('cardt').textContent='🕳️ Inkwell Depths opened on the map';await sleep(1800);}
+ if(ch===6){S.spirits=7;S.se=700;$('cardn').textContent='THE LAST SPIRIT CALLS';$('cardt').textContent='💫 The Violet Spirit lends you Supernova!';await sleep(2000);}
+ S.lastNode=MAPNODES.find(n=>n.ch===Math.min(7,ch+1)&&!n.bonus).id;
+ saveGame();await fold(async()=>{openMap();});saveGame();
+}
+async function ending(){
+ mode='end';Music.play('ending');await fold(async()=>{show('ending');const m=Math.round(S.time/60);$('endstats').textContent=`Level ${S.lvl} · ${S.battles} battles · 🌟 ${S.stars}/${STARTOTAL} · 🎖️ ${S.badges.length}/${Object.keys(BADGES).length} · 📚 ${S.recipes.length}/${RECIPES.length} recipes · ${m} min${S.flags.pen?' · 🖋️ Golden Pen':''}`;});
+ SFX.lvl();await sleep(800);clearKeys();await waitKeyOf(['a']);
+ S.area='hub';S.x=600;saveGame();titleScreen();
+}
+/* ---------- DEBUG (only with ?debug in the URL) ---------- */
+function presetFor(ch){
+ const s=newState();const c=Math.min(ch,7);
+ s.ch=c;s.cleared=[];for(let i=1;i<c;i++)s.cleared.push(i);s.spirits=c-1;if(c>=7)s.spirits=7;s.se=s.spirits*100;
+ s.lvl=1+(c-1)*2;s.mhp=10+(c-1)*5;s.mfp=5+Math.floor((c-1)*2.5);s.bp=3+(c-1)*3;
+ s.boots=1+(c>1?1:0)+(c>4?1:0);s.hammer=1+(c>2?1:0)+(c>5?1:0);if(c>3)s.bp+=3;if(c>6)s.bp+=3;
+ s.party=['shelby','pip','bloop','hoot','biscuit'].slice(0,Math.min(5,Math.max(1,c-0)));
+ const bl=['lucky','power','regen','feather','defend','hpplus','saver','flower'];s.badges=bl.slice(0,Math.min(bl.length,c));s.eq=[];for(const b of s.badges){if(s.eq.reduce((a,k)=>a+BADGES[k].bp,0)+BADGES[b].bp<=s.bp)s.eq.push(b);}
+ s.items=['mush','mush','honey','tea','cake','pie'];s.coins=50;s.flags={};for(let i=1;i<=c;i++)s.flags['card'+i]=1;
+ s.hp=s.mhp+(s.eq.includes('hpplus')?5:0);s.fp=s.mfp+(s.eq.includes('fpplus')?5:0);return s;
+}
+async function dbgChapter(n){
+ if(!DEBUG)return;
+ if(n<=7){S=presetFor(n);S.lastNode=MAPNODES.find(m=>m.ch===n&&!m.bonus).id;await fold(async()=>{openMap();});return;}
+ if(n===8){S=presetFor(7);S.lvl=13;S.mhp=40;S.mfp=20;S.hp=40;S.fp=20;S.lastNode='x1';await fold(async()=>{openMap();});return;}
+ S=presetFor(7);S.defeated={};S.hp=MHP();S.fp=MFP();await fold(async()=>{enterArea('v2',2100);});
+}
+window.GAME={get mode(){return mode},get state(){return S},get ac(){return AC_STATE},get busy(){return W&&W.busy},get dialog(){return dialogOpen},get menu(){return MENU},get music(){return Music.cur},
+ get foes(){return B?B.foes.map(f=>({name:f.name,hp:f.hp})):null},get mapsel(){return MAPNODES[MAPSEL].id}};
+if(DEBUG)window.GAME.dbg={chapter:dbgChapter,warp(a,x){enterArea(a,x);},heal(){S.hp=MHP();S.fp=MFP();updHUD();},preset(n){S=presetFor(n);}};
+let lastT=performance.now();
+function frame(t){try{worldStep();if(S&&mode!=='title'){S.time+=(t-lastT)/1000;}}catch(e){console.error(e);}lastT=t;requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+titleScreen();
+
+</script>
+</body></html>

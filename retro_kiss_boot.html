@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Retro Phone Boot - Kiss</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#222;font-family:sans-serif}
+.phone{background:#3a3f44;padding:40px 26px 90px;border-radius:40px;box-shadow:0 10px 40px #000}
+canvas{display:block;width:404px;height:320px;image-rendering:pixelated;background:#9db36b;border:6px solid #1c1f22;border-radius:6px}
+button{display:block;margin:24px auto 0;padding:10px 26px;border-radius:20px;border:0;background:#c33;color:#fff;font-size:15px;cursor:pointer}
+</style></head><body>
+<div class="phone"><canvas id="c" width="101" height="80"></canvas><button id="b">Power on</button></div>
+<script>
+// Original 1-bit boot animation: lips pucker, blow a kiss, heart floats up, "HELLO".
+const c=document.getElementById('c'),x=c.getContext('2d');
+const ON='#1b2410',OFF='#9db36b';
+function clr(){x.fillStyle=OFF;x.fillRect(0,0,101,80);x.fillStyle=ON}
+function px(a,b){x.fillRect(Math.round(a),Math.round(b),1,1)}
+// Lips as two filled curves; p = pucker 0..1 (narrower, rounder)
+function lips(cx,cy,p){
+  const w=26*(1-0.45*p), h=7+4*p;
+  for(let i=-w;i<=w;i++){
+    const t=i/w, up=h*(1-t*t)*(1-0.35*Math.exp(-(t*t)*30)*(1-p)); // cupid's bow dip
+    const lo=h*1.1*(1-t*t);
+    for(let j=-up;j<=lo;j++){ if(Math.abs(j)>0.8+1.5*p*(1-t*t)) px(cx+i,cy+j); }
+  }
+}
+const HB=[".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."];
+function heart(cx,cy,sz){const k=Math.max(1,Math.round(sz/3));const ox=Math.round(cx-3.5*k),oy=Math.round(cy-3*k);
+  HB.forEach((r,j)=>[...r].forEach((v,i)=>{if(v==='X')x.fillRect(ox+i*k,oy+j*k,k,k)}));}
+const font={H:["101","101","111","101","101"],E:["111","100","110","100","111"],L:["100","100","100","100","111"],O:["111","101","101","101","111"]};
+function text(s,cx,cy){let w=s.length*4-1,sx=cx-w/2;for(const ch of s){font[ch].forEach((r,j)=>[...r].forEach((v,i)=>{if(v==='1'){x.fillRect(sx+i*2,cy+j*2,2,2)}}));sx+=8}}
+let f=0,run=false;
+function frame(){
+  clr();
+  if(f<20){ // lips fade in via dither
+    x.save();lips(50,40,0);x.restore();
+    x.fillStyle=OFF;for(let a=0;a<101;a++)for(let b=0;b<80;b++)if(((a*7+b*13)%20)>=f)x.fillRect(a,b,1,1);x.fillStyle=ON;
+  } else if(f<45){ lips(50,40,Math.min(1,(f-20)/15)); }
+  else if(f<85){ const k=(f-45)/40; lips(50,40,1-k*0.6); heart(50+k*12,32-k*26,3+k*6); }
+  else if(f<115){ text("HELLO",50,35); if(f%10<5) heart(50,20,3); }
+  else { run=false; return; }
+  f++; setTimeout(frame,80);
+}
+document.getElementById('b').onclick=()=>{if(!run){run=true;f=0;frame()}};
+clr();
+const q=new URLSearchParams(location.search).get('f');
+if(q!==null){f=+q;const st=setTimeout;window.setTimeout=()=>{};frame();window.setTimeout=st;}
+</script></body></html>
