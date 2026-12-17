@@ -11,6 +11,8 @@
  *   2. TRANSFORMS  - pure functions: text in, text out
  *   3. OUTPUTS     - ONE LINE PER BOX: id, label, transform. To add an output, add a line here.
  *   4. DOM         - builds the boxes and listens to typing
+ * It also has two extra ways of hiding a message: Unicode lookalikes, and invisible zero-width characters inside a
+ * cover sentence (the zero-width one is pasteable console code). All boxes share the one "original message" input.
  * Colours and sizes live in css/hidden-messages.css. Self-contained IIFE: no globals, no clash with the other scripts.
  */
 (function () {
@@ -46,6 +48,20 @@
         j: "Juliet", k: "Kilo", l: "Lima", m: "Mike", n: "November", o: "Oscar", p: "Papa", q: "Quebec", r: "Romeo",
         s: "Sierra", t: "Tango", u: "Uniform", v: "Victor", w: "Whiskey", x: "X-Ray", y: "Yankee", z: "Zulu"
     };
+
+    // Unicode lookalikes (homoglyphs): Latin letter -> visually identical Cyrillic letter (written as \u escapes)
+    const HOMOGLYPHS = {
+        a: "\u0430", c: "\u0441", e: "\u0435", i: "\u0456", j: "\u0458", o: "\u043E", p: "\u0440", s: "\u0455", x: "\u0445", y: "\u0443",
+        A: "\u0410", B: "\u0412", C: "\u0421", E: "\u0415", H: "\u041D", I: "\u0406", J: "\u0408", K: "\u041A", M: "\u041C",
+        O: "\u041E", P: "\u0420", S: "\u0405", T: "\u0422", X: "\u0425", Y: "\u0423"
+    };
+
+    // Zero-width characters: the innocent sentence shown, and the invisible characters used to hide the message in it
+    const ZW_COVER = "Nothing to see here, just a friendly hello.";
+    const ZW_ZERO = "\u200B";   // zero-width space      = bit 0
+    const ZW_ONE = "\u200C";    // zero-width non-joiner = bit 1
+    const ZW_SEP = "\u200D";    // zero-width joiner     = end of one character's bits
+    const ZW_BITS = 16;         // bits per character (UTF-16 code unit)
 
     /* ============================ 2. TRANSFORMS ============================ */
 
@@ -161,10 +177,40 @@
             .join(T9_WORD_SEPARATOR);
     }
 
-    // "Hi" -> "String.fromCharCode(72,105);"   (the demo's char-code box was never filled; this is what it was meant for)
+    // First line of the character codes output: a JS comment, so the whole thing can be pasted into the console as is
+    const CHAR_CODES_HINT = "/* Press F12, open the browser console, and paste this message. */";
+
+    // "Hi" -> "/* Press F12, ... message. */\nString.fromCharCode(72,105);"   (the demo's char-code box was never filled; this is what it was meant for)
     function charCodes(text) {
         if (!text) return "";
-        return "String.fromCharCode(" + text.split("").map((c) => c.charCodeAt(0)).join(",") + ");";
+        return CHAR_CODES_HINT + "\n" + "String.fromCharCode(" + text.split("").map((c) => c.charCodeAt(0)).join(",") + ");";
+    }
+
+    /* ---------- Two extra ways to hide a message ---------- */
+
+    // Turns an accented letter into its plain form only when that keeps it one character ("á" -> "a", but "ß" stays)
+    const plainLetter = (ch) => { const s = stripAccents(ch); return s.length === 1 ? s : ch; };
+
+    // 1) Unicode lookalikes: Latin letters become identical-looking Cyrillic letters; everything else stays as typed.
+    //    Accents are dropped first when the plain letter has a lookalike ("á" -> Cyrillic "а").
+    function homoglyphs(text) {
+        return Array.from(text).map((ch) => HOMOGLYPHS[ch] || HOMOGLYPHS[plainLetter(ch)] || ch).join("");
+    }
+
+    // 2) Zero-width characters: the message (accents dropped) is written in invisible bits and slipped in after the
+    //    first word of the cover sentence. The output is the hint comment plus one expression that, pasted into the
+    //    console, picks the invisible characters out of the cover text and rebuilds the message.
+    function zeroWidthHidden(text) {
+        if (!text) return "";
+        const hidden = Array.from(stripAccents(text)).map((ch) =>
+            ch.charCodeAt(0).toString(2).padStart(ZW_BITS, "0").split("").map((bit) => (bit === "0" ? ZW_ZERO : ZW_ONE)).join("")
+        ).join(ZW_SEP);
+        const cut = ZW_COVER.indexOf(" ") < 0 ? ZW_COVER.length : ZW_COVER.indexOf(" ");
+        const cover = ZW_COVER.slice(0, cut) + hidden + ZW_COVER.slice(cut);
+        const literal = JSON.stringify(cover);   // the zero-width characters stay raw inside the string literal
+        const decode = literal + ".replace(/[^\\u200B-\\u200D]/g, \"\").split(\"\\u200D\")" +
+            ".map((b) => String.fromCharCode(parseInt(b.replace(/\\u200B/g, \"0\").replace(/\\u200C/g, \"1\"), 2))).join(\"\")";
+        return CHAR_CODES_HINT + "\n" + decode;
     }
 
     /* ============================ 3. OUTPUTS ============================ */
@@ -182,6 +228,8 @@
         { id: "nato",           label: "NATO alphabet",                    fn: (t) => natoAlphabet(t), tall: true },
         { id: "nato-upper",     label: "NATO alphabet (UPPERCASE)",        fn: (t) => natoAlphabet(t).toUpperCase(), tall: true },
         { id: "double",         label: "Every character twice",            fn: (t) => repeatEachChar(t, 2) },
+        { id: "homoglyphs",     label: "Unicode lookalikes",               fn: (t) => homoglyphs(t) },
+        { id: "zero-width",     label: "Zero-width characters",            fn: (t) => zeroWidthHidden(t), tall: true },
         { id: "triple",         label: "Every character three times",      fn: (t) => repeatEachChar(t, 3) },
         { id: "alt-lower",      label: "aLtErNaTiNg (lower first)",        fn: (t) => alternateCasing(t, true) },
         { id: "alt-upper",      label: "AlTeRnAtInG (upper first)",        fn: (t) => alternateCasing(t, false) },
