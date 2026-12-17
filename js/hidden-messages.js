@@ -68,7 +68,8 @@
     // shared input and encoded with the T9 multi-tap code. {SCREEN} marks where the screen line goes.
     const PHONE = {
         LABEL: "Retro phone",
-        SCREEN_LINE: "|   \u{1F582} TO YOU    |",       // one space fewer: the emoji is two characters wide
+        SCREEN_LINE: "|   \u{1F582} TO YOU    |",
+        ICON: "\u{1F582}",                       // drawn in a box exactly two characters wide (.hm-phone-icon), so the right border lines up
         DRAWING: [
             " ________________",
             "|                |",
@@ -351,7 +352,13 @@
         block.id = "hm-phone-block";
         const pre = document.createElement("pre");
         const code = document.createElement("code");
-        code.textContent = PHONE.DRAWING.replace("{SCREEN}", PHONE.SCREEN_LINE);
+        // the emoji is wider than one monospace character but narrower than two, so it gets its own 2ch-wide box
+        const [drawingTop, drawingBottom] = PHONE.DRAWING.split("{SCREEN}");
+        const [screenLeft, screenRight] = PHONE.SCREEN_LINE.split(PHONE.ICON);
+        const icon = document.createElement("span");
+        icon.className = "hm-phone-icon";
+        icon.textContent = PHONE.ICON;
+        code.append(drawingTop + screenLeft, icon, screenRight + drawingBottom);
         pre.appendChild(code);
         const encrypted = document.createElement("pre");
         encrypted.id = "hm-phone-encrypted";

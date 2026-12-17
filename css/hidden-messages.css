@@ -155,6 +155,13 @@ section.hidden-section { align-items: flex-start; }
     white-space: pre;
 }
 .hm-phone #hm-phone-encrypted { margin-top: 0.4rem; line-height: 1.4; }
+.hm-phone-icon {                      /* the screen emoji: exactly two characters wide so the border stays straight */
+    display: inline-block;
+    width: 2ch;
+    text-align: center;
+    line-height: inherit;
+    vertical-align: top;
+}
 
 /* ---------- 7. Small screens ---------- */
 @media (max-width: 576px) {
