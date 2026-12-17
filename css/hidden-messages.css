@@ -129,8 +129,36 @@ section.hidden-section { align-items: flex-start; }
 }
 .hm-output:focus { outline: none; border-color: var(--hm-accent); box-shadow: 0 0 0 0.2rem var(--hm-focus-ring); }
 
-/* ---------- 6. Small screens ---------- */
+/* ---------- 6. Retro phone card ---------- */
+/* Same look as the output boxes; sits last in the grid and spans two columns when there is room */
+.hm-phone-card { grid-column: span 2; }
+.hm-phone {
+    flex: 1 1 auto;
+    padding: 0.6rem 0.8rem 0.8rem;
+    overflow-x: auto;                 /* on narrow screens the drawing scrolls inside the card, not the page */
+    color: var(--hm-lcd-ink);
+    background: var(--hm-lcd-background);
+    border: 2px solid var(--hm-lcd-off);
+    border-top: 3px solid var(--hm-accent);
+    border-radius: var(--hm-radius);
+}
+.hm-phone pre, .hm-phone code {
+    display: block;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    font-family: var(--hm-mono);
+    font-size: var(--hm-font-size);
+    line-height: 1.0;
+    color: inherit;
+    background: transparent;
+    white-space: pre;
+}
+.hm-phone #hm-phone-encrypted { margin-top: 0.4rem; line-height: 1.4; }
+
+/* ---------- 7. Small screens ---------- */
 @media (max-width: 576px) {
+    .hm-phone-card { grid-column: span 1; }
     .hm-input-card { padding: 0.6rem; }
     .hm-input-label { font-size: 1.1rem; }
 }

@@ -13,6 +13,7 @@
  *   4. DOM         - builds the boxes and listens to typing
  * It also has two extra ways of hiding a message: Unicode lookalikes, and invisible zero-width characters inside a
  * cover sentence (the zero-width one is pasteable console code). All boxes share the one "original message" input.
+ * It also has a "Retro phone" card (ASCII phone with the T9 code under it, copyable as a PNG image).
  * Colours and sizes live in css/hidden-messages.css. Self-contained IIFE: no globals, no clash with the other scripts.
  */
 (function () {
@@ -62,6 +63,37 @@
     const ZW_ONE = "\u200C";    // zero-width non-joiner = bit 1
     const ZW_SEP = "\u200D";    // zero-width joiner     = end of one character's bits
     const ZW_BITS = 16;         // bits per character (UTF-16 code unit)
+
+    // Retro phone card: the ASCII phone from the user's standalone encryptor (initializeCellPhoneStr), fed by the
+    // shared input and encoded with the T9 multi-tap code. {SCREEN} marks where the screen line goes.
+    const PHONE = {
+        LABEL: "Retro phone",
+        SCREEN_LINE: "|   \u{1F582} TO YOU    |",       // one space fewer: the emoji is two characters wide
+        DRAWING: [
+            " ________________",
+            "|                |",
+            "|                |",
+            "|                |",
+            "|                |",
+            "|                |",
+            "{SCREEN}",
+            "|                |",
+            "|                |",
+            "|                |",
+            "|                |",
+            "|                |",
+            " ________________ ",
+            "|1    |2abc|3def |",
+            "|4ghi |5jkl|6mno |",
+            "|7pqrs|8tuv|9wxyz|",
+            "|*    |0   |#    |",
+            " ________________"
+        ].join("\n"),
+        HTML2CANVAS_SRC: "assets/vendor/html2canvas.min.js",   // loaded on the first Copy click
+        FILE_NAME: "to_you.png",                     // name used when the image has to be downloaded instead
+        IMAGE_BACKGROUND: "#e8d5c7",                 // LCD tint behind the captured image (never transparent)
+        IMAGE_SCALE: 2                               // sharper PNG
+    };
 
     /* ============================ 2. TRANSFORMS ============================ */
 
@@ -223,7 +255,6 @@
         { id: "leet",           label: "Leetspeak",                        fn: (t) => leetspeak(t, true) },
         { id: "leet-upper",     label: "Leetspeak (UPPERCASE)",            fn: (t) => leetspeak(t, false) },
         { id: "vowel-words",    label: "Vowels to words (key on top)",     fn: (t) => vowelWordCipher(t), tall: true },
-        { id: "phone",          label: "Old phone keypad (T9 multi-tap)",  fn: (t) => phoneKeypadCode(t) },
         { id: "charcodes",      label: "Character codes",                  fn: (t) => charCodes(t) },
         { id: "nato",           label: "NATO alphabet",                    fn: (t) => natoAlphabet(t), tall: true },
         { id: "nato-upper",     label: "NATO alphabet (UPPERCASE)",        fn: (t) => natoAlphabet(t).toUpperCase(), tall: true },
@@ -292,10 +323,128 @@
         out.element = area;
     });
 
+    /* ---------- Retro phone card ---------- */
+
+    // Builds the card: same head (label + Copy button) as the other boxes, then the phone drawing and the encoded words
+    function buildPhoneCard() {
+        const card = document.createElement("div");
+        card.className = "hm-box hm-phone-card";
+        card.id = "hm-phone-card";
+
+        const head = document.createElement("div");
+        head.className = "hm-box-head";
+        const label = document.createElement("span");
+        label.className = "hm-label";
+        label.textContent = PHONE.LABEL;
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "hm-copy";
+        copy.id = "hm-phone-copy";
+        copy.textContent = "Copy";
+        copy.setAttribute("aria-label", "Copy the retro phone as an image");
+        head.appendChild(label);
+        head.appendChild(copy);
+
+        // the block that gets captured: <pre><code> drawing, then <pre id="hm-phone-encrypted">
+        const block = document.createElement("div");
+        block.className = "hm-phone";
+        block.id = "hm-phone-block";
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+        code.textContent = PHONE.DRAWING.replace("{SCREEN}", PHONE.SCREEN_LINE);
+        pre.appendChild(code);
+        const encrypted = document.createElement("pre");
+        encrypted.id = "hm-phone-encrypted";
+        block.appendChild(pre);
+        block.appendChild(encrypted);
+
+        card.appendChild(head);
+        card.appendChild(block);
+
+        // last in the grid, so its tall drawing does not break up the rows of the other boxes
+
+        grid.appendChild(card);
+
+        copy.addEventListener("click", () => copyPhoneImage(block, copy));
+        return encrypted;
+    }
+
+    // Loads html2canvas once, on demand
+    let html2canvasPromise = null;
+    function loadHtml2Canvas() {
+        if (window.html2canvas) return Promise.resolve(window.html2canvas);
+        if (!html2canvasPromise) {
+            html2canvasPromise = new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = PHONE.HTML2CANVAS_SRC;
+                script.onload = () => window.html2canvas ? resolve(window.html2canvas) : reject(new Error("html2canvas did not load"));
+                script.onerror = () => { html2canvasPromise = null; reject(new Error("html2canvas failed to load")); };
+                document.head.appendChild(script);
+            });
+        }
+        return html2canvasPromise;
+    }
+
+    // Draws the phone block onto a canvas and returns it as a PNG blob
+    async function phonePngBlob(block) {
+        const h2c = await loadHtml2Canvas();
+        const canvas = await h2c(block, { backgroundColor: PHONE.IMAGE_BACKGROUND, scale: PHONE.IMAGE_SCALE, logging: false });
+        return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("no PNG")), "image/png"));
+    }
+
+    // Saves the PNG as a file (fallback when copying an image to the clipboard is not possible)
+    function downloadBlob(blob, name) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    let flashTimer = null;
+    function flashButton(button, text) {
+        clearTimeout(flashTimer);   // an earlier click's timer must not reset this message
+        button.textContent = text;
+        flashTimer = setTimeout(() => { button.textContent = "Copy"; }, CONFIG.COPIED_MS * 2);
+    }
+
+    // Copy: puts the PNG on the clipboard; if that is unavailable or refused, downloads it as to_you.png.
+    // The blob is passed as a Promise so Safari keeps the click's permission while the image is rendered.
+    function copyPhoneImage(block, button) {
+        const blobPromise = phonePngBlob(block);
+        blobPromise.catch(() => {});   // handled below; avoids an unhandled rejection
+        const canWriteImage = navigator.clipboard && typeof navigator.clipboard.write === "function" && typeof window.ClipboardItem === "function";
+        const fallback = () => blobPromise.then((blob) => { downloadBlob(blob, PHONE.FILE_NAME); flashButton(button, "Saved"); })
+            .catch(() => flashButton(button, "Failed"));
+        if (!canWriteImage) { fallback(); return; }
+        let item;
+        try {
+            item = new ClipboardItem({ "image/png": blobPromise });
+        } catch (e) {
+            // older browsers only accept a Blob, not a Promise
+            blobPromise.then((blob) => navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]))
+                .then(() => flashButton(button, "Copied"), fallback);
+            return;
+        }
+        navigator.clipboard.write([item]).then(() => flashButton(button, "Copied"), fallback);
+    }
+
+    const phoneEncrypted = buildPhoneCard();
+
+    // One encoded word per line under the phone
+    function updatePhone(text) {
+        const encoded = phoneKeypadCode(text);
+        phoneEncrypted.textContent = encoded ? encoded.split(T9_WORD_SEPARATOR).join("\n") : "";
+    }
+
     // Recomputes every output from the current text
     function update() {
         const text = input.value;
         OUTPUTS.forEach((out) => { out.element.value = out.fn(text); });
+        updatePhone(text);
     }
 
     input.maxLength = CONFIG.MAX_LENGTH;
